@@ -1821,7 +1821,9 @@ a {
 }
 
 .grupo-mensaje-propio .grupo-mensaje-hora {
-  color: rgba(0, 0, 0, 0.55);
+  color: var(--color-principal);
+  opacity: 1;
+  font-weight: 600;
 }
 
 .grupo-chat-composer {
