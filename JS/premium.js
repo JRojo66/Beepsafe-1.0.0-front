@@ -1,4 +1,4 @@
-const MERCADO_PAGO_LINK = "https://www.mercadopago.com.ar/";
+const MERCADO_PAGO_LINK = "https://mpago.la/2LrcPLG";
 
 let planPremiumActual = null;
 let pagosPremiumCargados = false;
