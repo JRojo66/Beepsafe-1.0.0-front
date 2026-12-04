@@ -1,5 +1,17 @@
 const MERCADO_PAGO_LINK = "https://mpago.la/2LrcPLG";
 
+// Monto que se muestra en pantalla. Si cambia, hay que crear un link nuevo en
+// Mercado Pago con ese importe y actualizar MERCADO_PAGO_LINK: el monto cobrado
+// lo define el link, no esta constante.
+const PRECIO_PREMIUM_ARS = 4999;
+
+function mostrarPrecioPremium() {
+  const nodo = document.getElementById("precioPremium");
+  if (!nodo) return;
+  const pesos = new Intl.NumberFormat("es-AR").format(PRECIO_PREMIUM_ARS);
+  nodo.textContent = `$${pesos} por mes (u$s 1,99)`;
+}
+
 let planPremiumActual = null;
 let pagosPremiumCargados = false;
 
@@ -301,6 +313,7 @@ function inicializarPremium() {
   const transferi = document.getElementById("botonYaTransferi");
   if (pasar) pasar.addEventListener("click", abrirPagoPremium);
   if (transferi) transferi.addEventListener("click", registrarPagoPremium);
+  mostrarPrecioPremium();
   cargarPlanPremium();
 }
 
