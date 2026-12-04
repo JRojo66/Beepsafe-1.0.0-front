@@ -197,6 +197,10 @@ let listaCancelacionAlarma = null;
 let botonCompartirCancelacion = null;
 let iconoActividad = null;
 let anilloProgreso = null;
+let relojActividad = null;
+let cuotaAgotadaTimer = null;
+let planIniciarDetener = null;
+let cuotaAgotadaManual = false;
 let modalFinActividad = null;
 let botonConfirmarFin = null;
 let botonContinuarActividad = null;
@@ -753,6 +757,55 @@ function actualizarVisualizacion() {
   anilloProgreso.style.strokeDashoffset = String(circunferenciaAnillo * (1 - transcurrido));
 }
 
+function normalizarPlanIniciarDetener(datos) {
+  const base = datos && typeof datos === 'object' ? datos : {};
+  return {
+    ...base,
+    plan: base.plan === 'premium' ? 'premium' : 'free',
+    limites: base.limites && typeof base.limites === 'object' ? base.limites : {},
+    uso: base.uso && typeof base.uso === 'object' ? base.uso : {},
+  };
+}
+
+function cuotaAlarmaAgotada() {
+  if (cuotaAgotadaManual) return true;
+  const limites = planIniciarDetener && planIniciarDetener.limites;
+  const uso = planIniciarDetener && planIniciarDetener.uso;
+  const limite = limites ? Number(limites.mensajesMes) : NaN;
+  const usado = uso ? Number(uso.mensajesMes) : NaN;
+  return Number.isFinite(limite) && Number.isFinite(usado) && usado >= limite;
+}
+
+function actualizarBloqueoCuota() {
+  if (!relojActividad || !cuotaAgotadaTimer) return;
+  const bloquear = estadoContador === 'detenido' && cuotaAlarmaAgotada();
+  relojActividad.hidden = bloquear;
+  cuotaAgotadaTimer.hidden = !bloquear;
+}
+
+async function cargarPlanIniciarDetener() {
+  const token =
+    typeof localStorage !== 'undefined' ? localStorage.getItem('token') : '';
+  if (!token) return planIniciarDetener;
+  try {
+    const respuesta = await fetch(
+      `${ROOT_URL}/api/plan?token=${encodeURIComponent(token)}`,
+      {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
+    if (!respuesta.ok) return planIniciarDetener;
+    const datos = await respuesta.json();
+    planIniciarDetener = normalizarPlanIniciarDetener(datos);
+    cuotaAgotadaManual = false;
+    actualizarBloqueoCuota();
+    return planIniciarDetener;
+  } catch (err) {
+    return planIniciarDetener;
+  }
+}
+
 // Namespace de claves por usuario: `base:email` cuando hay sesión conocida,
 // o la clave simple cuando la carga fue degradada sin email (REL-106)
 function claveConUsuario(base) {
@@ -1106,6 +1159,7 @@ function reanudarSesionEnCurso() {
   temporizador = setInterval(contarSegundo, 1000);
   if (sessionIdEnCurso) iniciarRefrescoUbicacion();
   actualizarVisualizacion();
+  actualizarBloqueoCuota();
 }
 
 // Un tiempo guardado es válido si es un entero de segundos mayor que cero
@@ -1885,6 +1939,10 @@ function reiniciarAvisoAlarma() {
 
 function iniciarContador() {
   if (!cargaCompleta) return; // carga pendiente: no arrancar ni persistir (REL-101)
+  if (cuotaAlarmaAgotada()) {
+    actualizarBloqueoCuota();
+    return;
+  }
   prepararAudio(); // dentro del gesto del click de INICIAR
   sincronizarEstadoSesion();
 
@@ -1938,6 +1996,7 @@ function detenerContador() {
   etiquetaBoton.textContent = 'INICIAR';
   fijarTriggersBloqueados(false);
   actualizarVisualizacion();
+  actualizarBloqueoCuota();
 
   // El fin ya no lo manda la API: el panel ofrece compartirlo por WhatsApp.
   // Se muestra al instante, sin esperar el stop del backend.
@@ -1953,6 +2012,47 @@ function detenerContador() {
     const ok = await enviarStopSesionEnBackend(sessionId);
     return { ok, sessionId };
   })();
+}
+
+function revertirInicioPorCuota(datosCuota) {
+  if (temporizador) {
+    clearInterval(temporizador);
+    temporizador = null;
+  }
+  detenerRefrescoUbicacion();
+  reiniciarAvisoAlarma();
+  quitarSesionEnCurso();
+  sessionIdEnCurso = '';
+  promesaSesionEnCurso = null;
+  ultimaUbicacion = null;
+  inicioContadorMs = 0;
+  estadoContador = 'detenido';
+  segundosRestantes = estadoSesion.tiempoSegundos;
+  etiquetaBoton.textContent = 'INICIAR';
+  fijarTriggersBloqueados(false);
+  if (panelAvisos) panelAvisos.hidden = true;
+  if (planIniciarDetener) {
+    const limite = Number(
+      planIniciarDetener.limites && planIniciarDetener.limites.mensajesMes
+    );
+    const usado = Number(planIniciarDetener.uso && planIniciarDetener.uso.mensajesMes);
+    if (Number.isFinite(limite)) {
+      planIniciarDetener.uso.mensajesMes = Math.max(
+        Number.isFinite(usado) ? usado : 0,
+        limite
+      );
+    }
+  } else if (datosCuota && Number.isFinite(Number(datosCuota.limite))) {
+    planIniciarDetener = {
+      plan: 'free',
+      limites: { mensajesMes: Number(datosCuota.limite) },
+      uso: { mensajesMes: Number(datosCuota.limite) },
+    };
+  } else {
+    cuotaAgotadaManual = true;
+  }
+  actualizarVisualizacion();
+  actualizarBloqueoCuota();
 }
 
 function contarSegundo() {
@@ -2119,6 +2219,7 @@ function reiniciarSiFinalizado() {
   etiquetaBoton.textContent = 'INICIAR';
   fijarTriggersBloqueados(false);
   reiniciarAvisoAlarma(); // al reiniciar se limpia la caja roja y el polling
+  actualizarBloqueoCuota();
 }
 
 function inicializarUI() {
@@ -2153,6 +2254,8 @@ function inicializarUI() {
   botonCompartirCancelacion = document.getElementById('botonCompartirCancelacion');
   iconoActividad = document.getElementById('iconoActividad');
   anilloProgreso = document.getElementById('anilloProgreso');
+  relojActividad = document.getElementById('relojActividad');
+  cuotaAgotadaTimer = document.getElementById('cuotaAgotadaTimer');
   modalFinActividad = document.getElementById('modalFinActividad');
   botonConfirmarFin = document.getElementById('botonConfirmarFin');
   botonContinuarActividad = document.getElementById('botonContinuarActividad');
@@ -2200,6 +2303,8 @@ function inicializarUI() {
     botonCompartirCancelacion,
     iconoActividad,
     anilloProgreso,
+    relojActividad,
+    cuotaAgotadaTimer,
     modalFinActividad,
     botonConfirmarFin,
     botonContinuarActividad,
@@ -2264,6 +2369,7 @@ function inicializarUI() {
   }
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
+      if (cuotaAlarmaAgotada()) cargarPlanIniciarDetener();
       reanudarPollAlarmaSiCorresponde();
       flushStopsPendientes(); // reintenta stops pendientes al volver
     } else {
@@ -2342,6 +2448,21 @@ async function crearSesionEnBackend(cuerpo) {
         body: JSON.stringify(cuerpo),
       });
       if (!respuesta.ok) {
+        if (respuesta.status === 403) {
+          let errorDatos = null;
+          try {
+            errorDatos = await respuesta.json();
+          } catch (err) {
+            errorDatos = null;
+          }
+          if (errorDatos && errorDatos.codigo === 'CUOTA_ALARMA') {
+            return {
+              sessionId: '',
+              cuotaAgotada: true,
+              datos: errorDatos,
+            };
+          }
+        }
         console.error(
           `[iniciarDetener] POST message-events/session falló (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} status=${respuesta.status}`
         );
@@ -2363,14 +2484,14 @@ async function crearSesionEnBackend(cuerpo) {
         );
         continue;
       }
-      return sessionId;
+      return { sessionId, cuotaAgotada: false };
     } catch (err) {
       console.error(
         `[iniciarDetener] POST message-events/session falló (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} — ${mensajeDeError(err)}`
       );
     }
   }
-  return '';
+  return { sessionId: '', cuotaAgotada: false };
 }
 
 // Espera una promesa con tope de tiempo; resuelve '' si vence (DETENER nunca
@@ -2417,13 +2538,20 @@ function enviarInicioSesionEnBackend() {
       duracionSegundos: estadoSesion.tiempoSegundos,
     };
     if (ubicacion) cuerpo.ubicacion = { lat: ubicacion.lat, lng: ubicacion.lng };
-    const sessionId = await crearSesionEnBackend(cuerpo);
+    const resultado = await crearSesionEnBackend(cuerpo);
+    if (resultado && resultado.cuotaAgotada) {
+      if (estadoContador === 'corriendo' && inicioContadorMs === inicioEnviado) {
+        revertirInicioPorCuota(resultado.datos);
+      }
+      return '';
+    }
+    const sessionId = resultado && resultado.sessionId ? resultado.sessionId : '';
     if (sessionId) {
       // Si mientras tanto la sesión se detuvo o reinició, no pisar el estado
       if (estadoContador === 'corriendo' && inicioContadorMs === inicioEnviado) {
         sessionIdEnCurso = sessionId;
         guardarSesionEnCurso(); // el id persiste: un reload todavía puede detenerla
-        iniciarRefrescoUbicacion(); // refresco cada 5 min mientras esté visible
+        iniciarRefrescoUbicacion(); // refresco cada 5 min mientras está visible
         // Sesión registrada: recién ahora el inicio puede compartirse a mano
         renderizarPanelAvisos('inicio');
       }
@@ -2630,6 +2758,11 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (!uiLista) return; // la UI no se inicializó: no tocar nodos inexistentes
   // Las actividades se piden por el email disponible, no por el éxito del call
   // de auth: un fallo de sesión no debe starvear un /api/activities sano (RES-003)
-  await Promise.all([cargarActividades(emailSesion), cargarContactosAvisos()]);
+  await Promise.all([
+    cargarActividades(emailSesion),
+    cargarContactosAvisos(),
+    cargarPlanIniciarDetener(),
+  ]);
 });
+
 

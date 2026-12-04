@@ -13,6 +13,8 @@ const EXPORTS = `;globalThis.__test = {
   inicializarListaMensajes, inicializarContactos, refrescarContactos,
   crearFilaContacto, manejarAltaContacto, actualizarAsignacionContacto, quitarContactoDeLista,
   contactoAsignado, contactosAsignados, campoAsignacion, limiteContactos,
+  textoLimiteContactos, cargarPlanMensajes,
+  get planMensajes() { return planMensajes; },
   actualizarContador, marcarSesionExpirada, enviarMensajeDePrueba,
   inicializarBotonPrueba, nombreDesdeToken, leerUltimaSesionPreview,
   actividadPreview, formatearHoraPreview, horaPreview, contactoPreview,
@@ -255,9 +257,25 @@ function crearContexto(opciones = {}) {
     (async () => {
       throw new Error('fetch no configurado en el test');
     });
+  const planDefault = {
+    plan: 'free',
+    limites: { grupos: 1, contactos: 3, mensajesMes: 30, fotos: 0 },
+    uso: { grupos: 0, contactos: 0, mensajesMes: 0, fotos: 0 },
+    historialDias: 30,
+    esAdmin: false,
+  };
   const fetch = async (url, init) => {
-    fetchLog.push({ url: String(url), init });
-    return fetchImpl(String(url), init);
+    const texto = String(url);
+    if (/\/api\/plan(?:\?|$)/.test(texto)) {
+      fetchLog.push({ url: texto, init });
+      const plan =
+        typeof opciones.plan === 'function'
+          ? opciones.plan()
+          : opciones.plan || planDefault;
+      return respuestaOk(plan);
+    }
+    fetchLog.push({ url: texto, init });
+    return fetchImpl(texto, init);
   };
 
   const timeoutsPendientes = new Map();
@@ -1009,6 +1027,32 @@ async function testsAsync() {
   });
 
   const nombresDeLista = (t) => t.nodos.listaContactos.hijos.map((nodo) => textosDe(nodo)[0]);
+
+  await testAsync('el límite de contactos compartidos sale del plan', async () => {
+    const contactos = [
+      ...['Ana', 'Beto', 'Carla', 'Dani'].map((nombre) =>
+        contactoAsignable(nombre, { mensajesCompartidos: true })
+      ),
+      contactoAsignable('Eva'),
+    ];
+    const t = crearContexto({
+      dataset: { tipo: 'inicio' },
+      store: new Map([['token', crearToken({ email: 'ana@test.com' })]]),
+      plan: {
+        plan: 'premium',
+        limites: { contactos: 10, mensajesMes: 200 },
+        uso: { contactos: 4, mensajesMes: 0 },
+      },
+      fetch: async () => respuestaOk({ contactos }),
+    });
+
+    await t.ctxTest.inicializarContactos();
+    assert.equal(t.nodos.contadorContactos.textContent, '4 de 10');
+    assert.equal(t.nodos.botonAgregarContacto.disabled, false);
+    assert.equal(t.nodos.mensajeLimiteContactos.textContent, '');
+    assert.equal(t.ctxTest.limiteContactos('inicio'), 10);
+    assert.ok(t.ctxTest.textoLimiteContactos('inicio').includes('10 contactos'));
+  });
 
   await testAsync('las cuatro pantallas comparten la misma lista de contactos', async () => {
     const contactos = [

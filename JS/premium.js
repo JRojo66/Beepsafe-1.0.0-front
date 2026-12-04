@@ -1,0 +1,309 @@
+const MERCADO_PAGO_LINK = "https://www.mercadopago.com.ar/";
+
+let planPremiumActual = null;
+let pagosPremiumCargados = false;
+
+function tokenPremium() {
+  try {
+    return localStorage.getItem("token") || "";
+  } catch (err) {
+    return "";
+  }
+}
+
+function urlPlanPremium(sufijo = "") {
+  const token = tokenPremium();
+  const query = token ? `?token=${encodeURIComponent(token)}` : "";
+  return `${ROOT_URL}/api/plan${sufijo}${query}`;
+}
+
+function formatoFechaPremium(valor) {
+  if (valor == null || valor === "") return "";
+  const fecha = new Date(valor);
+  if (Number.isNaN(fecha.getTime())) return String(valor);
+  return new Intl.DateTimeFormat("es-AR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(fecha);
+}
+
+function textoLimitePremium(valor) {
+  if (valor === Infinity) return "Ilimitado";
+  if (valor == null || valor === "") return "Sin límite";
+  return String(valor);
+}
+
+function normalizarPlanPremium(datos) {
+  const base = datos && typeof datos === "object" ? datos : {};
+  const limites =
+    base.limites && typeof base.limites === "object" ? base.limites : {};
+  const uso = base.uso && typeof base.uso === "object" ? base.uso : {};
+  return {
+    ...base,
+    plan: base.plan === "premium" ? "premium" : "free",
+    vigenteHasta: base.vigenteHasta ?? null,
+    limites,
+    uso,
+    historialDias:
+      base.historialDias != null ? base.historialDias : limites.historialDias,
+    esAdmin: base.esAdmin === true,
+  };
+}
+
+function filaTablaPremium(etiqueta, limite, uso) {
+  const fila = document.createElement("tr");
+  const celdaEtiqueta = document.createElement("th");
+  celdaEtiqueta.scope = "row";
+  celdaEtiqueta.textContent = etiqueta;
+  const celdaLimite = document.createElement("td");
+  celdaLimite.textContent = limite;
+  const celdaUso = document.createElement("td");
+  celdaUso.textContent = uso;
+  fila.appendChild(celdaEtiqueta);
+  fila.appendChild(celdaLimite);
+  fila.appendChild(celdaUso);
+  return fila;
+}
+
+function renderizarPlanPremium(datos) {
+  planPremiumActual = normalizarPlanPremium(datos);
+  const plan = planPremiumActual;
+  const planActual = document.getElementById("planActualPremium");
+  const vencimiento = document.getElementById("vencimientoPremium");
+  const tabla = document.getElementById("tablaLimitesPremium");
+  const admin = document.getElementById("seccionAdminPremium");
+
+  if (planActual) {
+    planActual.textContent = plan.plan === "premium" ? "Premium" : "Free";
+  }
+  if (vencimiento) {
+    if (plan.plan !== "premium") {
+      vencimiento.textContent = "";
+    } else if (plan.vigenteHasta == null) {
+      vencimiento.textContent = "Vencimiento: sin vencimiento.";
+    } else {
+      vencimiento.textContent = `Vencimiento: ${formatoFechaPremium(
+        plan.vigenteHasta
+      )}.`;
+    }
+  }
+  if (tabla) {
+    tabla.innerHTML = "";
+    const filas = [
+      ["grupos", "Grupos", plan.limites.grupos, plan.uso.grupos],
+      ["contactos", "Contactos", plan.limites.contactos, plan.uso.contactos],
+      [
+        "mensajesMes",
+        "Mensajes/mes",
+        plan.limites.mensajesMes,
+        plan.uso.mensajesMes,
+      ],
+      ["fotos", "Fotos", plan.limites.fotos, plan.uso.fotos],
+      [
+        "historial",
+        "Historial",
+        textoLimitePremium(plan.historialDias),
+        "—",
+      ],
+    ];
+    for (const [, etiqueta, limite, uso] of filas) {
+      tabla.appendChild(
+        filaTablaPremium(
+          etiqueta,
+          textoLimitePremium(limite),
+          uso == null ? "—" : String(uso)
+        )
+      );
+    }
+  }
+  if (admin) admin.hidden = !plan.esAdmin;
+  pagosPremiumCargados = false;
+}
+
+function renderizarPagosPremium(pagos) {
+  const lista = document.getElementById("listaPagosPremium");
+  if (!lista) return;
+  lista.innerHTML = "";
+  const items = Array.isArray(pagos) ? pagos : [];
+  if (items.length === 0) {
+    const vacio = document.createElement("li");
+    vacio.className = "premium-pago-vacio";
+    vacio.textContent = "No hay solicitudes pendientes.";
+    lista.appendChild(vacio);
+    return;
+  }
+  for (const pago of items) {
+    const item = document.createElement("li");
+    item.className = "premium-pago-item";
+    const datos = document.createElement("div");
+    datos.className = "premium-pago-datos";
+    datos.appendChild(
+      crearTextoPremium("premium-pago-usuario", pago.usuario || "Usuario", "strong")
+    );
+    datos.appendChild(
+      crearTextoPremium("premium-pago-email", pago.email || "", "span")
+    );
+    datos.appendChild(
+      crearTextoPremium(
+        "premium-pago-referencia",
+        `Referencia: ${pago.referencia || "—"}`,
+        "span"
+      )
+    );
+    const fecha = pago.creadoEn || pago.fecha;
+    if (fecha) {
+      datos.appendChild(
+        crearTextoPremium(
+          "premium-pago-fecha",
+          formatoFechaPremium(fecha),
+          "span"
+        )
+      );
+    }
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "premium-boton premium-boton-chico";
+    boton.textContent = "Activar";
+    boton.addEventListener("click", () => activarPremium(pago.email, boton));
+    item.appendChild(datos);
+    item.appendChild(boton);
+    lista.appendChild(item);
+  }
+}
+
+function crearTextoPremium(clase, texto, tag = "p") {
+  const elemento = document.createElement(tag);
+  elemento.className = clase;
+  elemento.textContent = texto;
+  return elemento;
+}
+
+async function cargarPagosPremium() {
+  if (!planPremiumActual || !planPremiumActual.esAdmin) return [];
+  const estado = document.getElementById("estadoAdminPremium");
+  if (estado) estado.textContent = "Cargando solicitudes...";
+  const token = tokenPremium();
+  try {
+    const respuesta = await fetch(urlPlanPremium("/pagos"), {
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!respuesta.ok) throw new Error("No se pudieron cargar las solicitudes.");
+    const datos = await respuesta.json();
+    const pagos = datos && Array.isArray(datos.pagos) ? datos.pagos : [];
+    pagosPremiumCargados = true;
+    renderizarPagosPremium(pagos);
+    if (estado) estado.textContent = "";
+    return pagos;
+  } catch (err) {
+    if (estado) estado.textContent = "No se pudieron cargar las solicitudes.";
+    return [];
+  }
+}
+
+async function cargarPlanPremium() {
+  const estado = document.getElementById("estadoPremium");
+  if (estado) estado.textContent = "Cargando plan...";
+  const token = tokenPremium();
+  try {
+    const respuesta = await fetch(urlPlanPremium(), {
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!respuesta.ok) throw new Error("No se pudo cargar el plan.");
+    const datos = await respuesta.json();
+    renderizarPlanPremium(datos);
+    if (estado) estado.textContent = "";
+    if (planPremiumActual && planPremiumActual.esAdmin) {
+      await cargarPagosPremium();
+    }
+    return planPremiumActual;
+  } catch (err) {
+    if (estado) estado.textContent = "No se pudo cargar el plan.";
+    return null;
+  }
+}
+
+function abrirPagoPremium() {
+  if (
+    typeof window !== "undefined" &&
+    window &&
+    typeof window.open === "function"
+  ) {
+    window.open(MERCADO_PAGO_LINK, "_blank", "noopener");
+    return true;
+  }
+  return false;
+}
+
+async function registrarPagoPremium() {
+  const boton = document.getElementById("botonYaTransferi");
+  const mensaje = document.getElementById("mensajePagoPremium");
+  if (boton) boton.disabled = true;
+  if (mensaje) mensaje.textContent = "Enviando solicitud...";
+  const token = tokenPremium();
+  try {
+    const respuesta = await fetch(urlPlanPremium("/pago"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({}),
+    });
+    if (!respuesta.ok) throw new Error("No se pudo registrar la solicitud.");
+    const datos = await respuesta.json();
+    if (mensaje) {
+      mensaje.textContent =
+        datos && typeof datos.mensaje === "string"
+          ? datos.mensaje
+          : "El alta puede demorar hasta 24 hs.";
+    }
+    return datos;
+  } catch (err) {
+    if (mensaje) mensaje.textContent = "No se pudo registrar la solicitud.";
+    return null;
+  } finally {
+    if (boton) boton.disabled = false;
+  }
+}
+
+async function activarPremium(email, boton) {
+  if (!email) return null;
+  const estado = document.getElementById("estadoAdminPremium");
+  if (boton) boton.disabled = true;
+  if (estado) estado.textContent = `Activando ${email}...`;
+  const token = tokenPremium();
+  try {
+    const respuesta = await fetch(urlPlanPremium("/activar"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ email, meses: 1 }),
+    });
+    if (!respuesta.ok) throw new Error("No se pudo activar el plan.");
+    if (estado) estado.textContent = `Plan activado para ${email}.`;
+    await cargarPlanPremium();
+    return true;
+  } catch (err) {
+    if (estado) estado.textContent = "No se pudo activar el plan.";
+    return false;
+  } finally {
+    if (boton) boton.disabled = false;
+  }
+}
+
+function inicializarPremium() {
+  const pasar = document.getElementById("botonPasarPremium");
+  const transferi = document.getElementById("botonYaTransferi");
+  if (pasar) pasar.addEventListener("click", abrirPagoPremium);
+  if (transferi) transferi.addEventListener("click", registrarPagoPremium);
+  cargarPlanPremium();
+}
+
+if (typeof window !== "undefined" && window.addEventListener) {
+  window.addEventListener("DOMContentLoaded", inicializarPremium);
+}

@@ -565,6 +565,50 @@ a {
   align-items: center;
 }
 
+.cuotaAgotadaTimer {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(310px, calc(100vw - 32px));
+  min-height: 180px;
+  margin: 0 auto;
+  padding: 24px;
+  border: 1px solid var(--color-principal);
+  border-radius: 20px;
+  background-color: var(--color-fondo2);
+  text-align: center;
+}
+
+.cuotaAgotadaTitulo {
+  margin: 0;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.cuotaAgotadaEnlace {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background-color: var(--color-principal);
+  color: var(--color-fondo);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.cuotaAgotadaEnlace:hover,
+.cuotaAgotadaEnlace:focus-visible {
+  background-color: var(--color-principal-hover);
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
 .anilloReloj {
   position: absolute;
   top: 0;
@@ -5360,3 +5404,196 @@ color: white;
 }
 
 
+
+/* Premium */
+.premium-pagina {
+  padding-bottom: 40px;
+}
+
+.premium-contenido {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 0 12px;
+}
+
+.premium-card {
+  box-sizing: border-box;
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+  background-color: var(--color-fondo2);
+  color: #ffffff;
+  text-align: left;
+}
+
+.premium-titulo {
+  margin: 0 0 12px;
+  color: var(--color-principal);
+  font-size: 18px;
+}
+
+.premium-plan {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: bold;
+}
+
+.premium-texto {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 14px;
+}
+
+.premium-aviso {
+  margin: 0 0 14px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.premium-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.premium-tabla th,
+.premium-tabla td {
+  padding: 8px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: left;
+}
+
+.premium-tabla thead th {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.premium-tabla tbody th {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.premium-tabla tbody td {
+  color: var(--color-principal);
+}
+
+.premium-boton {
+  min-height: 44px;
+  margin: 0 8px 8px 0;
+  padding: 8px 16px;
+  border: 1px solid var(--color-principal);
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--color-principal);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.premium-boton:hover,
+.premium-boton:focus-visible {
+  background-color: rgba(144, 255, 239, 0.15);
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.premium-boton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.premium-boton-principal {
+  background-color: var(--color-principal);
+  color: var(--color-fondo);
+}
+
+.premium-boton-principal:hover,
+.premium-boton-principal:focus-visible {
+  background-color: var(--color-principal-hover);
+}
+
+.premium-boton-chico {
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.premium-mensaje {
+  min-height: 18px;
+  margin: 4px 0 0;
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.premium-pagos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.premium-pago-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.premium-pago-datos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.premium-pago-usuario {
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.premium-pago-email,
+.premium-pago-referencia,
+.premium-pago-fecha {
+  overflow-wrap: anywhere;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 12px;
+}
+
+.premium-pago-vacio {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+}
+
+.equipment-error {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid #ff9b93;
+  border-radius: 12px;
+  background-color: rgba(244, 67, 54, 0.16);
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.equipment-error-link {
+  color: var(--color-principal);
+  font-weight: bold;
+}
+
+.equipment-error-link:hover,
+.equipment-error-link:focus-visible {
+  outline: 1px solid var(--color-principal);
+  outline-offset: 2px;
+}

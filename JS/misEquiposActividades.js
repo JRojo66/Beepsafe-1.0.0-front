@@ -92,6 +92,35 @@ function crearHTMLFotoEquipo(equipo) {
   }"><img class="equipment-photo" src="${foto}" alt="${equipo.name}" /></button>`;
 }
 
+function mostrarErrorPlanFoto(form, mensaje) {
+  const contenedor =
+    form && typeof form.querySelector === "function"
+      ? form.querySelector(".equipment-error")
+      : null;
+  const texto = String(mensaje || "No se pudo subir la foto.");
+  if (!contenedor) {
+    showToast(`${texto} Ver planes: ../pages/premium.html`, "error");
+    return false;
+  }
+  contenedor.innerHTML = "";
+  contenedor.hidden = false;
+  contenedor.appendChild(
+    Object.assign(document.createElement("span"), {
+      textContent: `${texto} `,
+    })
+  );
+  const enlace = document.createElement("a");
+  enlace.href = "../pages/premium.html";
+  enlace.textContent = "Ver planes";
+  enlace.className = "equipment-error-link";
+  contenedor.appendChild(enlace);
+  return true;
+}
+
+function esErrorFotoPlan(mensaje) {
+  return /foto|imagen|plan/i.test(String(mensaje || ""));
+}
+
 function conectarToggleEquipo(accordion) {
   if (!accordion || typeof accordion.querySelector !== "function") return;
   const toggle = accordion.querySelector(".toggle-add-equipment");
@@ -334,6 +363,7 @@ async function fetchUserActivities(
                     <input type="file" accept="image/*" capture="environment" class="camera-input hidden" />
                     <input type="file" accept="image/*" class="gallery-input hidden" />
                   </div>                    
+                    <div class="equipment-error" hidden></div>
                     <button class="add-equipment-btn">Guardar Equipo</button>
                 </div>
             </div>
@@ -420,6 +450,12 @@ async function fetchUserActivities(
             formData.append("photo", photoFile);
           }
 
+          const errorFoto = form.querySelector(".equipment-error");
+          if (errorFoto) {
+            errorFoto.hidden = true;
+            errorFoto.innerHTML = "";
+          }
+
           try {
             const res = await fetch(`${ROOT_URL}/api/activities/equipment`, {
               method: "POST",
@@ -433,7 +469,21 @@ async function fetchUserActivities(
 
             if (!res.ok) {
               const errorText = await res.text();
-              throw new Error("Error al agregar equipo: " + errorText);
+              let errorDatos = null;
+              try {
+                errorDatos = JSON.parse(errorText);
+              } catch (err) {
+                errorDatos = null;
+              }
+              const mensaje =
+                (errorDatos && (errorDatos.message || errorDatos.error)) ||
+                errorText ||
+                "Error al agregar equipo.";
+              if (res.status === 403 && esErrorFotoPlan(mensaje)) {
+                mostrarErrorPlanFoto(form, mensaje);
+                return;
+              }
+              throw new Error("Error al agregar equipo: " + mensaje);
             }
 
             const prevState = getAccordionState();

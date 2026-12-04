@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+      default-src 'self';
+      script-src 'self';
+      style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com;
+      font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com;
+      img-src 'self';
+      connect-src 'self' http://localhost:8080 https://beepsafe-1-0-0-back.onrender.com https://beepsafe-10-0-back-production.up.railway.app;
+      object-src 'none';
+    "
+    />
+
+    <title>Premium</title>
+    <link rel="stylesheet" href="../styles/styles.css">
+</head>
+<body>
+    <div class="configuracion premium-pagina">
+        <a href="../pages/perfil.html" class="perfil">
+            <div class="containerPerfil">
+                <img src="../imagenes/volver.PNG" alt="Volver" class="volver-arrow">
+                <img src="../imagenes/ia.PNG" alt="Premium" class="encabezado">
+                <div class="opciones">Premium</div>
+            </div>
+        </a>
+
+        <p class="encabezadoBajada">
+            Conocé tu plan, los límites de tu cuenta y las opciones para pasar a Premium.
+        </p>
+        <div class="break"></div>
+
+        <p id="estadoPremium" class="msj-estado mensajes-estado" role="status" aria-live="polite"></p>
+
+        <div class="premium-contenido">
+            <section class="premium-card" aria-labelledby="tituloPlanActual">
+                <h2 id="tituloPlanActual" class="premium-titulo">Tu plan</h2>
+                <p id="planActualPremium" class="premium-plan">Cargando plan...</p>
+                <p id="vencimientoPremium" class="premium-texto"></p>
+            </section>
+
+            <section class="premium-card" aria-labelledby="tituloLimites">
+                <h2 id="tituloLimites" class="premium-titulo">Límites y uso</h2>
+                <table class="premium-tabla">
+                    <thead>
+                        <tr>
+                            <th scope="col">Recurso</th>
+                            <th scope="col">Límite</th>
+                            <th scope="col">Uso</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaLimitesPremium"></tbody>
+                </table>
+            </section>
+
+            <section class="premium-card premium-pago" aria-labelledby="tituloPago">
+                <h2 id="tituloPago" class="premium-titulo">Pasar a Premium</h2>
+                <p class="premium-aviso">El alta puede demorar hasta 24 hs.</p>
+                <button id="botonPasarPremium" class="premium-boton premium-boton-principal" type="button">Pasar a Premium</button>
+                <button id="botonYaTransferi" class="premium-boton" type="button">Ya transferí</button>
+                <p id="mensajePagoPremium" class="premium-mensaje" role="status" aria-live="polite"></p>
+            </section>
+
+            <section id="seccionAdminPremium" class="premium-card" aria-labelledby="tituloAdminPremium" hidden>
+                <h2 id="tituloAdminPremium" class="premium-titulo">Administración</h2>
+                <p class="premium-texto">Solicitudes de pago pendientes.</p>
+                <ul id="listaPagosPremium" class="premium-pagos"></ul>
+                <p id="estadoAdminPremium" class="premium-mensaje" role="status" aria-live="polite"></p>
+            </section>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script src="../JS/config.js"></script>
+    <script src="../JS/premium.js"></script>
+</body>
+</html>

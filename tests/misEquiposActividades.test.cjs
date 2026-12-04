@@ -16,7 +16,8 @@ const FUENTE = fs.readFileSync(RUTA_SCRIPT, 'utf8').replace(
 const EXPORTS = `;globalThis.__test = {
   showConfirm, eliminarEquipoConConfirmacion, eliminarActividadConConfirmacion,
   abrirVisorFotoEquipo, cerrarVisorFotoEquipo, conectarBotonFotoEquipo,
-  crearHTMLFotoEquipo, conectarToggleEquipo,
+  crearHTMLFotoEquipo, conectarToggleEquipo, mostrarErrorPlanFoto,
+  esErrorFotoPlan,
 };`;
 
 let pasados = 0;
@@ -58,6 +59,19 @@ function crearNodo(extra = {}) {
     style: {},
     dataset: {},
     listeners,
+    hijos: [],
+    _html: '',
+    appendChild(hijo) {
+      this.hijos.push(hijo);
+      return hijo;
+    },
+    get innerHTML() {
+      return this._html;
+    },
+    set innerHTML(valor) {
+      this._html = String(valor);
+      if (this._html === '') this.hijos = [];
+    },
     addEventListener(tipo, fn) {
       (listeners[tipo] ||= []).push(fn);
     },
@@ -105,6 +119,28 @@ function crearNodo(extra = {}) {
     },
   });
   return Object.assign(nodo, extra);
+}
+
+function buscarPorClase(nodo, clase) {
+  if (!nodo) return null;
+  if (nodo.classList && nodo.classList.contains(clase)) return nodo;
+  for (const hijo of nodo.hijos || []) {
+    const encontrado = buscarPorClase(hijo, clase);
+    if (encontrado) return encontrado;
+  }
+  return null;
+}
+
+function textosDe(nodo) {
+  const textos = [];
+  (function recorrer(actual) {
+    if (!actual) return;
+    if (typeof actual.textContent === 'string' && actual.textContent !== '') {
+      textos.push(actual.textContent);
+    }
+    for (const hijo of actual.hijos || []) recorrer(hijo);
+  })(nodo);
+  return textos;
 }
 
 function crearContexto(opciones = {}) {
@@ -405,6 +441,25 @@ test('tocar la foto abre el visor y Escape lo cierra restaurando el scroll', () 
   assert.equal(t.ctx.document.body.style.overflow, '');
   assert.equal(t.nodos.imagenVisorFotoEquipo.src, '');
   assert.equal(boton.focused, true, 'el foco vuelve al disparador');
+});
+
+test('un 403 de foto por plan muestra el enlace a Premium', () => {
+  const t = crearContexto();
+  const error = crearNodo({ hidden: true });
+  const form = { querySelector: () => error };
+
+  assert.equal(t.ctxTest.esErrorFotoPlan('Tu plan free no permite subir fotos'), true);
+  assert.equal(t.ctxTest.esErrorFotoPlan('límite de 30 fotos'), true);
+  assert.equal(t.ctxTest.esErrorFotoPlan('Error de red'), false);
+  assert.equal(
+    t.ctxTest.mostrarErrorPlanFoto(form, 'Tu plan free no permite subir fotos'),
+    true
+  );
+  assert.equal(error.hidden, false);
+  assert.ok(textosDe(error).some((texto) => texto.includes('Ver planes')));
+  const enlace = buscarPorClase(error, 'equipment-error-link');
+  assert.ok(enlace);
+  assert.equal(enlace.href, '../pages/premium.html');
 });
 
 test('× y el backdrop cierran el visor', () => {

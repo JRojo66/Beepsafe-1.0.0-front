@@ -57,6 +57,8 @@ const EXPORTS = `;globalThis.__test = {
   get tipoAvisoActual() { return tipoAvisoActual; },
   get textoCompartirActual() { return textoCompartirActual; },
   get nombreUsuarioAvisos() { return nombreUsuarioAvisos; },
+  get planIniciarDetener() { return planIniciarDetener; },
+  cuotaAlarmaAgotada, cargarPlanIniciarDetener,
 };`;
 
 const RUTA_HISTORIAL = path.join(__dirname, '..', 'JS', 'historial.js');
@@ -207,6 +209,8 @@ function crearContexto(opciones = {}) {
     etiquetaTiempo: crearNodo(),
     iconoActividad: crearNodo({ src: '', alt: '' }),
     anilloProgreso: crearNodo({ getAttribute: () => '145' }),
+    relojActividad: crearNodo(),
+    cuotaAgotadaTimer: crearNodo({ hidden: true }),
     avisoAlarmaEnviada: crearNodo({ hidden: true }),
     botonCerrarAlarma: crearNodo({ textContent: '×' }),
     avisoAlarmaMensaje: crearNodo({
@@ -264,9 +268,32 @@ function crearContexto(opciones = {}) {
     (async () => {
       throw new Error('fetch no configurado en el test');
     });
+  const planDefault = {
+    plan: 'free',
+    vigenteHasta: null,
+    limites: {
+      grupos: 1,
+      contactos: 3,
+      mensajesMes: 30,
+      fotos: 0,
+      historialDias: 30,
+    },
+    uso: { grupos: 0, contactos: 0, mensajesMes: 0, fotos: 0 },
+    historialDias: 30,
+    esAdmin: false,
+  };
   const fetch = async (url, init) => {
-    fetchLog.push({ url: String(url), init });
-    return fetchImpl(String(url), init);
+    const texto = String(url);
+    if (/\/api\/plan(?:\?|$)/.test(texto)) {
+      fetchLog.push({ url: texto, init });
+      const plan =
+        typeof opciones.plan === 'function'
+          ? opciones.plan()
+          : opciones.plan || planDefault;
+      return respuestaOk(plan);
+    }
+    fetchLog.push({ url: texto, init });
+    return fetchImpl(texto, init);
   };
 
   const windowHandlers = {};
@@ -4048,6 +4075,116 @@ await testAsync('la cola se flusha al cargar y al volver visible / pagehide', as
   await esperar(() => t.fetchLog.some((l) => l.url.endsWith('/session/sess-page/stop')));
   await esperar(() => !store.has(claveCola));
   assert.equal(store.has(claveCola), false);
+});
+
+await testAsync('con cuota de alarma agotada INICIAR no abre sesión', async () => {
+  const planAgotado = {
+    plan: 'free',
+    limites: { mensajesMes: 30 },
+    uso: { mensajesMes: 30 },
+  };
+  const t = crearContexto({
+    store: new Map([['token', 'tok-plan']]),
+    plan: planAgotado,
+    fetch: fetchNormal(),
+  });
+  await t.domListo();
+
+  assert.equal(t.nodos.relojActividad.hidden, true);
+  assert.equal(t.nodos.cuotaAgotadaTimer.hidden, false);
+  assert.equal(t.nodos.etiquetaBoton.textContent, 'INICIAR');
+  const postsAntes = t.fetchLog.filter(
+    (l) => l.url.endsWith('/api/message-events/session') && l.init.method === 'POST'
+  ).length;
+
+  t.nodos.botonIniciar.disparar('click');
+  await new Promise((resolver) => setTimeout(resolver, 10));
+
+  assert.equal(
+    t.fetchLog.filter(
+      (l) => l.url.endsWith('/api/message-events/session') && l.init.method === 'POST'
+    ).length,
+    postsAntes,
+    'no llama a /session'
+  );
+  assert.equal(t.nodos.etiquetaBoton.textContent, 'INICIAR');
+  assert.equal(t.nodos.cuotaAgotadaTimer.hidden, false);
+});
+
+await testAsync('CUOTA_ALARMA en /session revierte el timer y bloquea', async () => {
+  const planDisponible = {
+    plan: 'free',
+    limites: { mensajesMes: 30 },
+    uso: { mensajesMes: 0 },
+  };
+  const t = crearContexto({
+    store: new Map([['token', 'tok-plan']]),
+    plan: planDisponible,
+    fetch: async (url, init) => {
+      if (url.includes('/api/sessions/current')) return respuestaOk(USUARIO);
+      if (url.includes('/api/activities/')) return respuestaOk(ACTIVIDADES);
+      if (url.includes('/api/contacts')) return respuestaOk({ contactos: [] });
+      if (url.endsWith('/api/message-events/session') && init.method === 'POST') {
+        return {
+          ok: false,
+          status: 403,
+          json: async () => ({
+            error: 'Mensajes de alarma agotados',
+            codigo: 'CUOTA_ALARMA',
+            mensajesMes: 30,
+            limite: 30,
+          }),
+        };
+      }
+      throw new Error(`URL inesperada: ${url}`);
+    },
+  });
+  await t.domListo();
+  t.nodos.botonIniciar.disparar('click');
+  await esperar(() => t.nodos.cuotaAgotadaTimer.hidden === false);
+
+  assert.equal(t.nodos.etiquetaBoton.textContent, 'INICIAR');
+  assert.equal(t.nodos.relojActividad.hidden, true);
+  assert.equal(
+    t.fetchLog.filter(
+      (l) => l.url.endsWith('/api/message-events/session') && l.init.method === 'POST'
+    ).length,
+    1,
+    'no reintenta la creación con CUOTA_ALARMA'
+  );
+  assert.equal(
+    t.fetchLog.filter((l) => l.url.includes('/stop')).length,
+    0,
+    'no envía stop porque no hubo sesión'
+  );
+  assert.equal(t.ctxTest.sessionIdEnCurso, '');
+});
+
+await testAsync('al refrescar el plan con cuota disponible vuelve el timer', async () => {
+  let planActual = {
+    plan: 'free',
+    limites: { mensajesMes: 30 },
+    uso: { mensajesMes: 30 },
+  };
+  const t = crearContexto({
+    store: new Map([['token', 'tok-plan']]),
+    plan: () => planActual,
+    fetch: fetchNormal(),
+  });
+  await t.domListo();
+  assert.equal(t.nodos.cuotaAgotadaTimer.hidden, false);
+
+  planActual = {
+    plan: 'premium',
+    limites: { mensajesMes: 200 },
+    uso: { mensajesMes: 0 },
+  };
+  await t.ctxTest.cargarPlanIniciarDetener();
+
+  assert.equal(t.nodos.cuotaAgotadaTimer.hidden, true);
+  assert.equal(t.nodos.relojActividad.hidden, false);
+  t.nodos.botonIniciar.disparar('click');
+  assert.equal(t.nodos.etiquetaBoton.textContent, 'DETENER');
 });
 }
 

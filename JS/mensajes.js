@@ -57,6 +57,8 @@ const VALORES_PREVIEW_RESPALDO = {
 const MAX_CONTACTOS_COMPARTIDOS = 3;
 const MAX_CONTACTOS_PRUEBA = 1;
 
+let planMensajes = null;
+
 const TEXTO_LIMITE_COMPARTIDOS = 'Máximo 3 contactos para los mensajes.';
 const TEXTO_LIMITE_PRUEBA = 'Máximo 1 contacto para el mensaje de prueba.';
 const TEXTO_SIN_CONTACTOS_DISPONIBLES = 'No hay contactos disponibles para agregar.';
@@ -762,12 +764,47 @@ function campoAsignacion(tipo) {
   return tipo === 'prueba' ? 'mensajePrueba' : 'mensajesCompartidos';
 }
 
+async function cargarPlanMensajes() {
+  const token = leerToken();
+  if (!token) return null;
+  try {
+    const respuesta = await fetch(
+      `${ROOT_URL}/api/plan?token=${encodeURIComponent(token)}`,
+      {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
+    if (!respuesta.ok) return planMensajes;
+    const datos = await respuesta.json();
+    planMensajes =
+      datos && typeof datos === 'object'
+        ? {
+            ...datos,
+            limites:
+              datos.limites && typeof datos.limites === 'object'
+                ? datos.limites
+                : {},
+          }
+        : null;
+    return planMensajes;
+  } catch (err) {
+    return planMensajes;
+  }
+}
+
 function limiteContactos(tipo) {
-  return tipo === 'prueba' ? MAX_CONTACTOS_PRUEBA : MAX_CONTACTOS_COMPARTIDOS;
+  if (tipo === 'prueba') return MAX_CONTACTOS_PRUEBA;
+  const configurado =
+    planMensajes &&
+    planMensajes.limites &&
+    Number(planMensajes.limites.contactos);
+  return Number.isFinite(configurado) ? configurado : MAX_CONTACTOS_COMPARTIDOS;
 }
 
 function textoLimiteContactos(tipo) {
-  return tipo === 'prueba' ? TEXTO_LIMITE_PRUEBA : TEXTO_LIMITE_COMPARTIDOS;
+  if (tipo === 'prueba') return TEXTO_LIMITE_PRUEBA;
+  return `Máximo ${limiteContactos(tipo)} contactos para los mensajes.`;
 }
 
 function contactoAsignado(contacto, tipo) {
@@ -1070,6 +1107,7 @@ async function inicializarContactos() {
   const formulario = document.getElementById('formAgregarContacto');
   if (!lista || !formulario) return;
   formulario.addEventListener('submit', manejarAltaContacto);
+  await cargarPlanMensajes();
   await refrescarContactos();
 }
 
