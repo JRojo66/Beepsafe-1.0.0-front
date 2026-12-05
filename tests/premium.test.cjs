@@ -6,7 +6,8 @@ const vm = require('node:vm');
 const RUTA_SCRIPT = path.join(__dirname, '..', 'JS', 'premium.js');
 const FUENTE = fs.readFileSync(RUTA_SCRIPT, 'utf8');
 const EXPORTS = `;globalThis.__test = {
-  MERCADO_PAGO_LINK, cargarPlanPremium, cargarPagosPremium,
+  MERCADO_PAGO_LINK, PRECIO_PREMIUM_ARS, mostrarPrecioPremium,
+  cargarPlanPremium, cargarPagosPremium,
   registrarPagoPremium, activarPremium, inicializarPremium,
   abrirPagoPremium,
 };`;
@@ -104,6 +105,7 @@ function crearContexto(opciones = {}) {
     estadoPremium: crearNodo(),
     planActualPremium: crearNodo(),
     vencimientoPremium: crearNodo(),
+    precioPremium: crearNodo(),
     tablaLimitesPremium: crearNodo({ tagName: 'TBODY' }),
     botonPasarPremium: crearNodo({ tagName: 'BUTTON' }),
     botonYaTransferi: crearNodo({ tagName: 'BUTTON' }),
@@ -203,11 +205,76 @@ test('premium.html declara plan, límites, aviso y pago', () => {
   );
   assert.ok(html.includes('id="planActualPremium"'));
   assert.ok(html.includes('id="tablaLimitesPremium"'));
+  assert.ok(html.includes('<th scope="col">Límite</th>'));
+  assert.ok(html.includes('<th scope="col">Uso</th>'));
+  assert.ok(!html.includes('<th scope="col">Recurso</th>'));
   assert.ok(html.includes('El alta puede demorar hasta 24 hs.'));
+  assert.ok(html.includes('id="precioPremium"'));
   assert.ok(html.includes('id="botonPasarPremium"'));
   assert.ok(html.includes('id="botonYaTransferi"'));
   assert.ok(html.includes('id="seccionAdminPremium"'));
   assert.ok(html.includes('../JS/premium.js'));
+});
+
+test('el precio muestra solo pesos por mes', () => {
+  const t = crearContexto();
+  t.ctxTest.mostrarPrecioPremium();
+  assert.equal(t.nodos.precioPremium.textContent, '$4.999 por mes');
+  assert.ok(!t.nodos.precioPremium.textContent.includes('u$s'));
+  assert.equal(t.ctxTest.PRECIO_PREMIUM_ARS, 4999);
+});
+
+test('Mi Plan queda como última entrada del menú de Perfil', () => {
+  const perfil = fs.readFileSync(
+    path.join(__dirname, '..', 'pages', 'perfil.html'),
+    'utf8'
+  );
+  const enlaces = [...perfil.matchAll(/<a href="([^"]+)" class="perfil">/g)].map(
+    (coincidencia) => coincidencia[1]
+  );
+  assert.equal(enlaces[enlaces.length - 1], '../pages/premium.html');
+  assert.ok(perfil.includes('<div class="opciones">Mi Plan</div>'));
+  const actividad = perfil.indexOf('Actividad Grupos');
+  const miPlan = perfil.indexOf('Mi Plan');
+  assert.ok(actividad > -1 && miPlan > actividad);
+  assert.ok(perfil.includes('Mi Historial'));
+
+  const bloque = perfil.match(
+    /<a href="\.\.\/pages\/premium\.html" class="perfil">([\s\S]*?)<\/a>/
+  );
+  assert.ok(bloque, 'falta el enlace de Mi Plan');
+  assert.ok(bloque[1].includes('class="containerPerfil"'));
+  assert.ok(bloque[1].includes('class="opciones"'));
+  assert.ok(bloque[1].includes('<div>></div>'));
+  const css = fs.readFileSync(
+    path.join(__dirname, '..', 'styles', 'styles.css'),
+    'utf8'
+  );
+  assert.match(
+    css,
+    /\.container-desplegable > \.perfil > \.containerPerfil > img\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px;[^}]*object-fit:\s*contain;/
+  );
+});
+
+test('premium.html incluye el nav inferior fijo Inicio / Perfil', () => {
+  const html = fs.readFileSync(
+    path.join(__dirname, '..', 'pages', 'premium.html'),
+    'utf8'
+  );
+  assert.ok(html.includes('class="contenedor-padre2"'));
+  assert.ok(html.includes('class="flex-container2"'));
+  assert.ok(html.includes('href="../pages/iniciarDetener.html" class="botonInicio"'));
+  assert.ok(html.includes('href="../pages/perfil.html" class="enlaceDiv"'));
+  assert.ok(html.includes('class="botonPerfil"'));
+  const css = fs.readFileSync(
+    path.join(__dirname, '..', 'styles', 'styles.css'),
+    'utf8'
+  );
+  assert.match(css, /\.premium-pagina\s*\{[^}]*padding-bottom:\s*130px;/);
+  assert.match(
+    css,
+    /\.contenedor-padre2,\s*\.contenedor-padre3\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*24px;[^}]*height:\s*76px;/
+  );
 });
 
 await testAsync('renderiza plan, límites y uso actuales', async () => {
@@ -224,15 +291,46 @@ await testAsync('renderiza plan, límites y uso actuales', async () => {
   assert.ok(textosDe(filas[1]).includes('Contactos'));
   assert.ok(textosDe(filas[1]).includes('3'));
   assert.ok(textosDe(filas[1]).includes('2'));
-  assert.ok(textosDe(filas[2]).includes('Mensajes/mes'));
+  assert.ok(textosDe(filas[2]).includes('Mensajes del mes'));
   assert.ok(textosDe(filas[2]).includes('30'));
   assert.ok(textosDe(filas[2]).includes('4'));
   assert.ok(textosDe(filas[3]).includes('Fotos'));
   assert.ok(textosDe(filas[4]).includes('Historial'));
+  assert.ok(textosDe(filas[4]).includes('30 días'));
   assert.equal(
     t.fetchLog[0].url,
     'http://back.test/api/plan?token=tok-plan'
   );
+});
+
+await testAsync('en Premium muestra Ilimitado y Completo', async () => {
+  const planPremium = {
+    plan: 'premium',
+    vigenteHasta: null,
+    limites: {
+      grupos: null,
+      contactos: 10,
+      mensajesMes: 200,
+      fotos: 30,
+      historialDias: null,
+    },
+    uso: { grupos: 3, contactos: 6, mensajesMes: 12, fotos: 5 },
+    historialDias: null,
+    esAdmin: false,
+  };
+  const t = crearContexto({
+    fetch: async () => respuestaOk(planPremium),
+  });
+  await t.ctxTest.cargarPlanPremium();
+
+  const filas = t.nodos.tablaLimitesPremium.hijos;
+  assert.ok(textosDe(filas[0]).includes('Ilimitado'));
+  assert.ok(textosDe(filas[0]).includes('3'));
+  assert.ok(textosDe(filas[1]).includes('10'));
+  assert.ok(textosDe(filas[1]).includes('6'));
+  assert.ok(textosDe(filas[2]).includes('200'));
+  assert.ok(textosDe(filas[2]).includes('12'));
+  assert.ok(textosDe(filas[4]).includes('Completo'));
 });
 
 await testAsync('la sección admin aparece solo con esAdmin y lista pagos', async () => {

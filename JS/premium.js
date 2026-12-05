@@ -9,7 +9,7 @@ function mostrarPrecioPremium() {
   const nodo = document.getElementById("precioPremium");
   if (!nodo) return;
   const pesos = new Intl.NumberFormat("es-AR").format(PRECIO_PREMIUM_ARS);
-  nodo.textContent = `$${pesos} por mes (u$s 1,99)`;
+  nodo.textContent = `$${pesos} por mes`;
 }
 
 let planPremiumActual = null;
@@ -41,9 +41,13 @@ function formatoFechaPremium(valor) {
 }
 
 function textoLimitePremium(valor) {
-  if (valor === Infinity) return "Ilimitado";
-  if (valor == null || valor === "") return "Sin límite";
+  if (valor === Infinity || valor == null || valor === "") return "Ilimitado";
   return String(valor);
+}
+
+function textoHistorialPremium(valor) {
+  if (valor == null || valor === "") return "Completo";
+  return `${valor} días`;
 }
 
 function normalizarPlanPremium(datos) {
@@ -107,7 +111,7 @@ function renderizarPlanPremium(datos) {
       ["contactos", "Contactos", plan.limites.contactos, plan.uso.contactos],
       [
         "mensajesMes",
-        "Mensajes/mes",
+        "Mensajes del mes",
         plan.limites.mensajesMes,
         plan.uso.mensajesMes,
       ],
@@ -115,7 +119,7 @@ function renderizarPlanPremium(datos) {
       [
         "historial",
         "Historial",
-        textoLimitePremium(plan.historialDias),
+        textoHistorialPremium(plan.historialDias),
         "—",
       ],
     ];

@@ -5407,7 +5407,14 @@ color: white;
 
 /* Premium */
 .premium-pagina {
-  padding-bottom: 40px;
+  padding-bottom: 130px;
+}
+
+.container-desplegable > .perfil > .containerPerfil > img {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
 }
 
 .premium-contenido {
