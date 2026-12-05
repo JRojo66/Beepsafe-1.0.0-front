@@ -790,7 +790,7 @@ function asegurarDiagCuota() {
     pre.id = "diagCuotaTexto";
     pre.style.cssText = "margin:0;font:inherit;color:inherit;";
     caja.appendChild(pre);
-    document.body.appendChild(caja);
+    if (document.body) document.body.appendChild(caja);
   }
   return caja;
 }
