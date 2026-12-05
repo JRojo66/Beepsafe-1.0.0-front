@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diagnóstico</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #0c243c;
+        color: #ffffff;
+        font-family: -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      }
+      h1 { font-size: 18px; margin: 0 0 12px; }
+      pre {
+        white-space: pre-wrap;
+        word-break: break-all;
+        background: #000;
+        color: #00ff88;
+        border: 1px solid #00b3ff;
+        border-radius: 10px;
+        padding: 10px;
+        font-size: 11px;
+        line-height: 1.5;
+      }
+      button {
+        margin: 0 0 12px;
+        padding: 10px 16px;
+        border-radius: 999px;
+        border: 0;
+        background: #00b3ff;
+        color: #0c243c;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Diagnóstico BeepSafe</h1>
+    <button id="reintentar" type="button">Volver a probar</button>
+    <pre id="salida">Ejecutando...</pre>
+    <script>
+      var API = "https://beepsafe-1-0-0-back.onrender.com";
+
+      function escribir(lineas) {
+        document.getElementById("salida").textContent = lineas.join("\n");
+      }
+
+      function leerToken() {
+        try {
+          return localStorage.getItem("token") || "";
+        } catch (e) {
+          return "";
+        }
+      }
+
+      async function probar() {
+        var lineas = [];
+        var token = leerToken();
+        lineas.push("origen: " + location.origin + location.pathname);
+        lineas.push("token en localStorage: " + (token ? "si (" + token.length + " caracteres)" : "NO"));
+        lineas.push("navegador: " + navigator.userAgent);
+        escribir(lineas);
+
+        if (!token) {
+          lineas.push("");
+          lineas.push("Sin token no se puede consultar el plan: volvé a iniciar sesión.");
+          escribir(lineas);
+          return;
+        }
+
+        try {
+          var respuesta = await fetch(API + "/api/plan", {
+            headers: { Authorization: "Bearer " + token },
+          });
+          lineas.push("");
+          lineas.push("GET /api/plan -> HTTP " + respuesta.status);
+          var cuerpo = await respuesta.text();
+          lineas.push("respuesta: " + cuerpo.slice(0, 800));
+        } catch (err) {
+          lineas.push("");
+          lineas.push("ERROR de red: " + (err && err.message ? err.message : err));
+        }
+
+        try {
+          var contactos = await fetch(API + "/api/contacts", {
+            headers: { Authorization: "Bearer " + token },
+          });
+          lineas.push("");
+          lineas.push("GET /api/contacts -> HTTP " + contactos.status);
+        } catch (err) {
+          lineas.push("ERROR contacts: " + (err && err.message ? err.message : err));
+        }
+
+        escribir(lineas);
+      }
+
+      document.getElementById("reintentar").addEventListener("click", probar);
+      window.addEventListener("error", function (evento) {
+        document.getElementById("salida").textContent +=
+          "\nERROR: " + (evento && evento.message ? evento.message : "desconocido");
+      });
+      probar();
+    </script>
+  </body>
+</html>
