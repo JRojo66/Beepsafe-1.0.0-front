@@ -781,6 +781,13 @@ function actualizarBloqueoCuota() {
   const bloquear = estadoContador !== 'corriendo' && cuotaAlarmaAgotada();
   relojActividad.hidden = bloquear;
   cuotaAgotadaTimer.hidden = !bloquear;
+  const detalle = document.getElementById('cuotaAgotadaDetalle');
+  if (detalle && bloquear) {
+    const limites = (planIniciarDetener && planIniciarDetener.limites) || {};
+    const uso = (planIniciarDetener && planIniciarDetener.uso) || {};
+    const plan = (planIniciarDetener && planIniciarDetener.plan) || 'desconocido';
+    detalle.textContent = `Plan: ${plan} · usados ${uso.mensajesMes ?? '?'} de ${limites.mensajesMes ?? '?'}${cuotaAgotadaManual ? ' · bloqueo local activo' : ''}`;
+  }
 }
 
 async function cargarPlanIniciarDetener() {
