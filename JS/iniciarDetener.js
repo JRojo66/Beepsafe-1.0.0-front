@@ -790,8 +790,10 @@ function actualizarBloqueoCuota() {
       limites.mensajesMes ?? '?'
     }${cuotaAgotadaManual ? ' · bloqueo local activo' : ''}`;
     if (detalle) detalle.textContent = texto;
-    const titulo = cuotaAgotadaTimer.querySelector('.cuotaAgotadaTitulo');
-    if (titulo) titulo.textContent = `Mensajes de alarma agotados — ${texto}`;
+    if (typeof cuotaAgotadaTimer.querySelector === 'function') {
+      const titulo = cuotaAgotadaTimer.querySelector('.cuotaAgotadaTitulo');
+      if (titulo) titulo.textContent = `Mensajes de alarma agotados — ${texto}`;
+    }
   }
 }
 
