@@ -5615,7 +5615,8 @@ color: white;
 
 .cuotaAgotadaDetalle {
   margin: 6px 0 10px;
-  color: inherit;
+  color: #ffffff;
+  opacity: 1;
   font-size: 12px;
   line-height: 1.4;
   text-align: center;
