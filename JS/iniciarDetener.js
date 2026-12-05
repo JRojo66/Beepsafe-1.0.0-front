@@ -201,6 +201,7 @@ let relojActividad = null;
 let cuotaAgotadaTimer = null;
 let planIniciarDetener = null;
 let cuotaAgotadaManual = false;
+let ultimoEstadoPlan = 'sin intento';
 let modalFinActividad = null;
 let botonConfirmarFin = null;
 let botonContinuarActividad = null;
@@ -776,10 +777,30 @@ function cuotaAlarmaAgotada() {
   return Number.isFinite(limite) && Number.isFinite(usado) && usado >= limite;
 }
 
+function actualizarDiagCuota() {
+  const caja = document.getElementById("diagCuota");
+  const texto = document.getElementById("diagCuotaTexto");
+  if (!caja || !texto) return;
+  const limites = (planIniciarDetener && planIniciarDetener.limites) || {};
+  const uso = (planIniciarDetener && planIniciarDetener.uso) || {};
+  const plan = planIniciarDetener ? planIniciarDetener.plan : "sin datos";
+  const lineas = [
+    "plan: " + plan,
+    "limite mensajes: " + String(limites.mensajesMes),
+    "uso mensajes: " + String(uso.mensajesMes),
+    "bloqueo local: " + String(cuotaAgotadaManual),
+    "estado contador: " + String(estadoContador),
+    "ultimo fetch plan: " + String(ultimoEstadoPlan),
+    "token: " + (typeof localStorage !== "undefined" && localStorage.getItem("token") ? "si" : "no"),
+  ];
+  texto.textContent = lineas.join("\n");
+  caja.hidden = !cuotaAlarmaAgotada();
+}
+
 function actualizarBloqueoCuota() {
-  // El aviso de cuota se retiro: el reloj siempre visible.
   if (relojActividad) relojActividad.hidden = false;
   if (cuotaAgotadaTimer) cuotaAgotadaTimer.hidden = true;
+  actualizarDiagCuota();
 }
 
 async function cargarPlanIniciarDetener() {
@@ -794,6 +815,7 @@ async function cargarPlanIniciarDetener() {
         headers: { Authorization: `Bearer ${token}` },
       }
     );
+    ultimoEstadoPlan = String(respuesta.status);
     if (!respuesta.ok) return planIniciarDetener;
     const datos = await respuesta.json();
     planIniciarDetener = normalizarPlanIniciarDetener(datos);

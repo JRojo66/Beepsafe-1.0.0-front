@@ -5621,3 +5621,29 @@ color: white;
   line-height: 1.4;
   text-align: center;
 }
+
+.diagCuota {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: 96px;
+  z-index: 9999;
+  padding: 8px 10px;
+  border: 1px solid var(--color-principal);
+  border-radius: 10px;
+  background: #000000;
+  color: #00ff88;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.diagCuota[hidden] {
+  display: none !important;
+}
+
+.diagCuota pre {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
