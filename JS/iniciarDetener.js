@@ -201,7 +201,6 @@ let relojActividad = null;
 let cuotaAgotadaTimer = null;
 let planIniciarDetener = null;
 let cuotaAgotadaManual = false;
-let ultimoEstadoPlan = 'sin intento';
 let modalFinActividad = null;
 let botonConfirmarFin = null;
 let botonContinuarActividad = null;
@@ -777,49 +776,10 @@ function cuotaAlarmaAgotada() {
   return Number.isFinite(limite) && Number.isFinite(usado) && usado >= limite;
 }
 
-function asegurarDiagCuota() {
-  let caja = document.getElementById("diagCuota");
-  if (!caja) {
-    caja = document.createElement("div");
-    caja.id = "diagCuota";
-    caja.style.cssText =
-      "position:fixed;left:8px;right:8px;bottom:96px;z-index:9999;padding:8px 10px;" +
-      "border:1px solid #00b3ff;border-radius:10px;background:#000;color:#00ff88;" +
-      "font:11px monospace;line-height:1.45;white-space:pre-wrap;";
-    const pre = document.createElement("pre");
-    pre.id = "diagCuotaTexto";
-    pre.style.cssText = "margin:0;font:inherit;color:inherit;";
-    caja.appendChild(pre);
-    if (document.body) document.body.appendChild(caja);
-  }
-  return caja;
-}
-
-function actualizarDiagCuota() {
-  const caja = asegurarDiagCuota();
-  if (!caja || typeof caja.querySelector !== "function") return;
-  const texto = caja.querySelector("#diagCuotaTexto");
-  if (!texto) return;
-  const limites = (planIniciarDetener && planIniciarDetener.limites) || {};
-  const uso = (planIniciarDetener && planIniciarDetener.uso) || {};
-  const plan = planIniciarDetener ? planIniciarDetener.plan : "sin datos";
-  const lineas = [
-    "plan: " + plan,
-    "limite mensajes: " + String(limites.mensajesMes),
-    "uso mensajes: " + String(uso.mensajesMes),
-    "bloqueo local: " + String(cuotaAgotadaManual),
-    "estado contador: " + String(estadoContador),
-    "ultimo fetch plan: " + String(ultimoEstadoPlan),
-    "token: " + (typeof localStorage !== "undefined" && localStorage.getItem("token") ? "si" : "no"),
-  ];
-  texto.textContent = lineas.join("\n");
-  caja.hidden = false;
-}
-
 function actualizarBloqueoCuota() {
+  // El aviso de cuota se retiro: el reloj siempre visible.
   if (relojActividad) relojActividad.hidden = false;
   if (cuotaAgotadaTimer) cuotaAgotadaTimer.hidden = true;
-  actualizarDiagCuota();
 }
 
 async function cargarPlanIniciarDetener() {
@@ -834,7 +794,6 @@ async function cargarPlanIniciarDetener() {
         headers: { Authorization: `Bearer ${token}` },
       }
     );
-    ultimoEstadoPlan = String(respuesta.status);
     if (!respuesta.ok) return planIniciarDetener;
     const datos = await respuesta.json();
     planIniciarDetener = normalizarPlanIniciarDetener(datos);
@@ -2401,16 +2360,6 @@ function inicializarUI() {
     // bfcache: al volver con pageshow se reintenta la confirmación pendiente
     window.addEventListener('pageshow', reanudarPollAlarmaSiCorresponde);
   }
-  window.addEventListener("error", (evento) => {
-    try {
-      const caja = asegurarDiagCuota();
-      const pre = caja.querySelector("#diagCuotaTexto");
-      if (pre) {
-        pre.textContent += "\nERROR: " + (evento && evento.message ? evento.message : "desconocido");
-      }
-    } catch (err) {}
-  });
-
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       cargarPlanIniciarDetener();
