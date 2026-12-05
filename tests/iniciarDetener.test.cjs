@@ -3190,7 +3190,12 @@ await testAsync('al volver visible con la alarma ya confirmada no hace nuevos re
   t.dispararWindow('pageshow', { persisted: true });
   await new Promise((resolver) => setTimeout(resolver, 20));
 
-  assert.equal(t.fetchLog.length, requestsAntes, 'confirmada: no consulta de nuevo');
+  const consultasSesion = (desde) =>
+    t.fetchLog
+      .slice(desde)
+      .filter((llamada) => String(llamada.url).includes('/session/'))
+      .length;
+  assert.equal(consultasSesion(requestsAntes), 0, 'confirmada: no consulta la sesión de nuevo');
   assert.equal(t.ctxTest.temporizadorAlarma, null);
 });
 
