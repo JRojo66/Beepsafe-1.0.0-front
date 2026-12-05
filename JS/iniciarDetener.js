@@ -2039,16 +2039,9 @@ function revertirInicioPorCuota(datosCuota) {
   fijarTriggersBloqueados(false);
   if (panelAvisos) panelAvisos.hidden = true;
   if (planIniciarDetener) {
-    const limite = Number(
-      planIniciarDetener.limites && planIniciarDetener.limites.mensajesMes
-    );
-    const usado = Number(planIniciarDetener.uso && planIniciarDetener.uso.mensajesMes);
-    if (Number.isFinite(limite)) {
-      planIniciarDetener.uso.mensajesMes = Math.max(
-        Number.isFinite(usado) ? usado : 0,
-        limite
-      );
-    }
+    // No se toca el uso local: la cuota real la informa el backend y se
+    // reconsulta al volver a la pestaña o al intentar iniciar de nuevo.
+    planIniciarDetener.uso = planIniciarDetener.uso || {};
   } else if (datosCuota && Number.isFinite(Number(datosCuota.limite))) {
     planIniciarDetener = {
       plan: 'free',
