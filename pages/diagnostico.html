@@ -54,44 +54,78 @@
         }
       }
 
+      function emailDelToken(token) {
+        try {
+          var partes = token.split(".");
+          if (partes.length < 2) return "";
+          var base = partes[1].replace(/-/g, "+").replace(/_/g, "/");
+          var json = decodeURIComponent(
+            atob(base)
+              .split("")
+              .map(function (c) {
+                return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
+              })
+              .join("")
+          );
+          return JSON.parse(json).email || "";
+        } catch (e) {
+          return "";
+        }
+      }
+
+      async function pedir(lineas, etiqueta, url) {
+        var token = leerToken();
+        try {
+          var inicio = Date.now();
+          var respuesta = await fetch(url, {
+            headers: { Authorization: "Bearer " + token },
+          });
+          var texto = await respuesta.text();
+          lineas.push(
+            etiqueta +
+              " -> HTTP " +
+              respuesta.status +
+              " (" +
+              (Date.now() - inicio) +
+              " ms)"
+          );
+          lineas.push("   " + texto.slice(0, 300));
+        } catch (err) {
+          lineas.push(
+            etiqueta + " -> ERROR de red: " + (err && err.message ? err.message : err)
+          );
+        }
+        escribir(lineas);
+      }
+
       async function probar() {
         var lineas = [];
         var token = leerToken();
-        lineas.push("origen: " + location.origin + location.pathname);
-        lineas.push("token en localStorage: " + (token ? "si (" + token.length + " caracteres)" : "NO"));
-        lineas.push("navegador: " + navigator.userAgent);
+        var email = emailDelToken(token);
+        lineas.push("token: " + (token ? "si (" + token.length + ")" : "NO"));
+        lineas.push("email del token: " + (email || "no detectado"));
         escribir(lineas);
 
         if (!token) {
           lineas.push("");
-          lineas.push("Sin token no se puede consultar el plan: volvé a iniciar sesión.");
+          lineas.push("Sin token: volvé a iniciar sesión.");
           escribir(lineas);
           return;
         }
 
-        try {
-          var respuesta = await fetch(API + "/api/plan", {
-            headers: { Authorization: "Bearer " + token },
-          });
-          lineas.push("");
-          lineas.push("GET /api/plan -> HTTP " + respuesta.status);
-          var cuerpo = await respuesta.text();
-          lineas.push("respuesta: " + cuerpo.slice(0, 800));
-        } catch (err) {
-          lineas.push("");
-          lineas.push("ERROR de red: " + (err && err.message ? err.message : err));
+        await pedir(lineas, "GET /api/sessions/current", API + "/api/sessions/current");
+        await pedir(lineas, "GET /api/plan", API + "/api/plan");
+        if (email) {
+          await pedir(
+            lineas,
+            "GET /api/activities/" + email,
+            API + "/api/activities/" + encodeURIComponent(email)
+          );
         }
+        await pedir(lineas, "GET /api/contacts", API + "/api/contacts");
 
-        try {
-          var contactos = await fetch(API + "/api/contacts", {
-            headers: { Authorization: "Bearer " + token },
-          });
-          lineas.push("");
-          lineas.push("GET /api/contacts -> HTTP " + contactos.status);
-        } catch (err) {
-          lineas.push("ERROR contacts: " + (err && err.message ? err.message : err));
-        }
-
+        lineas.push("");
+        lineas.push("fin");
         escribir(lineas);
       }
 
