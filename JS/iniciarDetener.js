@@ -777,10 +777,28 @@ function cuotaAlarmaAgotada() {
   return Number.isFinite(limite) && Number.isFinite(usado) && usado >= limite;
 }
 
+function asegurarDiagCuota() {
+  let caja = document.getElementById("diagCuota");
+  if (!caja) {
+    caja = document.createElement("div");
+    caja.id = "diagCuota";
+    caja.style.cssText =
+      "position:fixed;left:8px;right:8px;bottom:96px;z-index:9999;padding:8px 10px;" +
+      "border:1px solid #00b3ff;border-radius:10px;background:#000;color:#00ff88;" +
+      "font:11px monospace;line-height:1.45;white-space:pre-wrap;";
+    const pre = document.createElement("pre");
+    pre.id = "diagCuotaTexto";
+    pre.style.cssText = "margin:0;font:inherit;color:inherit;";
+    caja.appendChild(pre);
+    document.body.appendChild(caja);
+  }
+  return caja;
+}
+
 function actualizarDiagCuota() {
-  const caja = document.getElementById("diagCuota");
-  const texto = document.getElementById("diagCuotaTexto");
-  if (!caja || !texto) return;
+  const caja = asegurarDiagCuota();
+  const texto = caja.querySelector("#diagCuotaTexto");
+  if (!texto) return;
   const limites = (planIniciarDetener && planIniciarDetener.limites) || {};
   const uso = (planIniciarDetener && planIniciarDetener.uso) || {};
   const plan = planIniciarDetener ? planIniciarDetener.plan : "sin datos";
@@ -2382,6 +2400,16 @@ function inicializarUI() {
     // bfcache: al volver con pageshow se reintenta la confirmación pendiente
     window.addEventListener('pageshow', reanudarPollAlarmaSiCorresponde);
   }
+  window.addEventListener("error", (evento) => {
+    try {
+      const caja = asegurarDiagCuota();
+      const pre = caja.querySelector("#diagCuotaTexto");
+      if (pre) {
+        pre.textContent += "\nERROR: " + (evento && evento.message ? evento.message : "desconocido");
+      }
+    } catch (err) {}
+  });
+
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       cargarPlanIniciarDetener();
