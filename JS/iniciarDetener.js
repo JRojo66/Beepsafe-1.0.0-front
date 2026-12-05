@@ -778,7 +778,7 @@ function cuotaAlarmaAgotada() {
 
 function actualizarBloqueoCuota() {
   if (!relojActividad || !cuotaAgotadaTimer) return;
-  const bloquear = estadoContador === 'detenido' && cuotaAlarmaAgotada();
+  const bloquear = estadoContador !== 'corriendo' && cuotaAlarmaAgotada();
   relojActividad.hidden = bloquear;
   cuotaAgotadaTimer.hidden = !bloquear;
 }
@@ -2369,7 +2369,7 @@ function inicializarUI() {
   }
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
-      if (cuotaAlarmaAgotada()) cargarPlanIniciarDetener();
+      cargarPlanIniciarDetener();
       reanudarPollAlarmaSiCorresponde();
       flushStopsPendientes(); // reintenta stops pendientes al volver
     } else {
