@@ -797,6 +797,7 @@ function asegurarDiagCuota() {
 
 function actualizarDiagCuota() {
   const caja = asegurarDiagCuota();
+  if (!caja || typeof caja.querySelector !== "function") return;
   const texto = caja.querySelector("#diagCuotaTexto");
   if (!texto) return;
   const limites = (planIniciarDetener && planIniciarDetener.limites) || {};
