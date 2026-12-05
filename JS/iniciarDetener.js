@@ -782,11 +782,16 @@ function actualizarBloqueoCuota() {
   relojActividad.hidden = bloquear;
   cuotaAgotadaTimer.hidden = !bloquear;
   const detalle = document.getElementById('cuotaAgotadaDetalle');
-  if (detalle && bloquear) {
+  if (bloquear) {
     const limites = (planIniciarDetener && planIniciarDetener.limites) || {};
     const uso = (planIniciarDetener && planIniciarDetener.uso) || {};
     const plan = (planIniciarDetener && planIniciarDetener.plan) || 'desconocido';
-    detalle.textContent = `Plan: ${plan} · usados ${uso.mensajesMes ?? '?'} de ${limites.mensajesMes ?? '?'}${cuotaAgotadaManual ? ' · bloqueo local activo' : ''}`;
+    const texto = `Plan: ${plan} · usados ${uso.mensajesMes ?? '?'} de ${
+      limites.mensajesMes ?? '?'
+    }${cuotaAgotadaManual ? ' · bloqueo local activo' : ''}`;
+    if (detalle) detalle.textContent = texto;
+    const titulo = cuotaAgotadaTimer.querySelector('.cuotaAgotadaTitulo');
+    if (titulo) titulo.textContent = `Mensajes de alarma agotados — ${texto}`;
   }
 }
 
