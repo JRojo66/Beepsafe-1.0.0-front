@@ -794,7 +794,7 @@ function actualizarDiagCuota() {
     "token: " + (typeof localStorage !== "undefined" && localStorage.getItem("token") ? "si" : "no"),
   ];
   texto.textContent = lineas.join("\n");
-  caja.hidden = !cuotaAlarmaAgotada();
+  caja.hidden = false;
 }
 
 function actualizarBloqueoCuota() {
