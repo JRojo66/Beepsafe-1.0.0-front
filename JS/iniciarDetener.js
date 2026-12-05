@@ -777,24 +777,9 @@ function cuotaAlarmaAgotada() {
 }
 
 function actualizarBloqueoCuota() {
-  if (!relojActividad || !cuotaAgotadaTimer) return;
-  const bloquear = estadoContador !== 'corriendo' && cuotaAlarmaAgotada();
-  relojActividad.hidden = bloquear;
-  cuotaAgotadaTimer.hidden = !bloquear;
-  const detalle = document.getElementById('cuotaAgotadaDetalle');
-  if (bloquear) {
-    const limites = (planIniciarDetener && planIniciarDetener.limites) || {};
-    const uso = (planIniciarDetener && planIniciarDetener.uso) || {};
-    const plan = (planIniciarDetener && planIniciarDetener.plan) || 'desconocido';
-    const texto = `Plan: ${plan} · usados ${uso.mensajesMes ?? '?'} de ${
-      limites.mensajesMes ?? '?'
-    }${cuotaAgotadaManual ? ' · bloqueo local activo' : ''}`;
-    if (detalle) detalle.textContent = texto;
-    if (typeof cuotaAgotadaTimer.querySelector === 'function') {
-      const titulo = cuotaAgotadaTimer.querySelector('.cuotaAgotadaTitulo');
-      if (titulo) titulo.textContent = `Mensajes de alarma agotados — ${texto}`;
-    }
-  }
+  // El aviso de cuota se retiro: el reloj siempre visible.
+  if (relojActividad) relojActividad.hidden = false;
+  if (cuotaAgotadaTimer) cuotaAgotadaTimer.hidden = true;
 }
 
 async function cargarPlanIniciarDetener() {
