@@ -44,10 +44,14 @@
       if (document.body) document.body.appendChild(nodo);
     }
     nodo.textContent =
-      "email: " + String(datos.email) +
-      " | actividades: " + String(datos.actividades) +
-      " | cargaCompleta: " + String(datos.cargaCompleta) +
-      " | estado: " + String(datos.estado) +
-      " | error: " + String(datos.error);
+        "email: " + String(datos.email) +
+        " | act: " + String(datos.actividades) +
+        " | carga: " + String(datos.cargaCompleta) +
+        " | estado: " + String(datos.estado) +
+        " | total: " + String(datos.total) +
+        " | rest: " + String(datos.restantes) +
+        " | transc: " + String(datos.transcurrido) +
+        " | texto: " + String(datos.texto) +
+        " | err: " + String(datos.error);
   }, 1000);
 })();

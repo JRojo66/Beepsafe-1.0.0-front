@@ -2792,6 +2792,13 @@ setInterval(function () {
     actividades: Array.isArray(actividades) ? actividades.length : -1,
     cargaCompleta: cargaCompleta,
     estado: estadoContador,
+    total: totalContador,
+    restantes: segundosRestantes,
+    transcurrido: inicioContadorMs
+      ? Math.floor((Date.now() - inicioContadorMs) / 1000)
+      : -1,
+    texto: etiquetaTiempo ? etiquetaTiempo.textContent : "SIN NODO",
+    anillo: anilloProgreso ? anilloProgreso.style.strokeDashoffset : "SIN NODO",
     error: window.__ultimoError || "",
   };
 }, 1000);
