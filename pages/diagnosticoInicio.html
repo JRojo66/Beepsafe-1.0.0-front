@@ -38,6 +38,7 @@
   <body>
     <h1>Diagnóstico de Inicio</h1>
     <button id="reintentar" type="button">Volver a probar</button>
+    <button id="copiar" type="button">Copiar resultado</button>
     <pre id="salida">Ejecutando...</pre>
     <script>
       var API = "https://beepsafe-1-0-0-back.onrender.com";
@@ -79,9 +80,13 @@
       async function pedirJson(etiqueta, url) {
         try {
           var inicio = Date.now();
-          var respuesta = await fetch(url, {
+          var control = new AbortController();
+      var reloj = setTimeout(function () { control.abort(); }, 8000);
+      var respuesta = await fetch(url, {
+        signal: control.signal,
             headers: { Authorization: "Bearer " + leerToken() },
           });
+          clearTimeout(reloj);
           var texto = await respuesta.text();
           log(etiqueta + " -> HTTP " + respuesta.status + " (" + (Date.now() - inicio) + " ms)");
           return { ok: respuesta.ok, texto: texto };
@@ -145,6 +150,20 @@
         log("fin");
       }
 
+      document.getElementById("copiar").addEventListener("click", async function () {
+        try {
+          await navigator.clipboard.writeText(salida.textContent);
+          document.getElementById("copiar").textContent = "Copiado";
+        } catch (e) {
+          var rango = document.createRange();
+          rango.selectNodeContents(salida);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(rango);
+          document.execCommand("copy");
+          document.getElementById("copiar").textContent = "Copiado";
+        }
+      });
       document.getElementById("reintentar").addEventListener("click", probar);
       window.addEventListener("error", function (evento) {
         salida.textContent += "\nERROR: " + (evento && evento.message ? evento.message : "desconocido");
