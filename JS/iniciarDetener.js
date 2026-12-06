@@ -151,6 +151,26 @@ let cargaActividadesFallida = false;
 // para no mezclar sesiones de usuarios distintos en el mismo navegador (REL-106)
 let emailSesion = '';
 
+function emailDesdeTokenLocal() {
+  try {
+    const token = localStorage.getItem('token') || '';
+    const partes = token.split('.');
+    if (partes.length < 2) return '';
+    const base = partes[1].replace(/-/g, '+').replace(/_/g, '/');
+    const json = decodeURIComponent(
+      atob(base)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    const datos = JSON.parse(json);
+    return typeof datos.email === 'string' ? datos.email : '';
+  } catch (err) {
+    return '';
+  }
+}
+
+
 // Nombre visible del usuario para los textos de WhatsApp (fallback: Marcelo)
 let nombreUsuarioAvisos = '';
 
@@ -2737,6 +2757,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     nombreElemento.appendChild(nombreFuerte);
   }
 
+  if (!emailSesion) emailSesion = emailDesdeTokenLocal();
   if (usuarioJWT && typeof usuarioJWT.email === 'string') {
     emailSesion = usuarioJWT.email; // namespace de claves de localStorage (REL-106)
   }
