@@ -29,4 +29,25 @@
     var motivo = evento && evento.reason;
     agrega("PROMESA: " + (motivo && motivo.message ? motivo.message : String(motivo)));
   });
+// Panel de estado de la pantalla de inicio (solo si la pagina lo define)
+  setInterval(function () {
+    var datos = window.__diagInicio;
+    if (!datos) return;
+    var nodo = document.getElementById("estadoInicio");
+    if (!nodo) {
+      nodo = document.createElement("div");
+      nodo.id = "estadoInicio";
+      nodo.style.cssText =
+        "position:fixed;left:6px;right:6px;bottom:6px;z-index:99999;padding:6px 8px;" +
+        "border:1px solid #00b3ff;border-radius:8px;background:#000;color:#00ff88;" +
+        "font:10px monospace;white-space:pre-wrap;";
+      if (document.body) document.body.appendChild(nodo);
+    }
+    nodo.textContent =
+      "email: " + String(datos.email) +
+      " | actividades: " + String(datos.actividades) +
+      " | cargaCompleta: " + String(datos.cargaCompleta) +
+      " | estado: " + String(datos.estado) +
+      " | error: " + String(datos.error);
+  }, 1000);
 })();

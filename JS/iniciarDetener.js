@@ -2782,5 +2782,16 @@ window.addEventListener('DOMContentLoaded', async () => {
     cargarPlanIniciarDetener(),
   ]);
 });
-
-
+// Diagnostico temporal: expone el estado interno a JS/errores.js
+window.addEventListener("error", function (evento) {
+  window.__ultimoError = evento && evento.message ? evento.message : "desconocido";
+});
+setInterval(function () {
+  window.__diagInicio = {
+    email: emailSesion,
+    actividades: Array.isArray(actividades) ? actividades.length : -1,
+    cargaCompleta: cargaCompleta,
+    estado: estadoContador,
+    error: window.__ultimoError || "",
+  };
+}, 1000);
