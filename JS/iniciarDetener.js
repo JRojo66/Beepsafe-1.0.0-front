@@ -1965,10 +1965,7 @@ function reiniciarAvisoAlarma() {
 
 function iniciarContador() {
   if (!cargaCompleta) return; // carga pendiente: no arrancar ni persistir (REL-101)
-  if (cuotaAlarmaAgotada()) {
-    actualizarBloqueoCuota();
-    return;
-  }
+  // El cupo lo valida el backend al crear la sesión; acá no se bloquea el inicio.
   prepararAudio(); // dentro del gesto del click de INICIAR
   sincronizarEstadoSesion();
 
