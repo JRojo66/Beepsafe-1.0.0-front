@@ -2798,8 +2798,9 @@ setInterval(function () {
 
 // Rescate: si la carga inicial no se disparó (por ejemplo porque la consulta de
 // sesión quedó colgada), se intenta igual con el email del token.
-setTimeout(function () {
-  if (cargaCompleta) return;
+    setTimeout(function () {
+      if (typeof document === 'undefined' || !document.body) return;
+      if (cargaCompleta) return;
   try {
     cargarActividades(emailSesion || emailDesdeTokenLocal());
   } catch (err) {
