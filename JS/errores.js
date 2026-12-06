@@ -1,0 +1,32 @@
+(function () {
+  function caja() {
+    var nodo = document.getElementById("erroresPagina");
+    if (!nodo) {
+      nodo = document.createElement("div");
+      nodo.id = "erroresPagina";
+      nodo.style.cssText =
+        "position:fixed;left:6px;right:6px;top:6px;z-index:99999;padding:8px;" +
+        "border:1px solid #ff4d4d;border-radius:8px;background:#2a0000;color:#ffd7d7;" +
+        "font:11px monospace;white-space:pre-wrap;max-height:40vh;overflow:auto;";
+      if (document.body) document.body.appendChild(nodo);
+    }
+    return nodo;
+  }
+
+  function agrega(texto) {
+    try {
+      var nodo = caja();
+      nodo.textContent += texto + "\n";
+    } catch (e) {}
+  }
+
+  window.addEventListener("error", function (evento) {
+    var origen = evento && evento.filename ? " (" + evento.filename + ":" + evento.lineno + ")" : "";
+    agrega("ERROR: " + (evento && evento.message ? evento.message : "desconocido") + origen);
+  });
+
+  window.addEventListener("unhandledrejection", function (evento) {
+    var motivo = evento && evento.reason;
+    agrega("PROMESA: " + (motivo && motivo.message ? motivo.message : String(motivo)));
+  });
+})();
