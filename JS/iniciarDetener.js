@@ -170,6 +170,10 @@ function emailDesdeTokenLocal() {
   }
 }
 
+// El email se resuelve desde el token apenas carga el script: no depende de
+// ninguna llamada de red, así las actividades se piden enseguida.
+emailSesion = emailDesdeTokenLocal() || '';
+
 
 // Nombre visible del usuario para los textos de WhatsApp (fallback: Marcelo)
 let nombreUsuarioAvisos = '';
