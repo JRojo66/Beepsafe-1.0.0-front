@@ -2321,7 +2321,6 @@ function inicializarUI() {
     iconoActividad,
     anilloProgreso,
     relojActividad,
-    cuotaAgotadaTimer,
     modalFinActividad,
     botonConfirmarFin,
     botonContinuarActividad,
