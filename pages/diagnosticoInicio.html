@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diagnóstico Inicio</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #0c243c;
+        color: #ffffff;
+        font-family: -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      }
+      h1 { font-size: 18px; margin: 0 0 12px; }
+      pre {
+        white-space: pre-wrap;
+        word-break: break-all;
+        background: #000;
+        color: #00ff88;
+        border: 1px solid #00b3ff;
+        border-radius: 10px;
+        padding: 10px;
+        font-size: 11px;
+        line-height: 1.5;
+      }
+      button {
+        margin: 0 0 12px;
+        padding: 10px 16px;
+        border-radius: 999px;
+        border: 0;
+        background: #00b3ff;
+        color: #0c243c;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Diagnóstico de Inicio</h1>
+    <button id="reintentar" type="button">Volver a probar</button>
+    <pre id="salida">Ejecutando...</pre>
+    <script>
+      var API = "https://beepsafe-1-0-0-back.onrender.com";
+      var salida = document.getElementById("salida");
+      var lineas = [];
+
+      function log(texto) {
+        lineas.push(texto);
+        salida.textContent = lineas.join("\n");
+      }
+
+      function leerToken() {
+        try {
+          return localStorage.getItem("token") || "";
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function emailDelToken(token) {
+        try {
+          var partes = token.split(".");
+          if (partes.length < 2) return "";
+          var base = partes[1].replace(/-/g, "+").replace(/_/g, "/");
+          var json = decodeURIComponent(
+            atob(base)
+              .split("")
+              .map(function (c) {
+                return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
+              })
+              .join("")
+          );
+          return JSON.parse(json).email || "";
+        } catch (e) {
+          return "";
+        }
+      }
+
+      async function pedirJson(etiqueta, url) {
+        try {
+          var inicio = Date.now();
+          var respuesta = await fetch(url, {
+            headers: { Authorization: "Bearer " + leerToken() },
+          });
+          var texto = await respuesta.text();
+          log(etiqueta + " -> HTTP " + respuesta.status + " (" + (Date.now() - inicio) + " ms)");
+          return { ok: respuesta.ok, texto: texto };
+        } catch (err) {
+          log(etiqueta + " -> ERROR de red: " + (err && err.message ? err.message : err));
+          return { ok: false, texto: "" };
+        }
+      }
+
+      async function probar() {
+        lineas = [];
+        var token = leerToken();
+        var email = emailDelToken(token);
+        log("token: " + (token ? "si (" + token.length + ")" : "NO"));
+        log("email del token: " + (email || "NO DETECTADO"));
+
+        var claves = [];
+        try {
+          for (var i = 0; i < localStorage.length; i++) claves.push(localStorage.key(i));
+        } catch (e) {}
+        log("claves en localStorage: " + claves.join(", "));
+
+        if (!token) {
+          log("");
+          log("Sin token: no se puede cargar nada.");
+          return;
+        }
+
+        var sesion = await pedirJson("GET /api/sessions/current", API + "/api/sessions/current");
+        log("   " + sesion.texto.slice(0, 220));
+
+        var plan = await pedirJson("GET /api/plan", API + "/api/plan");
+        log("   " + plan.texto.slice(0, 220));
+
+        if (!email) {
+          log("");
+          log("Sin email no se pueden pedir las actividades: este es el bloqueo.");
+          return;
+        }
+
+        var actividades = await pedirJson(
+          "GET /api/activities/" + email,
+          API + "/api/activities/" + encodeURIComponent(email)
+        );
+        try {
+          var lista = JSON.parse(actividades.texto);
+          if (Array.isArray(lista)) {
+            log("   actividades: " + lista.length);
+            log("   nombres: " + lista.map(function (a) { return a && a.name; }).join(", "));
+            log("   equipos de la primera: " + (lista[0] && lista[0].equipment ? lista[0].equipment.length : 0));
+          } else {
+            log("   payload NO es lista: " + actividades.texto.slice(0, 120));
+          }
+        } catch (e) {
+          log("   respuesta no parseable: " + actividades.texto.slice(0, 120));
+        }
+
+        await pedirJson("GET /api/contacts", API + "/api/contacts");
+
+        log("");
+        log("fin");
+      }
+
+      document.getElementById("reintentar").addEventListener("click", probar);
+      window.addEventListener("error", function (evento) {
+        salida.textContent += "\nERROR: " + (evento && evento.message ? evento.message : "desconocido");
+      });
+      probar();
+    </script>
+  </body>
+</html>
