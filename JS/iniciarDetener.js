@@ -2795,3 +2795,14 @@ setInterval(function () {
     error: window.__ultimoError || "",
   };
 }, 1000);
+
+// Rescate: si la carga inicial no se disparó (por ejemplo porque la consulta de
+// sesión quedó colgada), se intenta igual con el email del token.
+setTimeout(function () {
+  if (cargaCompleta) return;
+  try {
+    cargarActividades(emailSesion || emailDesdeTokenLocal());
+  } catch (err) {
+    cargaCompleta = true;
+  }
+}, 2000);
