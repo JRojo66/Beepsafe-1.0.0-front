@@ -792,12 +792,15 @@ function normalizarPlanIniciarDetener(datos) {
 }
 
 function cuotaAlarmaAgotada() {
-  if (cuotaAgotadaManual) return true;
   const limites = planIniciarDetener && planIniciarDetener.limites;
   const uso = planIniciarDetener && planIniciarDetener.uso;
   const limite = limites ? Number(limites.mensajesMes) : NaN;
   const usado = uso ? Number(uso.mensajesMes) : NaN;
-  return Number.isFinite(limite) && Number.isFinite(usado) && usado >= limite;
+  // Si el plan vigente tiene cupo disponible, el bloqueo local viejo se ignora.
+  if (Number.isFinite(limite) && Number.isFinite(usado)) {
+    return usado >= limite;
+  }
+  return cuotaAgotadaManual;
 }
 
 function actualizarBloqueoCuota() {
@@ -2807,3 +2810,9 @@ setInterval(function () {
     cargaCompleta = true;
   }
 }, 2000);
+// El plan se consulta al iniciar para conocer el cupo real de mensajes.
+setTimeout(function () {
+  try {
+    cargarPlanIniciarDetener();
+  } catch (err) {}
+}, 500);
