@@ -4,64 +4,64 @@
 //         const href = this.getAttribute('href');
 //         if (href) {
 //             e.preventDefault();
-//             window.location.href = href + '?t=' + new Date().getTime(); // evita caché
+//             window.location.href = href + '?t=' + new Date().getTime(); // evita cachÃ©
 //         }
 //     });
 // });
 
 
-// Clave de persistencia de la última sesión elegida (localStorage)
+// Clave de persistencia de la Ãºltima sesiÃ³n elegida (localStorage)
 const CLAVE_ULTIMA_SESION = 'beepsafe_ultima_sesion';
-// Clave de la sesión en curso: se persiste al INICIAR y se borra al DETENER
-// o al FINALIZAR, para poder reanudarla si la página se recarga (REL-105)
+// Clave de la sesiÃ³n en curso: se persiste al INICIAR y se borra al DETENER
+// o al FINALIZAR, para poder reanudarla si la pÃ¡gina se recarga (REL-105)
 const CLAVE_SESION_EN_CURSO = 'beepsafe_sesion_en_curso';
-// Selección actual de Actividad/Equipo/Tiempo, persistida por usuario
+// SelecciÃ³n actual de Actividad/Equipo/Tiempo, persistida por usuario
 const CLAVE_SELECCION = 'beepsafe_seleccion';
-// Cola de sesiones cuyo stop no llegó al backend (se reintenta al volver/recargar)
+// Cola de sesiones cuyo stop no llegÃ³ al backend (se reintenta al volver/recargar)
 const CLAVE_STOPS_PENDIENTES = 'beepsafe_stops_pendientes';
 
-// Valores por defecto del stepper de Tiempo: 0 días, 3 horas, 0 minutos
-// (= 180 minutos, la duración histórica por defecto de la pantalla)
+// Valores por defecto del stepper de Tiempo: 0 dÃ­as, 3 horas, 0 minutos
+// (= 180 minutos, la duraciÃ³n histÃ³rica por defecto de la pantalla)
 const DIAS_DEFECTO = 0;
 const HORAS_DEFECTO = 3;
 const MINUTOS_DEFECTO = 0;
-// Máximo representable con los selects: 7 días, 23 horas, 59 minutos
+// MÃ¡ximo representable con los selects: 7 dÃ­as, 23 horas, 59 minutos
 const TIEMPO_MAXIMO_SEGUNDOS = 7 * 86400 + 23 * 3600 + 59 * 60;
-// Límites de cada campo del stepper de Tiempo (mismos que los viejos selects)
+// LÃ­mites de cada campo del stepper de Tiempo (mismos que los viejos selects)
 const LIMITE_DIAS = { min: 0, max: 7 };
 const LIMITE_HORAS = { min: 0, max: 23 };
 const LIMITE_MINUTOS = { min: 0, max: 59 };
-// Título del tiempo mientras la función pura no tiene nada que resumir
+// TÃ­tulo del tiempo mientras la funciÃ³n pura no tiene nada que resumir
 const TITULO_TIEMPO = 'Tiempo';
-// Placeholders de las filas de valor (las cabeceras son estáticas en el HTML)
+// Placeholders de las filas de valor (las cabeceras son estÃ¡ticas en el HTML)
 const TEXTO_SIN_ACTIVIDAD = 'Sin actividad';
 const TEXTO_SIN_ACTIVIDADES = 'Sin actividades';
 const TEXTO_SIN_EQUIPO = 'Sin equipo';
-// La fila de valor de Tiempo muestra "0h" cuando todo el stepper está en cero
+// La fila de valor de Tiempo muestra "0h" cuando todo el stepper estÃ¡ en cero
 const TEXTO_TIEMPO_EN_CERO = '0h';
-// Mensaje de la fila de valor cuando el fetch de actividades FALLÓ: distinto
-// de "Sin actividades" (ese es una cuenta vacía real) para que el modo
+// Mensaje de la fila de valor cuando el fetch de actividades FALLÃ“: distinto
+// de "Sin actividades" (ese es una cuenta vacÃ­a real) para que el modo
 // degradado no sea indistinguible de una cuenta sin datos (RES-001)
 const TEXTO_ERROR_ACTIVIDADES = 'No se pudieron cargar las actividades';
 
 const MARGEN_PANEL = 8;
 const SEPARACION_PANEL = 4;
 
-// Timeout por petición de red (mismo patrón de 8000 ms que ya usaba el fetch
+// Timeout por peticiÃ³n de red (mismo patrÃ³n de 8000 ms que ya usaba el fetch
 // de sessions/current) y tope de intentos: 1 fallo -> 1 reintento. Acota el
 // tiempo hasta que la UI queda usable y garantiza que nada queda colgado sin
-// límite (RES-002 / RES-003)
+// lÃ­mite (RES-002 / RES-003)
 const TIMEOUT_PETICION_MS = 8000;
 const MAX_INTENTOS_PETICION = 2;
-// Tope de espera al DETENER cuando el POST de creación de sesión sigue en vuelo:
-// acota cuánto puede demorar el stop sin dejar la UI colgada (REL-002)
+// Tope de espera al DETENER cuando el POST de creaciÃ³n de sesiÃ³n sigue en vuelo:
+// acota cuÃ¡nto puede demorar el stop sin dejar la UI colgada (REL-002)
 const TIMEOUT_ESPERA_SESION_MS = 10000;
-// Aviso visible cuando la sesión no se pudo registrar en el backend (REL-001)
+// Aviso visible cuando la sesiÃ³n no se pudo registrar en el backend (REL-001)
 const TEXTO_SESION_NO_REGISTRADA =
-  'El contador va a correr, pero no se enviará la alarma automática porque no se pudo registrar la sesión.';
+  'El contador va a correr, pero no se enviarÃ¡ la alarma automÃ¡tica porque no se pudo registrar la sesiÃ³n.';
 
-// Ubicación del dispositivo: se captura al INICIAR y se refresca cada 5 min
-// solo con la página visible. Se envía en el alta y en PATCH; nunca en el FIN.
+// UbicaciÃ³n del dispositivo: se captura al INICIAR y se refresca cada 5 min
+// solo con la pÃ¡gina visible. Se envÃ­a en el alta y en PATCH; nunca en el FIN.
 const INTERVALO_UBICACION_MS = 5 * 60 * 1000;
 const OPCIONES_UBICACION = {
   enableHighAccuracy: true,
@@ -69,7 +69,7 @@ const OPCIONES_UBICACION = {
   maximumAge: 60000,
 };
 
-// Pre-aviso (blink + beep) y polling de confirmación de la alarma
+// Pre-aviso (blink + beep) y polling de confirmaciÃ³n de la alarma
 const UMBRAL_PREAVISO_MAXIMO_SEGUNDOS = 300;
 const FRECUENCIA_BEEP_HZ = 880;
 const DURACION_BEEP_SEGUNDOS = 0.2;
@@ -77,21 +77,21 @@ const INTERVALO_BEEP_MS = 2000;
 const GANANCIA_BEEP = 0.2;
 const INTERVALO_POLL_ALARMA_MS = 10000;
 const TEXTO_CANCELACION_ALARMA =
-  'Estoy bien! Solo no llegué a cancelar la alarma a tiempo.';
+  'Estoy bien! Solo no lleguÃ© a cancelar la alarma a tiempo.';
 
 // Textos manuales de inicio/fin. Ya no los manda la API: el usuario los
 // comparte desde su propio WhatsApp con el panel "Avisar a mis contactos".
 const ZONA_HORARIA_AVISOS = 'America/Argentina/Buenos_Aires';
 const CLAVE_MENSAJES_AVISOS = 'beepsafe_mensajes';
 const VALORES_AVISO_RESPALDO = {
-  contacto: 'María',
+  contacto: 'MarÃ­a',
   usuario: 'Marcelo',
   actividad: 'windsurf',
   hora: '19:00',
 };
 
-// Mapa actividad -> imagen de imagenes/. Las claves están normalizadas:
-// minúsculas, sin acentos y sin espacios extra.
+// Mapa actividad -> imagen de imagenes/. Las claves estÃ¡n normalizadas:
+// minÃºsculas, sin acentos y sin espacios extra.
 const IMAGEN_POR_ACTIVIDAD = {
   windsurf: 'IlustracionWindsurf.png',
   kitesurf: 'Jetski.png',
@@ -114,7 +114,7 @@ const RUTA_IMAGENES = '../imagenes/';
 // Estado de la UI de los desplegables: valores elegidos (la fuente de verdad
 // de los disparadores custom; ya no hay <select> nativos)
 let valorActividad = '';
-// Selección múltiple y ordenada de equipos de la actividad elegida
+// SelecciÃ³n mÃºltiple y ordenada de equipos de la actividad elegida
 let equiposSeleccionados = [];
 let tiempoDias = DIAS_DEFECTO;
 let tiempoHoras = HORAS_DEFECTO;
@@ -124,25 +124,25 @@ let tiempoMinutos = MINUTOS_DEFECTO;
 // 'tiempo' | null); solo uno puede estar abierto a la vez
 let panelAbierto = null;
 
-// true mientras la sesión corre: los cuatro triggers quedan bloqueados (REL-103)
+// true mientras la sesiÃ³n corre: los cuatro triggers quedan bloqueados (REL-103)
 let controlesBloqueados = false;
 
-// Estado compartido de la sesión seleccionada
+// Estado compartido de la sesiÃ³n seleccionada
 const estadoSesion = {
   actividad: '',
-  equipo: [], // 0-N nombres elegidos, en orden de selección
+  equipo: [], // 0-N nombres elegidos, en orden de selecciÃ³n
   tiempoSegundos: DIAS_DEFECTO * 86400 + HORAS_DEFECTO * 3600 + MINUTOS_DEFECTO * 60,
 };
 
 // Lista de actividades del usuario: [{ name, equipment? }]
 let actividades = [];
 
-// true cuando cargarActividades terminó (aunque sea en modo degradado);
+// true cuando cargarActividades terminÃ³ (aunque sea en modo degradado);
 // hasta entonces INICIAR no debe persistir nada (REL-101). Se asienta en
 // TODOS los caminos de la carga, incluso si algo lanza (RES-002)
 let cargaCompleta = false;
 
-// true cuando la carga de actividades falló (error/timeout/agotar reintentos
+// true cuando la carga de actividades fallÃ³ (error/timeout/agotar reintentos
 // o falta de email para armar la URL): la fila de valor muestra
 // TEXTO_ERROR_ACTIVIDADES en vez de "Sin actividades" (RES-001)
 let cargaActividadesFallida = false;
@@ -171,7 +171,7 @@ function emailDesdeTokenLocal() {
 }
 
 // El email se resuelve desde el token apenas carga el script: no depende de
-// ninguna llamada de red, así las actividades se piden enseguida.
+// ninguna llamada de red, asÃ­ las actividades se piden enseguida.
 emailSesion = emailDesdeTokenLocal() || '';
 
 
@@ -181,7 +181,7 @@ let nombreUsuarioAvisos = '';
 // Contactos que pueden recibir los avisos manuales de inicio/fin
 let contactosAvisos = [];
 
-// Panel "Mandar WhatsApp de inicio/fin": tipo visible, texto de "Compartir…"
+// Panel "Mandar WhatsApp de inicio/fin": tipo visible, texto de "Compartirâ€¦"
 // y contactos ya abiertos (para auto-ocultar cuando se abrieron todos).
 let tipoAvisoActual = '';
 let textoCompartirActual = '';
@@ -240,14 +240,14 @@ let listaAvisos = null;
 let botonCompartirAviso = null;
 let botonCerrarAvisos = null;
 
-// Última posición válida del dispositivo y timer de refresco cada 5 minutos.
+// Ãšltima posiciÃ³n vÃ¡lida del dispositivo y timer de refresco cada 5 minutos.
 let ultimaUbicacion = null;
 let temporizadorUbicacion = null;
 
-// Id de la sesión registrada en el backend, para poder detenerla al DETENER.
-// Vacío cuando la creación falló o el backend no lo devolvió: no se dispara stop.
+// Id de la sesiÃ³n registrada en el backend, para poder detenerla al DETENER.
+// VacÃ­o cuando la creaciÃ³n fallÃ³ o el backend no lo devolviÃ³: no se dispara stop.
 let sessionIdEnCurso = '';
-// Promesa del POST de creación de sesión en vuelo. Si el usuario DETIENE antes
+// Promesa del POST de creaciÃ³n de sesiÃ³n en vuelo. Si el usuario DETIENE antes
 // de que resuelva, se espera (con tope) para no perder el stop (REL-002).
 let promesaSesionEnCurso = null;
 
@@ -265,7 +265,7 @@ let temporizadorBeep = null;
 let temporizadorAlarma = null;
 let alarmaConfirmada = false;
 
-// Normaliza un nombre: minúsculas, sin diacríticos y con espacios simples
+// Normaliza un nombre: minÃºsculas, sin diacrÃ­ticos y con espacios simples
 function normalizarNombre(texto) {
   return String(texto || '')
     .normalize('NFD')
@@ -287,7 +287,7 @@ function mensajeDeError(err) {
 
 // Devuelve la imagen de una actividad: coincidencia exacta normalizada,
 // luego por palabra (exacta o por prefijo) y, entre las candidatas, gana la
-// clave más larga. La palabra exacta tiene prioridad sobre el prefijo: así
+// clave mÃ¡s larga. La palabra exacta tiene prioridad sobre el prefijo: asÃ­
 // "Surf & Windsurf" elige windsurf (no el primer token "surf"), pero
 // "Surf de olas" sigue eligiendo surf. "Windsurfing" matchea "windsurf"
 // por prefijo. Sin coincidencia usa una imagen por defecto elegida de forma
@@ -317,7 +317,7 @@ function imagenParaActividad(nombre) {
   if (mejor) {
     return IMAGEN_POR_ACTIVIDAD[mejor];
   }
-  // Hash FNV-1a del nombre -> índice estable entre las imágenes por defecto
+  // Hash FNV-1a del nombre -> Ã­ndice estable entre las imÃ¡genes por defecto
   let hash = 2166136261;
   for (let i = 0; i < normalizado.length; i++) {
     hash ^= normalizado.charCodeAt(i);
@@ -327,7 +327,7 @@ function imagenParaActividad(nombre) {
   return IMAGENES_POR_DEFECTO[indice];
 }
 
-// Segundos -> HH:MM:SS; con 24 h o más agrega el prefijo de días: "1d 03:00:00"
+// Segundos -> HH:MM:SS; con 24 h o mÃ¡s agrega el prefijo de dÃ­as: "1d 03:00:00"
 // (Nd con N = horas enteras / 24; el resto se muestra como HH:MM:SS)
 function formatearTiempo(totalSegundos) {
   const numero = Number(totalSegundos);
@@ -344,7 +344,7 @@ function formatearTiempo(totalSegundos) {
 }
 
 // Resumen compacto del tiempo: omite las unidades en cero
-// ("3h", "2h 30m", "1d 3h 15m"); todo en cero -> el título "Tiempo" (la fila
+// ("3h", "2h 30m", "1d 3h 15m"); todo en cero -> el tÃ­tulo "Tiempo" (la fila
 // de valor de Tiempo lo muestra como "0h")
 function resumenTiempoCorto(dias, horas, minutos) {
   const partes = [];
@@ -359,8 +359,8 @@ function limitarRango(valor, min, max) {
   return Math.min(max, Math.max(min, valor));
 }
 
-// Fija el stepper de Tiempo a partir de segundos guardados (división
-// entera: días, horas y minutos; los segundos sueltos se descartan)
+// Fija el stepper de Tiempo a partir de segundos guardados (divisiÃ³n
+// entera: dÃ­as, horas y minutos; los segundos sueltos se descartan)
 function fijarTiempoDesdeSegundos(totalSegundos) {
   const numero = Math.max(0, Math.floor(Number(totalSegundos) || 0));
   const seguros = Math.min(TIEMPO_MAXIMO_SEGUNDOS, numero);
@@ -374,9 +374,9 @@ function segundosDesdeValoresTiempo() {
   return Math.round(tiempoDias * 86400 + tiempoHoras * 3600 + tiempoMinutos * 60);
 }
 
-// Construye las opciones de una lista; cada opción es un <button> con su handler.
+// Construye las opciones de una lista; cada opciÃ³n es un <button> con su handler.
 // Devuelve los botones creados para poder re-marcarlos sin volver a consultar
-// el DOM (la selección múltiple de Equipo usa esta referencia)
+// el DOM (la selecciÃ³n mÃºltiple de Equipo usa esta referencia)
 function poblarListaOpciones(lista, opciones) {
   lista.innerHTML = '';
   const botones = [];
@@ -395,7 +395,7 @@ function poblarListaOpciones(lista, opciones) {
 function poblarListaActividad() {
   // sin actividades no hay nada que elegir: la caja queda deshabilitada y
   // no-interactiva (REL-109; la fila de valor muestra "Sin actividades" si la
-  // cuenta está vacía o TEXTO_ERROR_ACTIVIDADES si el fetch falló, RES-001)
+  // cuenta estÃ¡ vacÃ­a o TEXTO_ERROR_ACTIVIDADES si el fetch fallÃ³, RES-001)
   poblarListaOpciones(
     listaActividad,
     actividades.map((actividad) => ({
@@ -406,7 +406,7 @@ function poblarListaActividad() {
   actualizarDisponibilidadTriggers();
 }
 
-// Equipos con nombre de una actividad (lista vacía si no hay actividad o equipo)
+// Equipos con nombre de una actividad (lista vacÃ­a si no hay actividad o equipo)
 function equiposDeActividad(nombreActividad) {
   const actividad = actividades.find((item) => item.name === nombreActividad);
   return actividad && Array.isArray(actividad.equipment)
@@ -419,7 +419,7 @@ function poblarListaEquipo(nombreActividad) {
   // y la fila de valor en "Sin equipo" (REL-109)
   const equipos = equiposDeActividad(nombreActividad);
   // sin dedupe en la lista: cada equipo de la actividad aparece una sola vez y
-  // la selección múltiple se marca por nombre con la clase `seleccionada`
+  // la selecciÃ³n mÃºltiple se marca por nombre con la clase `seleccionada`
   opcionesEquipo = poblarListaOpciones(
     listaEquipo,
     equipos.map((equipo) => ({
@@ -432,7 +432,7 @@ function poblarListaEquipo(nombreActividad) {
 }
 
 // Re-marca las opciones del panel sin reconstruirlo: mantiene el scroll y el
-// estado de cada <button> en sincronía con la selección (multi-select)
+// estado de cada <button> en sincronÃ­a con la selecciÃ³n (multi-select)
 function marcarOpcionesEquipoSeleccionadas() {
   for (const opcion of opcionesEquipo) {
     if (equiposSeleccionados.includes(opcion.textContent)) {
@@ -456,7 +456,7 @@ function sincronizarEstadoSesion() {
   estadoSesion.tiempoSegundos = segundosDesdeValoresTiempo();
 }
 
-// Habilita o deshabilita cada trigger según el estado de la sesión: todavía sin
+// Habilita o deshabilita cada trigger segÃºn el estado de la sesiÃ³n: todavÃ­a sin
 // cargar o en modo degradado no hay actividad elegible (REL-109), mientras
 // corre la cuenta todos quedan bloqueados (REL-103) y sin actividad elegida no
 // hay equipos que mostrar
@@ -467,15 +467,15 @@ function actualizarDisponibilidadTriggers() {
     controlesBloqueados || !valorActividad || equiposDisponibles.length === 0;
   triggerTiempo.disabled = controlesBloqueados;
   // la fila de valor se bloquea junto con su cabecera: la caja completa queda
-  // no-interactiva (mismo gating, sin lógica nueva)
+  // no-interactiva (mismo gating, sin lÃ³gica nueva)
   filaValorActividad.disabled = triggerActividad.disabled;
   filaValorEquipo.disabled = triggerEquipo.disabled;
   filaValorTiempo.disabled = triggerTiempo.disabled;
 }
 
 // Pinta la fila de valor de Equipo: los dos primeros nombres, cada uno en su
-// propio <span> y sin contador; la selección completa se conserva en el estado
-// (el corte con elipsis de cada línea lo resuelve el CSS)
+// propio <span> y sin contador; la selecciÃ³n completa se conserva en el estado
+// (el corte con elipsis de cada lÃ­nea lo resuelve el CSS)
 function renderizarEquipoSeleccionado() {
   const lineas =
     equiposSeleccionados.length === 0
@@ -490,13 +490,13 @@ function renderizarEquipoSeleccionado() {
   }
 }
 
-// Actualiza el texto de las cuatro filas de valor (la cabecera es estática:
-// siempre muestra el título, nunca lo pisa el valor elegido) y los valores
+// Actualiza el texto de las cuatro filas de valor (la cabecera es estÃ¡tica:
+// siempre muestra el tÃ­tulo, nunca lo pisa el valor elegido) y los valores
 // visibles del stepper de Tiempo
 function refrescarTriggers() {
   // Tres estados distintos en la fila de Actividad (RES-001): fetch fallido ->
-  // mensaje de error; cuenta vacía real -> "Sin actividades"; todavía sin
-  // cargar -> placeholder. Un fallo de red NUNCA se muestra como cuenta vacía
+  // mensaje de error; cuenta vacÃ­a real -> "Sin actividades"; todavÃ­a sin
+  // cargar -> placeholder. Un fallo de red NUNCA se muestra como cuenta vacÃ­a
   let textoActividad = TEXTO_SIN_ACTIVIDAD;
   if (valorActividad) {
     textoActividad = valorActividad;
@@ -507,7 +507,7 @@ function refrescarTriggers() {
   }
   filaValorActividad.textContent = textoActividad;
   // clase de apoyo para el CSS (wrap del mensaje largo); textContent/classList,
-  // nunca innerHTML con strings dinámicos
+  // nunca innerHTML con strings dinÃ¡micos
   if (cargaCompleta && cargaActividadesFallida) {
     filaValorActividad.classList.add('cargaFallida');
   } else {
@@ -673,7 +673,7 @@ function alternarPanel(nombre) {
 }
 
 // Un click originado dentro de un panel abierto no debe alternarlo: las
-// opciones ya tienen su propio handler y reabrir el panel pisaría el cierre
+// opciones ya tienen su propio handler y reabrir el panel pisarÃ­a el cierre
 // que hacen al elegir
 function esClickEnPanel(evento) {
   const destino = evento && evento.target;
@@ -705,7 +705,7 @@ function manejarSeleccionActividad(nombre) {
   reiniciarSiFinalizado();
   valorActividad = nombre;
   // al cambiar de actividad vuelve el default: se auto-selecciona el primer
-  // equipo de la actividad (o queda vacío si no tiene equipos)
+  // equipo de la actividad (o queda vacÃ­o si no tiene equipos)
   const equipos = equiposDeActividad(nombre);
   equiposSeleccionados = equipos.length > 0 ? [equipos[0].name] : [];
   poblarListaEquipo(nombre);
@@ -717,8 +717,8 @@ function manejarSeleccionActividad(nombre) {
   actualizarVisualizacion();
 }
 
-// Click en una opción del panel de Equipo: alterna su pertenencia a la
-// selección. El panel queda abierto (multi-select); se cierra con el trigger,
+// Click en una opciÃ³n del panel de Equipo: alterna su pertenencia a la
+// selecciÃ³n. El panel queda abierto (multi-select); se cierra con el trigger,
 // la fila de valor o un click afuera
 function manejarSeleccionEquipo(nombre) {
   if (triggerEquipo.disabled) return;
@@ -761,7 +761,7 @@ function actualizarIconoActividad() {
   iconoActividad.alt = `Imagen de ${valorActividad || 'actividad'}`;
 }
 
-// Refresca tiempo visible y anillo según el estado del contador
+// Refresca tiempo visible y anillo segÃºn el estado del contador
 function actualizarVisualizacion() {
   const total = estadoContador === 'detenido' ? estadoSesion.tiempoSegundos : totalContador;
   let restantes;
@@ -832,14 +832,14 @@ async function cargarPlanIniciarDetener() {
   }
 }
 
-// Namespace de claves por usuario: `base:email` cuando hay sesión conocida,
+// Namespace de claves por usuario: `base:email` cuando hay sesiÃ³n conocida,
 // o la clave simple cuando la carga fue degradada sin email (REL-106)
 function claveConUsuario(base) {
   return emailSesion ? `${base}:${emailSesion}` : base;
 }
 
 // Lee una clave cruda sin lanzar: un localStorage bloqueado se loguea en vez de
-// romper la carga (RES-001: ningún fallo en silencio)
+// romper la carga (RES-001: ningÃºn fallo en silencio)
 function obtenerCrudo(clave) {
   try {
     return localStorage.getItem(clave);
@@ -849,13 +849,13 @@ function obtenerCrudo(clave) {
   }
 }
 
-// JSON -> objeto; null si el payload está corrupto o no es un objeto (loguea
-// el motivo para poder diagnosticar la clave problemática)
+// JSON -> objeto; null si el payload estÃ¡ corrupto o no es un objeto (loguea
+// el motivo para poder diagnosticar la clave problemÃ¡tica)
 function leerPayload(crudo, clave) {
   try {
     const parsed = JSON.parse(crudo);
     if (parsed && typeof parsed === 'object') return parsed;
-    console.error(`[iniciarDetener] payload inválido en ${clave}: no es un objeto JSON`);
+    console.error(`[iniciarDetener] payload invÃ¡lido en ${clave}: no es un objeto JSON`);
   } catch (err) {
     console.error(`[iniciarDetener] payload ilegible en ${clave}: ${mensajeDeError(err)}`);
   }
@@ -864,12 +864,12 @@ function leerPayload(crudo, clave) {
 
 // Variantes alternas a probar cuando la clave actual no tiene datos (RES-004):
 // reconcilia el split-brain "simple <-> base:email" que deja un reload con la
-// auth caída escrita bajo la otra variante que originó la sesión.
+// auth caÃ­da escrita bajo la otra variante que originÃ³ la sesiÃ³n.
 //  - actual namespaceada -> alterna simple (la legada sin email)
 //  - actual simple -> alterna namespaceada, si el email se conoce
-//  - sin email en esta carga (falló sessions/current) -> única clave
+//  - sin email en esta carga (fallÃ³ sessions/current) -> Ãºnica clave
 //    namespaceada de esa base en el store; con varias de usuarios distintos no
-//    se adivina: se loguea la ambigüedad y no se migra
+//    se adivina: se loguea la ambigÃ¼edad y no se migra
 function clavesAlternativas(base) {
   const actual = claveConUsuario(base);
   if (actual !== base) return [base];
@@ -895,8 +895,8 @@ function clavesAlternativas(base) {
 }
 
 // Lee `base` reconciliando variantes (RES-004): si la variante actual no tiene
-// datos válidos y la alterna sí, migra el payload a la variante actual, borra
-// la clave origen y loguea la reconciliación. Los payloads siguen limitados a
+// datos vÃ¡lidos y la alterna sÃ­, migra el payload a la variante actual, borra
+// la clave origen y loguea la reconciliaciÃ³n. Los payloads siguen limitados a
 // actividad/equipo/tiempoSegundos/inicioContadorMs: nunca tokens ni credenciales
 function leerObjetoReconciliado(base) {
   const actual = claveConUsuario(base);
@@ -912,7 +912,7 @@ function leerObjetoReconciliado(base) {
     const crudoAlterno = obtenerCrudo(alterna);
     if (!crudoAlterno) continue;
     const payload = leerPayload(crudoAlterno, alterna);
-    if (!payload) continue; // inválido: no migrar ni borrar la origen
+    if (!payload) continue; // invÃ¡lido: no migrar ni borrar la origen
     try {
       localStorage.setItem(actual, crudoAlterno);
       localStorage.removeItem(alterna);
@@ -984,14 +984,14 @@ function logDebugSeleccion(mensaje) {
     if (typeof console.debug === 'function') console.debug(mensaje);
     else if (typeof console.info === 'function') console.info(mensaje);
   } catch (err) {
-    // el logging nunca debe romper la restauración
+    // el logging nunca debe romper la restauraciÃ³n
   }
 }
 
-// Persiste la selección actual por usuario. Nunca toca beepsafe_ultima_sesion
-// ni beepsafe_sesion_en_curso; son claves con otros propósitos.
+// Persiste la selecciÃ³n actual por usuario. Nunca toca beepsafe_ultima_sesion
+// ni beepsafe_sesion_en_curso; son claves con otros propÃ³sitos.
 function guardarSeleccionActual() {
-  if (!estadoSesion.actividad) return; // sin actividad no se pisa una selección válida
+  if (!estadoSesion.actividad) return; // sin actividad no se pisa una selecciÃ³n vÃ¡lida
   try {
     localStorage.setItem(
       claveConUsuario(CLAVE_SELECCION),
@@ -1003,7 +1003,7 @@ function guardarSeleccionActual() {
     );
   } catch (err) {
     console.error(
-      `[iniciarDetener] no se pudo guardar la selección: ${mensajeDeError(err)}`
+      `[iniciarDetener] no se pudo guardar la selecciÃ³n: ${mensajeDeError(err)}`
     );
   }
 }
@@ -1024,8 +1024,8 @@ function aplicarSeleccionPorDefecto() {
   actualizarVisualizacion();
 }
 
-// Restaura la selección guardada del usuario después de cargar actividades.
-// Si no hay clave, deja la restauración previa (beepsafe_ultima_sesion). Si la
+// Restaura la selecciÃ³n guardada del usuario despuÃ©s de cargar actividades.
+// Si no hay clave, deja la restauraciÃ³n previa (beepsafe_ultima_sesion). Si la
 // clave existe pero es ilegible o trae valores desconocidos, cae a defaults.
 function restaurarSeleccionGuardada() {
   const guardada = leerObjetoReconciliado(CLAVE_SELECCION);
@@ -1033,10 +1033,10 @@ function restaurarSeleccionGuardada() {
     (clave) => obtenerCrudo(clave) != null
   );
   if (!guardada) {
-    if (hayCrudo) {
-      logDebugSeleccion('[iniciarDetener] selección guardada ilegible: uso defaults');
-      aplicarSeleccionPorDefecto();
-    }
+    // Sin selección guardada se aplican los valores por defecto: sin esto
+    // la duración queda en cero y el botón INICIAR no arranca.
+    logDebugSeleccion('[iniciarDetener] sin seleccion guardada: uso defaults');
+    aplicarSeleccionPorDefecto();
     return false;
   }
   if (actividades.length === 0) return false;
@@ -1047,7 +1047,7 @@ function restaurarSeleccionGuardada() {
   const actividad = actividadExiste ? actividadGuardada : actividades[0].name;
   if (!actividadExiste) {
     logDebugSeleccion(
-      `[iniciarDetener] actividad guardada desconocida (${actividadGuardada || 'vacía'}): uso ${actividad}`
+      `[iniciarDetener] actividad guardada desconocida (${actividadGuardada || 'vacÃ­a'}): uso ${actividad}`
     );
   }
 
@@ -1060,7 +1060,7 @@ function restaurarSeleccionGuardada() {
   let equipos = equiposGuardados.filter((nombre) => nombresValidos.includes(nombre));
   if (!equiposEsArray) {
     equipos = equiposDisponibles.length > 0 ? [equiposDisponibles[0].name] : [];
-    logDebugSeleccion('[iniciarDetener] equipos guardados inválidos: uso los disponibles');
+    logDebugSeleccion('[iniciarDetener] equipos guardados invÃ¡lidos: uso los disponibles');
   } else if (equiposGuardados.length > 0 && equipos.length === 0) {
     equipos = equiposDisponibles.length > 0 ? [equiposDisponibles[0].name] : [];
     logDebugSeleccion('[iniciarDetener] equipos guardados desconocidos: uso el primero');
@@ -1070,7 +1070,7 @@ function restaurarSeleccionGuardada() {
     tiempoValido(guardada.tiempoSegundos) &&
     guardada.tiempoSegundos <= TIEMPO_MAXIMO_SEGUNDOS;
   if (!duracionValida) {
-    logDebugSeleccion('[iniciarDetener] duración guardada inválida: uso el default');
+    logDebugSeleccion('[iniciarDetener] duraciÃ³n guardada invÃ¡lida: uso el default');
   }
   const duracion = duracionValida
     ? guardada.tiempoSegundos
@@ -1088,7 +1088,7 @@ function restaurarSeleccionGuardada() {
 }
 
 function guardarUltimaSesion() {
-  if (!estadoSesion.actividad) return; // nunca pisar una sesión válida con vacía (REL-101)
+  if (!estadoSesion.actividad) return; // nunca pisar una sesiÃ³n vÃ¡lida con vacÃ­a (REL-101)
   try {
     localStorage.setItem(
       claveConUsuario(CLAVE_ULTIMA_SESION),
@@ -1099,9 +1099,9 @@ function guardarUltimaSesion() {
       })
     );
   } catch (err) {
-    // localStorage lleno o bloqueado: la sesión no persiste pero la app sigue
+    // localStorage lleno o bloqueado: la sesiÃ³n no persiste pero la app sigue
     console.error(
-      `[iniciarDetener] no se pudo guardar la última sesión: ${mensajeDeError(err)}`
+      `[iniciarDetener] no se pudo guardar la Ãºltima sesiÃ³n: ${mensajeDeError(err)}`
     );
   }
 }
@@ -1110,9 +1110,9 @@ function leerUltimaSesion() {
   return leerObjetoReconciliado(CLAVE_ULTIMA_SESION);
 }
 
-// Persiste la sesión en curso para poder reanudarla tras un reload (REL-105).
+// Persiste la sesiÃ³n en curso para poder reanudarla tras un reload (REL-105).
 // Incluye el sessionId del backend solo cuando ya se conoce; los payloads
-// viejos sin ese campo siguen siendo válidos (no disparan stop).
+// viejos sin ese campo siguen siendo vÃ¡lidos (no disparan stop).
 function guardarSesionEnCurso() {
   try {
     const payload = {
@@ -1127,9 +1127,9 @@ function guardarSesionEnCurso() {
     }
     localStorage.setItem(claveConUsuario(CLAVE_SESION_EN_CURSO), JSON.stringify(payload));
   } catch (err) {
-    // localStorage bloqueado: la sesión no sobrevive al reload pero sigue corriendo
+    // localStorage bloqueado: la sesiÃ³n no sobrevive al reload pero sigue corriendo
     console.error(
-      `[iniciarDetener] no se pudo guardar la sesión en curso: ${mensajeDeError(err)}`
+      `[iniciarDetener] no se pudo guardar la sesiÃ³n en curso: ${mensajeDeError(err)}`
     );
   }
 }
@@ -1138,12 +1138,12 @@ function quitarSesionEnCurso() {
   try {
     localStorage.removeItem(claveConUsuario(CLAVE_SESION_EN_CURSO));
   } catch (err) {
-    console.error(`[iniciarDetener] no se pudo quitar la sesión en curso: ${mensajeDeError(err)}`);
+    console.error(`[iniciarDetener] no se pudo quitar la sesiÃ³n en curso: ${mensajeDeError(err)}`);
   }
 }
 
-// Id de la sesión persistida (si existe). Un payload viejo sin `sessionId` es
-// válido: devuelve cadena vacía y DETENER no envía nada.
+// Id de la sesiÃ³n persistida (si existe). Un payload viejo sin `sessionId` es
+// vÃ¡lido: devuelve cadena vacÃ­a y DETENER no envÃ­a nada.
 function leerSessionIdEnCurso() {
   const guardada = leerObjetoReconciliado(CLAVE_SESION_EN_CURSO);
   return guardada && typeof guardada.sessionId === 'string' && guardada.sessionId
@@ -1151,9 +1151,9 @@ function leerSessionIdEnCurso() {
     : '';
 }
 
-// Restaura una sesión en curso que quedó guardada al recargar la página (REL-105).
+// Restaura una sesiÃ³n en curso que quedÃ³ guardada al recargar la pÃ¡gina (REL-105).
 // La lectura reconcilia variantes de clave como leerUltimaSesion (RES-004):
-// una sesión escrita bajo la otra variante se encuentra, se migra y se reanuda
+// una sesiÃ³n escrita bajo la otra variante se encuentra, se migra y se reanuda
 function reanudarSesionEnCurso() {
   const guardada = leerObjetoReconciliado(CLAVE_SESION_EN_CURSO);
   if (!guardada) return;
@@ -1166,7 +1166,7 @@ function reanudarSesionEnCurso() {
   );
 
   if (restantes <= 0) {
-    // la ventana ya terminó: descartar sin salto a finalizado (REL-105)
+    // la ventana ya terminÃ³: descartar sin salto a finalizado (REL-105)
     quitarSesionEnCurso();
     return;
   }
@@ -1174,7 +1174,7 @@ function reanudarSesionEnCurso() {
   totalContador = guardada.tiempoSegundos;
   segundosRestantes = restantes;
   inicioContadorMs = guardada.inicioContadorMs;
-  // recupera el id si la sesión ya se había registrado (payloads viejos: vacío)
+  // recupera el id si la sesiÃ³n ya se habÃ­a registrado (payloads viejos: vacÃ­o)
   sessionIdEnCurso =
     typeof guardada.sessionId === 'string' && guardada.sessionId ? guardada.sessionId : '';
   ultimaUbicacion = normalizarUbicacion(guardada.ubicacion);
@@ -1188,12 +1188,12 @@ function reanudarSesionEnCurso() {
   actualizarBloqueoCuota();
 }
 
-// Un tiempo guardado es válido si es un entero de segundos mayor que cero
+// Un tiempo guardado es vÃ¡lido si es un entero de segundos mayor que cero
 function tiempoValido(tiempoSegundos) {
   return Number.isInteger(tiempoSegundos) && tiempoSegundos > 0;
 }
 
-// Restaura la última sesión guardada si su actividad todavía existe
+// Restaura la Ãºltima sesiÃ³n guardada si su actividad todavÃ­a existe
 function restaurarUltimaSesion() {
   const guardada = leerUltimaSesion();
 
@@ -1222,7 +1222,7 @@ function restaurarUltimaSesion() {
     equipoGuardado = [guardada.equipo];
   }
 
-  // el primer nombre repetido gana; el orden de aparición se conserva
+  // el primer nombre repetido gana; el orden de apariciÃ³n se conserva
   const vistos = new Set();
   equipoGuardado = equipoGuardado.filter((nombre) => {
     if (vistos.has(nombre)) return false;
@@ -1233,8 +1233,8 @@ function restaurarUltimaSesion() {
   const equipos = equiposDeActividad(nombreActividad);
   const nombresValidos = equipos.map((equipo) => equipo.name);
   equiposSeleccionados = equipoGuardado.filter((nombre) => nombresValidos.includes(nombre));
-  // sin ninguna selección restaurable vuelve el default histórico: el primer
-  // equipo de la actividad (o vacío si la actividad no tiene equipos)
+  // sin ninguna selecciÃ³n restaurable vuelve el default histÃ³rico: el primer
+  // equipo de la actividad (o vacÃ­o si la actividad no tiene equipos)
   if (equiposSeleccionados.length === 0 && equipos.length > 0) {
     equiposSeleccionados = [equipos[0].name];
   }
@@ -1254,7 +1254,7 @@ function restaurarUltimaSesion() {
 }
 
 // Bloquea o desbloquea los cuatro triggers mientras la cuenta corre: cambiar
-// una selección a mitad de cuenta contradiría la UI (REL-103)
+// una selecciÃ³n a mitad de cuenta contradirÃ­a la UI (REL-103)
 function fijarTriggersBloqueados(bloqueados) {
   controlesBloqueados = Boolean(bloqueados);
   if (controlesBloqueados) cerrarPaneles(); // sin paneles abiertos durante la cuenta
@@ -1262,8 +1262,8 @@ function fijarTriggersBloqueados(bloqueados) {
 }
 
 // ------------------------------------------------- avisos manuales (wa.me)
-// Los textos de inicio/fin ya no salen por la API: se componen acá con la
-// misma interpolación/fallbacks que usa el preview del editor de mensajes.
+// Los textos de inicio/fin ya no salen por la API: se componen acÃ¡ con la
+// misma interpolaciÃ³n/fallbacks que usa el preview del editor de mensajes.
 
 function diaAbreviadoAviso(fecha) {
   const formato = new Intl.DateTimeFormat('es-AR', {
@@ -1297,14 +1297,14 @@ function formatearHoraAviso(fecha) {
   return horaAvisoFallback();
 }
 
-// Mismo fallback que el preview: día de HOY en Buenos Aires a las 19:00
+// Mismo fallback que el preview: dÃ­a de HOY en Buenos Aires a las 19:00
 function horaAvisoFallback() {
   try {
     const dia = diaAbreviadoAviso(new Date());
     if (dia) return `${dia} 19:00`;
   } catch (err) {
     console.error(
-      `[iniciarDetener] no se pudo calcular el día del aviso: ${mensajeDeError(err)}`
+      `[iniciarDetener] no se pudo calcular el dÃ­a del aviso: ${mensajeDeError(err)}`
     );
   }
   return VALORES_AVISO_RESPALDO.hora;
@@ -1339,12 +1339,12 @@ function mensajeGuardadoAviso(tipo) {
 }
 
 // Cierra la frase del mensaje personal antes de encadenar la parte fija:
-// trim, agrega "." si falta puntuación final y devuelve "" si está vacío
-// (así no quedan puntos sueltos ni dobles espacios).
+// trim, agrega "." si falta puntuaciÃ³n final y devuelve "" si estÃ¡ vacÃ­o
+// (asÃ­ no quedan puntos sueltos ni dobles espacios).
 function cerrarFrase(texto) {
   const limpio = typeof texto === 'string' ? texto.trim() : '';
   if (!limpio) return '';
-  return /[.!?…]$/.test(limpio) ? limpio : `${limpio}.`;
+  return /[.!?â€¦]$/.test(limpio) ? limpio : `${limpio}.`;
 }
 
 function componerTextoAviso(tipo, contactoNombre, mensaje) {
@@ -1359,9 +1359,9 @@ function componerTextoAviso(tipo, contactoNombre, mensaje) {
       : VALORES_AVISO_RESPALDO.actividad;
   const partes = [];
   if (tipo === 'inicio') {
-    partes.push(`Aviso de BeepSafe para ${contacto}: ${usuario} comenzó una sesión de ${actividad}.`);
+    partes.push(`Aviso de BeepSafe para ${contacto}: ${usuario} comenzÃ³ una sesiÃ³n de ${actividad}.`);
   } else if (tipo === 'fin') {
-    partes.push(`Aviso de BeepSafe para ${contacto}: ${usuario} finalizó su sesión de ${actividad}.`);
+    partes.push(`Aviso de BeepSafe para ${contacto}: ${usuario} finalizÃ³ su sesiÃ³n de ${actividad}.`);
   } else {
     return '';
   }
@@ -1447,7 +1447,7 @@ function mostrarToastAviso(mensaje, tipo) {
       })
       .catch(() => {});
   } catch (err) {
-    // sin toast disponible: el log de error ya dejó el rastro
+    // sin toast disponible: el log de error ya dejÃ³ el rastro
   }
 }
 
@@ -1484,7 +1484,7 @@ function compartirTexto(texto) {
       if (resultado && typeof resultado.catch === 'function') resultado.catch(() => {});
       return true;
     } catch (err) {
-      console.error(`[iniciarDetener] navigator.share falló: ${mensajeDeError(err)}`);
+      console.error(`[iniciarDetener] navigator.share fallÃ³: ${mensajeDeError(err)}`);
     }
   }
   return copiarTextoAlPortapapeles(texto);
@@ -1497,7 +1497,7 @@ function manejarCompartirAviso() {
 function contactoCancelacionPreview() {
   const contactos = contactosParaAviso('alarma');
   const primero = contactos.find((contacto) => contacto.nombre.trim());
-  return primero ? primero.nombre.trim() : 'María';
+  return primero ? primero.nombre.trim() : 'MarÃ­a';
 }
 
 function mensajeCancelacionGuardado() {
@@ -1510,10 +1510,10 @@ function componerTextoCancelacion(contactoNombre, mensaje) {
   const contacto =
     typeof contactoNombre === 'string' && contactoNombre.trim()
       ? contactoNombre.trim()
-      : 'María';
+      : 'MarÃ­a';
   const usuario = nombreUsuarioAvisos.trim() || 'Marcelo';
   const partes = [
-    `Aviso de Beepsafe para ${contacto}. ${usuario} avisa que está bien, y que el mensaje de alarma ya no es válido.`,
+    `Aviso de Beepsafe para ${contacto}. ${usuario} avisa que estÃ¡ bien, y que el mensaje de alarma ya no es vÃ¡lido.`,
   ];
   const limpio = cerrarFrase(mensaje);
   if (limpio) partes.push(limpio);
@@ -1525,7 +1525,7 @@ function textoCancelacionAlarma() {
   return componerTextoCancelacion(contactoCancelacionPreview(), mensajeCancelacionGuardado());
 }
 
-// Registra la cancelación en el backend sin bloquear la apertura de WhatsApp.
+// Registra la cancelaciÃ³n en el backend sin bloquear la apertura de WhatsApp.
 function registrarCancelacionAlarma() {
   const sessionId = sessionIdEnCurso || leerSessionIdEnCurso();
   if (!sessionId) return;
@@ -1537,7 +1537,7 @@ function registrarCancelacionAlarma() {
     },
   }).catch((err) => {
     console.error(
-      `[iniciarDetener] POST cancelación falló: ${url} — ${mensajeDeError(err)}`
+      `[iniciarDetener] POST cancelaciÃ³n fallÃ³: ${url} â€” ${mensajeDeError(err)}`
     );
   });
 }
@@ -1554,7 +1554,7 @@ function cerrarPanelAvisos() {
   if (panelAvisos) panelAvisos.hidden = true;
 }
 
-// Auto-ocultado sin timer: cuando se abrió al menos una vez el WhatsApp de
+// Auto-ocultado sin timer: cuando se abriÃ³ al menos una vez el WhatsApp de
 // CADA contacto del panel actual, el panel se esconde solo.
 function marcarContactoAvisoAbierto(contacto) {
   avisosAbiertos.add(claveContactoAviso(contacto));
@@ -1581,7 +1581,7 @@ function renderizarPanelAvisos(tipo) {
     const boton = document.createElement('button');
     boton.type = 'button';
     boton.className = 'panelAvisosBoton';
-    boton.textContent = `Abrir WhatsApp — ${contacto.nombre}`;
+    boton.textContent = `Abrir WhatsApp â€” ${contacto.nombre}`;
     boton.addEventListener('click', () => {
       abrirWhatsapp(href);
       marcarContactoAvisoAbierto(contacto);
@@ -1610,7 +1610,7 @@ async function cargarContactosAvisos() {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (!respuesta.ok) {
-      console.error(`[iniciarDetener] GET contacts falló: ${url} status=${respuesta.status}`);
+      console.error(`[iniciarDetener] GET contacts fallÃ³: ${url} status=${respuesta.status}`);
       contactosAvisos = [];
       return contactosAvisos;
     }
@@ -1619,7 +1619,7 @@ async function cargarContactosAvisos() {
       datos = await respuesta.json();
     } catch (err) {
       console.error(
-        `[iniciarDetener] contacts devolvió JSON ilegible: ${url} — ${mensajeDeError(err)}`
+        `[iniciarDetener] contacts devolviÃ³ JSON ilegible: ${url} â€” ${mensajeDeError(err)}`
       );
       contactosAvisos = [];
       return contactosAvisos;
@@ -1634,13 +1634,13 @@ async function cargarContactosAvisos() {
     if (tipoAvisoActual) renderizarPanelAvisos(tipoAvisoActual);
     return contactosAvisos;
   } catch (err) {
-    console.error(`[iniciarDetener] GET contacts falló: ${url} — ${mensajeDeError(err)}`);
+    console.error(`[iniciarDetener] GET contacts fallÃ³: ${url} â€” ${mensajeDeError(err)}`);
     contactosAvisos = [];
     return contactosAvisos;
   }
 }
 
-// ------------------------------------------------------------- ubicación GPS
+// ------------------------------------------------------------- ubicaciÃ³n GPS
 
 function geolocalizacionDisponible() {
   return Boolean(
@@ -1666,7 +1666,7 @@ function ubicacionDesdePosicion(posicion) {
 }
 
 // Resuelve siempre (null si no hay API, error, permiso denegado o timeout):
-// un fallo de ubicación nunca bloquea el INICIAR ni muestra un toast de error.
+// un fallo de ubicaciÃ³n nunca bloquea el INICIAR ni muestra un toast de error.
 function obtenerUbicacionActual() {
   return new Promise((resolve) => {
     if (!geolocalizacionDisponible()) {
@@ -1680,7 +1680,7 @@ function obtenerUbicacionActual() {
         OPCIONES_UBICACION
       );
     } catch (err) {
-      console.error(`[iniciarDetener] geolocation falló: ${mensajeDeError(err)}`);
+      console.error(`[iniciarDetener] geolocation fallÃ³: ${mensajeDeError(err)}`);
       resolve(null);
     }
   });
@@ -1712,16 +1712,16 @@ async function actualizarUbicacionEnBackend(sessionId, ubicacion) {
     });
     if (!respuesta.ok) {
       console.error(
-        `[iniciarDetener] PATCH ubicación falló: ${url} status=${respuesta.status}`
+        `[iniciarDetener] PATCH ubicaciÃ³n fallÃ³: ${url} status=${respuesta.status}`
       );
     }
   } catch (err) {
-    console.error(`[iniciarDetener] PATCH ubicación falló: ${url} — ${mensajeDeError(err)}`);
+    console.error(`[iniciarDetener] PATCH ubicaciÃ³n fallÃ³: ${url} â€” ${mensajeDeError(err)}`);
   }
 }
 
 function refrescarUbicacion() {
-  // Solo se refresca con la pestaña visible; oculto se saltea sin cortar el timer
+  // Solo se refresca con la pestaÃ±a visible; oculto se saltea sin cortar el timer
   if (typeof document !== 'undefined' && document && document.visibilityState !== 'visible') {
     return;
   }
@@ -1738,7 +1738,7 @@ function refrescarUbicacion() {
 
 function urlUbicacionAviso() {
   if (!ultimaUbicacion) return '';
-  return `Ubicación: https://www.google.com/maps?q=${ultimaUbicacion.lat},${ultimaUbicacion.lng}`;
+  return `UbicaciÃ³n: https://www.google.com/maps?q=${ultimaUbicacion.lat},${ultimaUbicacion.lng}`;
 }
 
 // ------------------------------------------- pre-aviso y alarma enviada
@@ -1827,8 +1827,8 @@ function detenerPollAlarma() {
   }
 }
 
-// Cierre manual del aviso: solo oculta la caja. No toca la sesión, el polling
-// ni `alarmaConfirmada`, así no se reabre hasta que arranque otra sesión.
+// Cierre manual del aviso: solo oculta la caja. No toca la sesiÃ³n, el polling
+// ni `alarmaConfirmada`, asÃ­ no se reabre hasta que arranque otra sesiÃ³n.
 function cerrarAvisoAlarma() {
   if (avisoAlarmaEnviada) avisoAlarmaEnviada.hidden = true;
 }
@@ -1840,7 +1840,7 @@ function renderizarDetalleAlarma(detalle) {
   if (items.length === 0) {
     const linea = document.createElement('p');
     linea.className = 'avisoAlarmaLinea';
-    linea.textContent = 'Sin detalle de envío.';
+    linea.textContent = 'Sin detalle de envÃ­o.';
     avisoAlarmaDetalle.appendChild(linea);
     return;
   }
@@ -1854,7 +1854,7 @@ function renderizarDetalleAlarma(detalle) {
       const error = item && item.error ? item.error : {};
       const code = error.code != null ? String(error.code) : '';
       const message = error.message != null ? String(error.message) : '';
-      linea.textContent = `Error con ${telefono}: ${code} — ${message}`;
+      linea.textContent = `Error con ${telefono}: ${code} â€” ${message}`;
     }
     avisoAlarmaDetalle.appendChild(linea);
   }
@@ -1871,13 +1871,13 @@ function renderizarCancelacionAlarma() {
   avisoAlarmaCancelacion.hidden = false;
   const mensaje = mensajeCancelacionGuardado();
   for (const contacto of contactos) {
-    // Cada botón lleva el nombre del contacto de alarma que lo recibe
+    // Cada botÃ³n lleva el nombre del contacto de alarma que lo recibe
     const texto = componerTextoCancelacion(contacto.nombre, mensaje);
     const href = construirUrlWhatsapp(contacto.telefono, texto);
     const boton = document.createElement('button');
     boton.type = 'button';
     boton.className = 'avisoAlarmaCancelacionBoton';
-    boton.textContent = `Abrir WhatsApp — ${contacto.nombre}`;
+    boton.textContent = `Abrir WhatsApp â€” ${contacto.nombre}`;
     boton.addEventListener('click', () => {
       abrirWhatsapp(href);
       registrarCancelacionAlarma();
@@ -1905,7 +1905,7 @@ async function consultarAlarma(sessionId) {
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
     });
     if (!respuesta.ok) {
-      console.error(`[iniciarDetener] GET sesión falló: ${url} status=${respuesta.status}`);
+      console.error(`[iniciarDetener] GET sesiÃ³n fallÃ³: ${url} status=${respuesta.status}`);
       return;
     }
     let datos = null;
@@ -1913,7 +1913,7 @@ async function consultarAlarma(sessionId) {
       datos = await respuesta.json();
     } catch (err) {
       console.error(
-        `[iniciarDetener] sesión devolvió JSON ilegible: ${url} — ${mensajeDeError(err)}`
+        `[iniciarDetener] sesiÃ³n devolviÃ³ JSON ilegible: ${url} â€” ${mensajeDeError(err)}`
       );
       return;
     }
@@ -1921,7 +1921,7 @@ async function consultarAlarma(sessionId) {
       confirmarAlarmaEnviada(datos.alarmaDetalle);
     }
   } catch (err) {
-    console.error(`[iniciarDetener] GET sesión falló: ${url} — ${mensajeDeError(err)}`);
+    console.error(`[iniciarDetener] GET sesiÃ³n fallÃ³: ${url} â€” ${mensajeDeError(err)}`);
   }
 }
 
@@ -1947,8 +1947,8 @@ function iniciarPollAlarma() {
   }
 }
 
-// Reanuda el polling solo si la sesión terminó y la alarma sigue sin
-// confirmarse. `iniciarPollAlarma` no duplica el interval si ya está activo.
+// Reanuda el polling solo si la sesiÃ³n terminÃ³ y la alarma sigue sin
+// confirmarse. `iniciarPollAlarma` no duplica el interval si ya estÃ¡ activo.
 function reanudarPollAlarmaSiCorresponde() {
   if (estadoContador === 'finalizado' && !alarmaConfirmada) iniciarPollAlarma();
 }
@@ -1965,31 +1965,31 @@ function reiniciarAvisoAlarma() {
 
 function iniciarContador() {
   if (!cargaCompleta) return; // carga pendiente: no arrancar ni persistir (REL-101)
-  // El cupo lo valida el backend al crear la sesión; acá no se bloquea el inicio.
+  // El cupo lo valida el backend al crear la sesiÃ³n; acÃ¡ no se bloquea el inicio.
   prepararAudio(); // dentro del gesto del click de INICIAR
   sincronizarEstadoSesion();
 
   totalContador = estadoSesion.tiempoSegundos;
   if (totalContador <= 0) {
-    detenerContador(); // sin duración: dejar la UI en estado detenido consistente
+    detenerContador(); // sin duraciÃ³n: dejar la UI en estado detenido consistente
     return;
   }
 
   guardarUltimaSesion();
-  guardarSeleccionActual(); // la selección también sobrevive a reload/logout
-  reiniciarAvisoAlarma(); // sesión nueva: sin blink, beep, polling ni caja roja
+  guardarSeleccionActual(); // la selecciÃ³n tambiÃ©n sobrevive a reload/logout
+  reiniciarAvisoAlarma(); // sesiÃ³n nueva: sin blink, beep, polling ni caja roja
 
-  sessionIdEnCurso = ''; // sesión nueva: el id anterior ya no aplica
+  sessionIdEnCurso = ''; // sesiÃ³n nueva: el id anterior ya no aplica
   promesaSesionEnCurso = null;
   detenerRefrescoUbicacion();
-  ultimaUbicacion = null; // se captura fresca al registrar la sesión
+  ultimaUbicacion = null; // se captura fresca al registrar la sesiÃ³n
   segundosRestantes = totalContador;
   inicioContadorMs = Date.now();
   estadoContador = 'corriendo';
   etiquetaBoton.textContent = 'DETENER';
   fijarTriggersBloqueados(true); // triggers inmutables durante la cuenta (REL-103)
   guardarSesionEnCurso(); // sobrevive a un reload (REL-105)
-  enviarInicioSesionEnBackend(); // registra la sesión y dispara el "inicio" (fire-and-forget)
+  enviarInicioSesionEnBackend(); // registra la sesiÃ³n y dispara el "inicio" (fire-and-forget)
   actualizarVisualizacion();
 
   if (temporizador) clearInterval(temporizador);
@@ -1997,7 +1997,7 @@ function iniciarContador() {
 }
 
 function detenerContador() {
-  // REL-002: si el POST de creación sigue en vuelo, no se pierde el stop.
+  // REL-002: si el POST de creaciÃ³n sigue en vuelo, no se pierde el stop.
   // REL-004: el id en memoria manda; localStorage es solo un respaldo.
   const veniaCorriendo = estadoContador === 'corriendo';
   const promesaCreacion = promesaSesionEnCurso;
@@ -2009,7 +2009,7 @@ function detenerContador() {
     clearInterval(temporizador);
     temporizador = null;
   }
-  detenerRefrescoUbicacion(); // el GPS deja de refrescarse al cerrar la sesión
+  detenerRefrescoUbicacion(); // el GPS deja de refrescarse al cerrar la sesiÃ³n
   reiniciarAvisoAlarma(); // DETENER corta blink, beep y polling de alarma
   quitarSesionEnCurso(); // DETENER resetea: no queda nada que reanudar (REL-105)
   sessionIdEnCurso = '';
@@ -2025,7 +2025,7 @@ function detenerContador() {
   // Se muestra al instante, sin esperar el stop del backend.
   if (veniaCorriendo) renderizarPanelAvisos('fin');
 
-  // El stop corre detrás: espera acotada al registro pendiente y luego cierra
+  // El stop corre detrÃ¡s: espera acotada al registro pendiente y luego cierra
   return (async () => {
     let sessionId = sessionIdConocido;
     if (!sessionId && promesaCreacion) {
@@ -2084,15 +2084,15 @@ function contarSegundo() {
     }
     estadoContador = 'finalizado';
     etiquetaBoton.textContent = 'FINALIZADO';
-    detenerAlertaPrevia(); // llegó a 0: se corta blink y beep
-    quitarSesionEnCurso(); // terminó: no hay sesión en curso que reanudar (REL-105)
+    detenerAlertaPrevia(); // llegÃ³ a 0: se corta blink y beep
+    quitarSesionEnCurso(); // terminÃ³: no hay sesiÃ³n en curso que reanudar (REL-105)
     fijarTriggersBloqueados(false); // habilitar para que un cambio reinicie (REL-001)
-    iniciarPollAlarma(); // consulta la confirmación real enviada por el backend
+    iniciarPollAlarma(); // consulta la confirmaciÃ³n real enviada por el backend
   } else if (
     estadoContador === 'corriendo' &&
     segundosRestantes <= umbralPreaviso(totalContador)
   ) {
-    activarAlertaPrevia(); // últimos segundos: blink + beep intermitente
+    activarAlertaPrevia(); // Ãºltimos segundos: blink + beep intermitente
   }
   actualizarVisualizacion();
 }
@@ -2152,13 +2152,13 @@ async function registrarActividadLog(cuerpo) {
     });
     if (!respuesta.ok) {
       console.error(
-        `[iniciarDetener] POST activity-logs falló: ${url} status=${respuesta.status}`
+        `[iniciarDetener] POST activity-logs fallÃ³: ${url} status=${respuesta.status}`
       );
       return false;
     }
     return true;
   } catch (err) {
-    console.error(`[iniciarDetener] POST activity-logs falló: ${url} — ${mensajeDeError(err)}`);
+    console.error(`[iniciarDetener] POST activity-logs fallÃ³: ${url} â€” ${mensajeDeError(err)}`);
     return false;
   }
 }
@@ -2180,21 +2180,21 @@ async function grabarFinActividad() {
   const finMs = Date.now();
   const sessionId = sessionIdEnCurso || leerSessionIdEnCurso();
 
-  // Cierra los diálogos y ejecuta el stop existente (incluye panel de fin).
+  // Cierra los diÃ¡logos y ejecuta el stop existente (incluye panel de fin).
   // El stop arranca ya y se espera junto con el POST del historial.
   cerrarModalesFin();
   const parada = detenerContador();
 
   if (!actividad) {
-    console.error('[iniciarDetener] no se registra el historial: actividad vacía');
+    console.error('[iniciarDetener] no se registra el historial: actividad vacÃ­a');
     const cierre = await parada;
     if (cierre && !cierre.ok && cierre.sessionId) {
       mostrarToastAviso(
-        'No se pudo cerrar la sesión en el servidor. Se reintentará.',
+        'No se pudo cerrar la sesiÃ³n en el servidor. Se reintentarÃ¡.',
         'aviso'
       );
     }
-    mostrarToastAviso('No se pudo guardar el historial: actividad vacía.', 'error');
+    mostrarToastAviso('No se pudo guardar el historial: actividad vacÃ­a.', 'error');
     return;
   }
 
@@ -2211,7 +2211,7 @@ async function grabarFinActividad() {
     mostrarToastAviso('No se pudo guardar el historial de la actividad.', 'error');
   }
   if (cierre && !cierre.ok && cierre.sessionId) {
-    mostrarToastAviso('No se pudo cerrar la sesión en el servidor. Se reintentará.', 'aviso');
+    mostrarToastAviso('No se pudo cerrar la sesiÃ³n en el servidor. Se reintentarÃ¡.', 'aviso');
   }
 }
 
@@ -2223,8 +2223,8 @@ function alternarContador() {
   }
 }
 
-// Al cambiar una selección, salir del estado finalizado para volver a mostrar
-// el tiempo recién elegido (REL-001)
+// Al cambiar una selecciÃ³n, salir del estado finalizado para volver a mostrar
+// el tiempo reciÃ©n elegido (REL-001)
 function reiniciarSiFinalizado() {
   if (estadoContador !== 'finalizado') return;
   if (temporizador) {
@@ -2340,7 +2340,7 @@ function inicializarUI() {
   const faltantes = Object.keys(nodosRequeridos).filter((nombre) => !nodosRequeridos[nombre]);
   if (faltantes.length > 0) {
     console.error('[iniciarDetener] nodos faltantes:', faltantes);
-    return false; // la página no tiene los elementos esperados
+    return false; // la pÃ¡gina no tiene los elementos esperados
   }
 
   const radio = Number(anilloProgreso.getAttribute('r')) || 145;
@@ -2348,8 +2348,8 @@ function inicializarUI() {
   anilloProgreso.style.strokeDasharray = String(circunferenciaAnillo);
   anilloProgreso.style.strokeDashoffset = String(circunferenciaAnillo);
 
-  // cabecera (título + flecha) y fila de valor alternan el mismo panel: la
-  // caja entera menos el panel es el área clicable
+  // cabecera (tÃ­tulo + flecha) y fila de valor alternan el mismo panel: la
+  // caja entera menos el panel es el Ã¡rea clicable
   triggerActividad.addEventListener('click', manejarClickTriggerActividad);
   filaValorActividad.addEventListener('click', manejarClickTriggerActividad);
   triggerEquipo.addEventListener('click', manejarClickTriggerEquipo);
@@ -2375,13 +2375,13 @@ function inicializarUI() {
   cerrarModalComentarios.addEventListener('click', cerrarModalesFin);
   document.addEventListener('keydown', manejarTeclaModales);
 
-  // Al abandonar la página se corta el refresco de ubicación (no queda timer)
+  // Al abandonar la pÃ¡gina se corta el refresco de ubicaciÃ³n (no queda timer)
   if (typeof window !== 'undefined' && window && typeof window.addEventListener === 'function') {
     window.addEventListener('beforeunload', detenerRefrescoUbicacion);
     window.addEventListener('pagehide', detenerRefrescoUbicacion);
     window.addEventListener('pagehide', detenerPollAlarma);
     window.addEventListener('pagehide', flushStopsPendientes);
-    // bfcache: al volver con pageshow se reintenta la confirmación pendiente
+    // bfcache: al volver con pageshow se reintenta la confirmaciÃ³n pendiente
     window.addEventListener('pageshow', reanudarPollAlarmaSiCorresponde);
   }
   document.addEventListener('visibilitychange', () => {
@@ -2390,7 +2390,7 @@ function inicializarUI() {
       reanudarPollAlarmaSiCorresponde();
       flushStopsPendientes(); // reintenta stops pendientes al volver
     } else {
-      detenerPollAlarma(); // oculta: se corta el polling (batería)
+      detenerPollAlarma(); // oculta: se corta el polling (baterÃ­a)
     }
   });
 
@@ -2405,7 +2405,7 @@ function inicializarUI() {
   });
 
   // Si el PNG de la actividad no existe (asset sin trackear), caer a la imagen
-  // por defecto; el chequeo evita un loop si también falla la de repuesto (REL-102)
+  // por defecto; el chequeo evita un loop si tambiÃ©n falla la de repuesto (REL-102)
   iconoActividad.addEventListener('error', () => {
     const actual = iconoActividad.src || '';
     if (actual.endsWith(IMAGENES_POR_DEFECTO[0])) return;
@@ -2418,7 +2418,7 @@ function inicializarUI() {
 }
 
 // fetch con timeout por AbortController: aborta a TIMEOUT_PETICION_MS para que
-// ninguna carga quede colgada sin límite (mismo patrón que ya usaba el fetch de
+// ninguna carga quede colgada sin lÃ­mite (mismo patrÃ³n que ya usaba el fetch de
 // sessions/current; RES-002)
 function fetchConTimeout(url, init = {}) {
   const controlador = new AbortController();
@@ -2443,14 +2443,14 @@ function asegurarContenedorToasts() {
   }
 }
 
-// Aviso visible (toast) de que la sesión no quedó registrada. En el navegador
-// utils.js es un módulo ES y esta página carga scripts clásicos: se importa
-// dinámicamente. Si el helper ya está expuesto como global (tests), se usa ese.
+// Aviso visible (toast) de que la sesiÃ³n no quedÃ³ registrada. En el navegador
+// utils.js es un mÃ³dulo ES y esta pÃ¡gina carga scripts clÃ¡sicos: se importa
+// dinÃ¡micamente. Si el helper ya estÃ¡ expuesto como global (tests), se usa ese.
 function mostrarToastSesionNoRegistrada(mensaje) {
   mostrarToastAviso(mensaje, 'error');
 }
 
-// POST de creación de sesión con un reintento (mismo tope que activities).
+// POST de creaciÃ³n de sesiÃ³n con un reintento (mismo tope que activities).
 // Resuelve con el sessionId devuelto o '' si ambos intentos fallaron.
 async function crearSesionEnBackend(cuerpo) {
   const url = `${ROOT_URL}/api/message-events/session`;
@@ -2481,7 +2481,7 @@ async function crearSesionEnBackend(cuerpo) {
           }
         }
         console.error(
-          `[iniciarDetener] POST message-events/session falló (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} status=${respuesta.status}`
+          `[iniciarDetener] POST message-events/session fallÃ³ (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} status=${respuesta.status}`
         );
         continue;
       }
@@ -2490,21 +2490,21 @@ async function crearSesionEnBackend(cuerpo) {
         datos = await respuesta.json();
       } catch (err) {
         console.error(
-          `[iniciarDetener] message-events/session devolvió JSON ilegible (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} — ${mensajeDeError(err)}`
+          `[iniciarDetener] message-events/session devolviÃ³ JSON ilegible (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} â€” ${mensajeDeError(err)}`
         );
         continue;
       }
       const sessionId = datos && typeof datos.sessionId === 'string' ? datos.sessionId : '';
       if (!sessionId) {
         console.error(
-          `[iniciarDetener] message-events/session no devolvió sessionId (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url}`
+          `[iniciarDetener] message-events/session no devolviÃ³ sessionId (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url}`
         );
         continue;
       }
       return { sessionId, cuotaAgotada: false };
     } catch (err) {
       console.error(
-        `[iniciarDetener] POST message-events/session falló (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} — ${mensajeDeError(err)}`
+        `[iniciarDetener] POST message-events/session fallÃ³ (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} â€” ${mensajeDeError(err)}`
       );
     }
   }
@@ -2537,14 +2537,14 @@ function esperarConTiempoLimite(promesa, ms) {
   });
 }
 
-// Registra la sesión en el backend al INICIAR (el backend manda el WhatsApp de
+// Registra la sesiÃ³n en el backend al INICIAR (el backend manda el WhatsApp de
 // "inicio"). Fire-and-forget: nunca bloquea el contador ni rompe la UI si falla.
 // Devuelve (y deja en promesaSesionEnCurso) la promesa que resuelve el sessionId
 // para que DETENER pueda esperarla si llega antes de que termine (REL-002).
 function enviarInicioSesionEnBackend() {
   const inicioEnviado = inicioContadorMs;
   const promesa = (async () => {
-    // Geolocation con timeout propio de la API: si falla, se sigue sin ubicación
+    // Geolocation con timeout propio de la API: si falla, se sigue sin ubicaciÃ³n
     const ubicacion = await obtenerUbicacionActual();
     if (ubicacion && estadoContador === 'corriendo' && inicioContadorMs === inicioEnviado) {
       ultimaUbicacion = ubicacion;
@@ -2564,20 +2564,20 @@ function enviarInicioSesionEnBackend() {
     }
     const sessionId = resultado && resultado.sessionId ? resultado.sessionId : '';
     if (sessionId) {
-      // Si mientras tanto la sesión se detuvo o reinició, no pisar el estado
+      // Si mientras tanto la sesiÃ³n se detuvo o reiniciÃ³, no pisar el estado
       if (estadoContador === 'corriendo' && inicioContadorMs === inicioEnviado) {
         sessionIdEnCurso = sessionId;
-        guardarSesionEnCurso(); // el id persiste: un reload todavía puede detenerla
-        iniciarRefrescoUbicacion(); // refresco cada 5 min mientras está visible
-        // Sesión registrada: recién ahora el inicio puede compartirse a mano
+        guardarSesionEnCurso(); // el id persiste: un reload todavÃ­a puede detenerla
+        iniciarRefrescoUbicacion(); // refresco cada 5 min mientras estÃ¡ visible
+        // SesiÃ³n registrada: reciÃ©n ahora el inicio puede compartirse a mano
         renderizarPanelAvisos('inicio');
       }
       return sessionId;
     }
-    // Falló tras el reintento: el contador sigue, pero nadie recibirá la alarma
-    // automática. El aviso es visible además del log (REL-001)
+    // FallÃ³ tras el reintento: el contador sigue, pero nadie recibirÃ¡ la alarma
+    // automÃ¡tica. El aviso es visible ademÃ¡s del log (REL-001)
     console.error(
-      `[iniciarDetener] no se pudo registrar la sesión: el contador sigue pero no habrá alarma automática`
+      `[iniciarDetener] no se pudo registrar la sesiÃ³n: el contador sigue pero no habrÃ¡ alarma automÃ¡tica`
     );
     mostrarToastSesionNoRegistrada(TEXTO_SESION_NO_REGISTRADA);
     return '';
@@ -2587,7 +2587,7 @@ function enviarInicioSesionEnBackend() {
   return promesa;
 }
 
-// Cierra la sesión en el backend al DETENER (el backend manda el WhatsApp de
+// Cierra la sesiÃ³n en el backend al DETENER (el backend manda el WhatsApp de
 // "fin"). Reintenta una vez con el mismo id si el primer intento falla.
 // Fire-and-forget con las mismas reglas de logging que el INICIAR.
 async function enviarStopSesionEnBackend(sessionId) {
@@ -2605,11 +2605,11 @@ async function enviarStopSesionEnBackend(sessionId) {
         return true;
       }
       console.error(
-        `[iniciarDetener] POST message-events/session stop falló (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} status=${respuesta.status}`
+        `[iniciarDetener] POST message-events/session stop fallÃ³ (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} status=${respuesta.status}`
       );
     } catch (err) {
       console.error(
-        `[iniciarDetener] POST message-events/session stop falló (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} — ${mensajeDeError(err)}`
+        `[iniciarDetener] POST message-events/session stop fallÃ³ (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} â€” ${mensajeDeError(err)}`
       );
     }
   }
@@ -2617,8 +2617,8 @@ async function enviarStopSesionEnBackend(sessionId) {
   return false;
 }
 
-// Descarga /api/activities con timeout y un reintento como máximo (RES-002).
-// Devuelve la lista filtrada y si la carga falló; cada intento fallido se
+// Descarga /api/activities con timeout y un reintento como mÃ¡ximo (RES-002).
+// Devuelve la lista filtrada y si la carga fallÃ³; cada intento fallido se
 // loguea con la URL y el motivo (RES-001)
 async function obtenerActividades(destino) {
   const url = `${ROOT_URL}/api/activities/${encodeURIComponent(destino)}`;
@@ -2631,14 +2631,14 @@ async function obtenerActividades(destino) {
       });
       if (!respuesta.ok) {
         console.error(
-          `[iniciarDetener] activities falló (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} status=${respuesta.status}`
+          `[iniciarDetener] activities fallÃ³ (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} status=${respuesta.status}`
         );
         continue;
       }
       const datos = await respuesta.json();
       if (!Array.isArray(datos)) {
         console.error(
-          `[iniciarDetener] activities devolvió un payload que no es lista (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url}`
+          `[iniciarDetener] activities devolviÃ³ un payload que no es lista (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url}`
         );
         continue;
       }
@@ -2648,7 +2648,7 @@ async function obtenerActividades(destino) {
       };
     } catch (err) {
       console.error(
-        `[iniciarDetener] activities falló (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} — ${mensajeDeError(err)}`
+        `[iniciarDetener] activities fallÃ³ (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} â€” ${mensajeDeError(err)}`
       );
     }
   }
@@ -2656,9 +2656,9 @@ async function obtenerActividades(destino) {
 }
 
 // Consulta /api/sessions/current con timeout y un reintento (RES-003). Solo el
-// rechazo explícito de auth (401/403) NO se reintenta: el resto (500, red,
+// rechazo explÃ­cito de auth (401/403) NO se reintenta: el resto (500, red,
 // timeout) reintenta una vez y, si agota, devuelve estado 'fallo' ya logueado
-// para que la degradación sea ruidosa (RES-001)
+// para que la degradaciÃ³n sea ruidosa (RES-001)
 async function obtenerSesion() {
   const url = `${ROOT_URL}/api/sessions/current`;
   for (let intento = 1; intento <= MAX_INTENTOS_PETICION; intento++) {
@@ -2671,17 +2671,17 @@ async function obtenerSesion() {
         },
       });
 
-      // Solo un token rechazado explícitamente cierra la sesión (REL-104)
+      // Solo un token rechazado explÃ­citamente cierra la sesiÃ³n (REL-104)
       if (respuesta.status === 401 || respuesta.status === 403) {
         console.error(
-          `[iniciarDetener] sesión rechazada (status=${respuesta.status}): ${url}; sin reintentos, redirigiendo`
+          `[iniciarDetener] sesiÃ³n rechazada (status=${respuesta.status}): ${url}; sin reintentos, redirigiendo`
         );
         return { estado: 'rechazado', data: null };
       }
 
       if (!respuesta.ok) {
         console.error(
-          `[iniciarDetener] sessions/current falló (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} status=${respuesta.status}`
+          `[iniciarDetener] sessions/current fallÃ³ (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} status=${respuesta.status}`
         );
         continue;
       }
@@ -2692,22 +2692,22 @@ async function obtenerSesion() {
       } catch (err) {
         data = null; // JSON ilegible: sin saludo y sin redirect (REL-104)
         console.error(
-          `[iniciarDetener] sessions/current con JSON ilegible: ${url} — ${mensajeDeError(err)}`
+          `[iniciarDetener] sessions/current con JSON ilegible: ${url} â€” ${mensajeDeError(err)}`
         );
       }
       return { estado: 'ok', data };
     } catch (err) {
-      // Red caída o timeout: se reintenta una vez; sin email disponible la
+      // Red caÃ­da o timeout: se reintenta una vez; sin email disponible la
       // carga sigue hasta el final en modo degradado ruidoso (REL-104/RES-003)
       console.error(
-        `[iniciarDetener] sessions/current falló (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} — ${mensajeDeError(err)}`
+        `[iniciarDetener] sessions/current fallÃ³ (intento ${intento}/${MAX_INTENTOS_PETICION}): ${url} â€” ${mensajeDeError(err)}`
       );
     }
   }
   return { estado: 'fallo', data: null };
 }
 
-// Carga las actividades del usuario y deja la página lista (degradación segura)
+// Carga las actividades del usuario y deja la pÃ¡gina lista (degradaciÃ³n segura)
 async function cargarActividades(email) {
   const destino = typeof email === 'string' ? email.trim() : '';
   try {
@@ -2717,7 +2717,7 @@ async function cargarActividades(email) {
       cargaActividadesFallida = resultado.fallo;
     } else {
       // Sin email no hay URL posible: el fallo de sessions/current se hace
-      // visible acá en vez de parecer una cuenta vacía (RES-001 / RES-003)
+      // visible acÃ¡ en vez de parecer una cuenta vacÃ­a (RES-001 / RES-003)
       actividades = [];
       cargaActividadesFallida = true;
       console.error(
@@ -2734,19 +2734,19 @@ async function cargarActividades(email) {
     console.error(`[iniciarDetener] carga de actividades inesperada: ${mensajeDeError(err)}`);
   } finally {
     cargaCompleta = true; // se asienta en TODOS los caminos: INICIAR nunca queda en limbo (RES-002)
-    refrescarTriggers(); // con cargaCompleta=true se habilitan los triggers válidos
+    refrescarTriggers(); // con cargaCompleta=true se habilitan los triggers vÃ¡lidos
   }
 }
 
-// Verifica que esté logueado
+// Verifica que estÃ© logueado
 window.addEventListener('DOMContentLoaded', async () => {
   const uiLista = inicializarUI();
 
   const sesion = await obtenerSesion();
 
-  // Solo un token rechazado explícitamente cierra la sesión; cualquier otro
-  // fallo (500, red, timeout) deja la página en modo degradado (REL-104) y ya
-  // quedó logueado con URL y motivo por obtenerSesion (RES-001/RES-003)
+  // Solo un token rechazado explÃ­citamente cierra la sesiÃ³n; cualquier otro
+  // fallo (500, red, timeout) deja la pÃ¡gina en modo degradado (REL-104) y ya
+  // quedÃ³ logueado con URL y motivo por obtenerSesion (RES-001/RES-003)
   if (sesion.estado === 'rechazado') {
     window.location.href = 'iniciarSesion.html';
     return;
@@ -2770,12 +2770,12 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Antes de cargar el resto: terminar stops que quedaron pendientes de otra
-  // visita (per-user, ya resuelto el email de la sesión).
+  // visita (per-user, ya resuelto el email de la sesiÃ³n).
   await flushStopsPendientes();
 
-  if (!uiLista) return; // la UI no se inicializó: no tocar nodos inexistentes
-  // Las actividades se piden por el email disponible, no por el éxito del call
-  // de auth: un fallo de sesión no debe starvear un /api/activities sano (RES-003)
+  if (!uiLista) return; // la UI no se inicializÃ³: no tocar nodos inexistentes
+  // Las actividades se piden por el email disponible, no por el Ã©xito del call
+  // de auth: un fallo de sesiÃ³n no debe starvear un /api/activities sano (RES-003)
   await Promise.all([
     cargarActividades(emailSesion),
     cargarContactosAvisos(),
@@ -2796,8 +2796,8 @@ setInterval(function () {
   };
 }, 1000);
 
-// Rescate: si la carga inicial no se disparó (por ejemplo porque la consulta de
-// sesión quedó colgada), se intenta igual con el email del token.
+// Rescate: si la carga inicial no se disparÃ³ (por ejemplo porque la consulta de
+// sesiÃ³n quedÃ³ colgada), se intenta igual con el email del token.
     setTimeout(function () {
       if (typeof document === 'undefined' || !document.body) return;
       if (cargaCompleta) return;
