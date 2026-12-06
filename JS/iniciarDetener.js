@@ -1033,7 +1033,7 @@ function restaurarSeleccionGuardada() {
     (clave) => obtenerCrudo(clave) != null
   );
   if (!guardada) {
-    if (true) {
+    if (hayCrudo) {
       logDebugSeleccion('[iniciarDetener] selección guardada ilegible: uso defaults');
       aplicarSeleccionPorDefecto();
     }
