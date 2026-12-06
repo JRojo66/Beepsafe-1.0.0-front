@@ -803,10 +803,80 @@ function cuotaAlarmaAgotada() {
   return cuotaAgotadaManual;
 }
 
+// Contactos configurados para el mensaje de alarma (lista compartida).
+function contactosAlarmaConfigurados() {
+  const lista = Array.isArray(contactosAvisos) ? contactosAvisos : [];
+  const asignados = lista.filter((contacto) => {
+    if (!contacto || typeof contacto !== 'object') return false;
+    if (typeof contacto.mensajesCompartidos === 'boolean') return contacto.mensajesCompartidos;
+    const porTipo = contacto.mensajesPorTipo;
+    if (porTipo && typeof porTipo.alarma === 'boolean') return porTipo.alarma;
+    return false;
+  });
+  return Math.max(1, asignados.length);
+}
+
+// verde: queda más de la mitad del plan · amarillo: queda poco pero alcanza
+// para todos los contactos · rojo: no alcanza para avisar a todos.
+function nivelCuotaMensajes() {
+  const limites = planIniciarDetener && planIniciarDetener.limites;
+  const uso = planIniciarDetener && planIniciarDetener.uso;
+  const limite = limites ? Number(limites.mensajesMes) : NaN;
+  const usado = uso ? Number(uso.mensajesMes) : NaN;
+  if (!Number.isFinite(limite) || !Number.isFinite(usado)) return null;
+  const restantes = limite - usado;
+  const necesarios = contactosAlarmaConfigurados();
+  if (restantes < necesarios) return 'rojo';
+  if (restantes <= limite / 2) return 'amarillo';
+  return 'verde';
+}
+
+function actualizarCuotaMensajes() {
+  const badge = document.getElementById('cuotaBadge');
+  const texto = document.getElementById('cuotaBadgeTexto');
+  const bloqueado = document.getElementById('relojBloqueado');
+  const boton = document.getElementById('botonIniciar');
+  const nivel = nivelCuotaMensajes();
+
+  if (!badge || !texto) return;
+  if (!nivel) {
+    badge.hidden = true;
+    if (bloqueado) bloqueado.hidden = true;
+    if (boton) {
+      boton.hidden = false;
+      const tiempo = boton.querySelector('.tiempo');
+      if (tiempo) tiempo.hidden = false;
+    }
+    return;
+  }
+
+  const limites = (planIniciarDetener && planIniciarDetener.limites) || {};
+  const uso = (planIniciarDetener && planIniciarDetener.uso) || {};
+  const restantes = Number(limites.mensajesMes) - Number(uso.mensajesMes);
+  const necesarios = contactosAlarmaConfigurados();
+
+  badge.hidden = false;
+  badge.classList.toggle('cuota-amarillo', nivel === 'amarillo');
+  badge.classList.toggle('cuota-rojo', nivel === 'rojo');
+  texto.textContent =
+    nivel === 'rojo'
+      ? `Mensajes de alarma: ${restantes} (necesitás ${necesarios})`
+      : `Mensajes de alarma disponibles: ${restantes}`;
+
+  const sinMensajes = nivel === 'rojo';
+  if (bloqueado) bloqueado.hidden = !sinMensajes;
+  if (boton) {
+    boton.hidden = sinMensajes;
+    const tiempo = boton.querySelector('.tiempo');
+    if (tiempo) tiempo.hidden = sinMensajes;
+  }
+}
+
 function actualizarBloqueoCuota() {
   // El aviso de cuota se retiro: el reloj siempre visible.
   if (relojActividad) relojActividad.hidden = false;
   if (cuotaAgotadaTimer) cuotaAgotadaTimer.hidden = true;
+  actualizarCuotaMensajes();
 }
 
 async function cargarPlanIniciarDetener() {
@@ -1632,6 +1702,7 @@ async function cargarContactosAvisos() {
       )
       .map(normalizarContactoAviso);
     if (tipoAvisoActual) renderizarPanelAvisos(tipoAvisoActual);
+    actualizarCuotaMensajes();
     return contactosAvisos;
   } catch (err) {
     console.error(`[iniciarDetener] GET contacts falló: ${url} — ${mensajeDeError(err)}`);
@@ -1965,6 +2036,10 @@ function reiniciarAvisoAlarma() {
 
 function iniciarContador() {
   if (!cargaCompleta) return; // carga pendiente: no arrancar ni persistir (REL-101)
+  if (nivelCuotaMensajes() === 'rojo') {
+    actualizarCuotaMensajes();
+    return;
+  }
   // El cupo lo valida el backend al crear la sesión; acá no se bloquea el inicio.
   prepararAudio(); // dentro del gesto del click de INICIAR
   sincronizarEstadoSesion();

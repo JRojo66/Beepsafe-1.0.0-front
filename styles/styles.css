@@ -5621,3 +5621,65 @@ color: white;
   line-height: 1.4;
   text-align: center;
 }
+
+.cuotaBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.cuotaPunto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #2ecc71;
+  flex: none;
+}
+
+.cuotaBadge.cuota-amarillo .cuotaPunto { background-color: #f1c40f; }
+.cuotaBadge.cuota-rojo .cuotaPunto { background-color: #ff3b30; }
+
+.relojBloqueado {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 28px;
+  text-align: center;
+}
+
+.relojBloqueado[hidden] { display: none; }
+
+.relojBloqueadoTitulo {
+  margin: 0;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.relojBloqueadoEnlace {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background-color: var(--color-principal);
+  color: var(--color-fondo);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.botonIniciar[hidden],
+.botonIniciar .tiempo[hidden] { display: none; }
