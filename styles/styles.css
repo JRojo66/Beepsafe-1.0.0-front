@@ -5693,3 +5693,9 @@ color: white;
   min-height: clamp(200px, 38vh, 380px);
   box-sizing: border-box;
 }
+
+/* Cabecera de Inicio (saludo + icono del deporte) 5% mas chica. */
+body.inicio-pagina .contenedor {
+  transform: scale(0.95);
+  transform-origin: top center;
+}
