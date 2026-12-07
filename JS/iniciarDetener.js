@@ -864,6 +864,19 @@ function actualizarCuotaMensajes() {
       : `Mensajes de alarma disponibles: ${restantes}`;
 
   const sinMensajes = nivel === 'rojo';
+  const vencePremium = planIniciarDetener && planIniciarDetener.vigenteHasta;
+  if (vencePremium) {
+    const fechaVence = new Date(vencePremium);
+    if (!Number.isNaN(fechaVence.getTime())) {
+      texto.textContent +=
+        ' · Premium hasta ' +
+        fechaVence.toLocaleDateString('es-AR', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+        });
+    }
+  }
   if (bloqueado) bloqueado.hidden = !sinMensajes;
   if (boton) {
     boton.hidden = sinMensajes;
