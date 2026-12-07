@@ -123,7 +123,7 @@ body {
 }
 
 p {
-  color: white; /* Púrpura usando código hexadecimal */
+  color: white; /* PÃƒÂºrpura usando cÃƒÂ³digo hexadecimal */
 }
 
 .logout {
@@ -202,7 +202,7 @@ a {
     text-decoration: underline;
   }
 
-  /* Crear cuenta / Iniciar Sesión*/
+  /* Crear cuenta / Iniciar SesiÃƒÂ³n*/
 
   .logo2 {
     margin-top: 15%;
@@ -221,7 +221,7 @@ a {
   textarea::placeholder {
     /* Estilo general para todos los navegadores modernos */
     color: white; /* Color gris claro (puedes cambiarlo) */
-    font-size: 14px; /* Tamaño de la fuente (opcional) */
+    font-size: 14px; /* TamaÃƒÂ±o de la fuente (opcional) */
     font-weight: normal; /* Grosor de la fuente (opcional) */
     opacity: 0.7; /* Asegura que el placeholder sea visible en Firefox */
   }
@@ -267,7 +267,7 @@ a {
   button[type="submit"] {
     width: 100%; /* O un valor en px si prefieres un ancho fijo */
     height: 3.75rem; /* Equivalente a 60px si el font-size base es 16px */
-    font-size: 1rem; /* Tamaño de fuente para el botón */
+    font-size: 1rem; /* TamaÃƒÂ±o de fuente para el botÃƒÂ³n */
     /* /* Ajustar padding con unidades relativas */
     background-color: var(--color-principal);
     /* border: none; */
@@ -307,7 +307,7 @@ a {
   display: none;
 }
 
-/* Media query para pantallas de más de 900px de ancho */
+/* Media query para pantallas de mÃƒÂ¡s de 900px de ancho */
 @media (min-width: 901px) {
   /* Usamos 901px para evitar solapamientos */
   .logo {
@@ -349,7 +349,7 @@ a {
   textarea::placeholder {
     /* Estilo general para todos los navegadores modernos */
     color: #dcdcdc; /* Color gris claro (puedes cambiarlo) */
-    font-size: 14px; /* Tamaño de la fuente (opcional) */
+    font-size: 14px; /* TamaÃƒÂ±o de la fuente (opcional) */
     font-weight: normal; /* Grosor de la fuente (opcional) */
     opacity: 1; /* Asegura que el placeholder sea visible en Firefox */
   }
@@ -402,7 +402,7 @@ a {
   button[type="submit"] {
     width: 100%;
     height: 3.75rem; /* Equivalente a 60px si el font-size base es 16px */
-    font-size: 1rem; /* Tamaño de fuente para el botón */
+    font-size: 1rem; /* TamaÃƒÂ±o de fuente para el botÃƒÂ³n */
     /* padding: 0.625rem 1.25rem; /* Ajustar padding con unidades relativas */
     background-color: var(--color-principal);
     /* border: none; */
@@ -507,8 +507,8 @@ a {
   max-height: 150px;
 }
 
-/* Clase compartida con perfil.html: también la usa <img class="logoActividad">,
-   así que el bloque debe seguir funcionando para ambos usos. */
+/* Clase compartida con perfil.html: tambiÃƒÂ©n la usa <img class="logoActividad">,
+   asÃƒÂ­ que el bloque debe seguir funcionando para ambos usos. */
 .logoActividad {
   margin-bottom: 5%;
   width: 45%;
@@ -529,8 +529,8 @@ a {
      en pantallas mas angostas, para que el texto no desborde el circulo */
   font-size: clamp(20px, 8vw, 28px);
   background-color: transparent; /* Fondo transparente */
-  border-radius: 50%; /* Hace que el botón sea circular */
-  cursor: pointer; /* Cambia el cursor al pasar el ratón por encima */
+  border-radius: 50%; /* Hace que el botÃƒÂ³n sea circular */
+  cursor: pointer; /* Cambia el cursor al pasar el ratÃƒÂ³n por encima */
   /* display flex explicito: sin el, flex-direction y align-items no hacian nada
      y el centrado dependia del render del boton de cada navegador (iOS vs Chrome) */
   display: flex;
@@ -552,7 +552,7 @@ a {
   display: none;
 }
 
-/* Reloj: mismo pie que el botón anterior (270px + 20px de anillo = 310px).
+/* Reloj: mismo pie que el botÃƒÂ³n anterior (270px + 20px de anillo = 310px).
    Fluido: conserva los 310px en pantallas grandes y se achica solo cuando el
    viewport no alcanza (descuenta los 8px de margen del body por lado), para que
    no haya scroll horizontal en iPhone SE ni en iPhone con zoom de texto. */
@@ -755,7 +755,7 @@ a {
   color: var(--color-principal);
 }
 
-/* Pre-aviso del temporizador y confirmación de alarma enviada */
+/* Pre-aviso del temporizador y confirmaciÃƒÂ³n de alarma enviada */
 .parpadeando {
   animation: parpadeoAviso 1s ease-in-out infinite alternate;
 }
@@ -894,8 +894,8 @@ a {
 }
 
 /* Desplegables personalizados de Iniciar/Detener (reemplazan a los <select
-   class="menu"> nativos): cada caja visible tiene dos filas — la cabecera
-   estática (título + flecha) y, debajo, la fila con el valor elegido — y el
+   class="menu"> nativos): cada caja visible tiene dos filas Ã¢â‚¬â€ la cabecera
+   estÃƒÂ¡tica (tÃƒÂ­tulo + flecha) y, debajo, la fila con el valor elegido Ã¢â‚¬â€ y el
    panel de opciones se abre debajo de la caja */
 .desplegable {
   position: relative;
@@ -912,7 +912,7 @@ a {
     Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
 }
 
-/* cabecera: solo el título, con la flecha a la derecha; nunca el valor */
+/* cabecera: solo el tÃƒÂ­tulo, con la flecha a la derecha; nunca el valor */
 .triggerDesplegable {
   width: 100%;
   display: flex;
@@ -935,7 +935,7 @@ a {
   text-overflow: ellipsis;
 }
 
-/* flecha de la cabecera: triángulo CSS (sin emoji) */
+/* flecha de la cabecera: triÃƒÂ¡ngulo CSS (sin emoji) */
 .triggerDesplegable::after {
   content: '';
   flex: none;
@@ -964,7 +964,7 @@ a {
   border-top-color: rgba(255, 255, 255, 0.5);
 }
 
-/* fila de valor: la selección actual (o su placeholder), compacta y con
+/* fila de valor: la selecciÃƒÂ³n actual (o su placeholder), compacta y con
    ellipsis para nombres largos */
 .filaValor {
   display: block;
@@ -984,16 +984,16 @@ a {
   text-overflow: ellipsis;
 }
 
-/* caja de Equipo: hasta dos equipos, uno por línea, con alto fijo para que la
-   caja quede siempre estirada a dos líneas (haya 0, 1 o más elegidos) */
+/* caja de Equipo: hasta dos equipos, uno por lÃƒÂ­nea, con alto fijo para que la
+   caja quede siempre estirada a dos lÃƒÂ­neas (haya 0, 1 o mÃƒÂ¡s elegidos) */
 .item2 .filaValor {
-  height: 44px; /* 2 líneas de 17px + padding 5px arriba/abajo */
+  height: 44px; /* 2 lÃƒÂ­neas de 17px + padding 5px arriba/abajo */
   line-height: 17px;
   min-height: 0;
   overflow: hidden;
 }
 
-/* cada equipo va en su propio <span>: la línea que no entra se corta con
+/* cada equipo va en su propio <span>: la lÃƒÂ­nea que no entra se corta con
    elipsis, sin afectar el alto fijo de la caja */
 .item2 .filaValor .lineaEquipo {
   display: block;
@@ -1007,9 +1007,9 @@ a {
   cursor: not-allowed;
 }
 
-/* fila de valor en fallo de carga (RES-001): el mensaje de error es más largo
-   que un placeholder, así que se permite el wrap para mostrarlo completo y
-   quede al instante distinto de una cuenta vacía ("Sin actividades") */
+/* fila de valor en fallo de carga (RES-001): el mensaje de error es mÃƒÂ¡s largo
+   que un placeholder, asÃƒÂ­ que se permite el wrap para mostrarlo completo y
+   quede al instante distinto de una cuenta vacÃƒÂ­a ("Sin actividades") */
 .filaValor.cargaFallida {
   white-space: normal;
   overflow: visible;
@@ -1049,7 +1049,7 @@ a {
   display: block;
 }
 
-/* la última columna no desborda el contenedor hacia la derecha */
+/* la ÃƒÂºltima columna no desborda el contenedor hacia la derecha */
 .item4 .panelDesplegable {
   left: auto;
   right: 0;
@@ -1086,14 +1086,14 @@ a {
   outline: none;
 }
 
-/* opción elegida en el multi-select de Equipo: se marca sin cerrar el panel */
+/* opciÃƒÂ³n elegida en el multi-select de Equipo: se marca sin cerrar el panel */
 .opcionDesplegable.seleccionada {
   background-color: var(--color-principal);
   color: var(--color-fondo);
   font-weight: bold;
 }
 
-/* stepper de Tiempo: una fila por campo con ▲ valor ▼ */
+/* stepper de Tiempo: una fila por campo con Ã¢â€“Â² valor Ã¢â€“Â¼ */
 .panelTiempo {
   padding: 6px 8px;
   min-width: 150px;
@@ -1267,7 +1267,7 @@ a {
   max-width: 800px;
 }
 
-/* Navegación inferior fija Inicio/Perfil: misma posición, alto y padding en
+/* NavegaciÃƒÂ³n inferior fija Inicio/Perfil: misma posiciÃƒÂ³n, alto y padding en
    Iniciar/Detener y en Perfil (deja de depender del alto del contenido). */
 .contenedor-padre2,
 .contenedor-padre3 {
@@ -1560,7 +1560,7 @@ a {
   display: none;
 }
 
-/* Cabeceras fijas al scrollear (las páginas no llevan nav inferior). */
+/* Cabeceras fijas al scrollear (las pÃƒÂ¡ginas no llevan nav inferior). */
 .historial-pagina,
 .actividad-grupos-pagina {
   padding-bottom: 110px;
@@ -2921,7 +2921,7 @@ a {
   height: 24px;
   color: white;
     /*color: #dcdcdc; /* Color gris claro (puedes cambiarlo) */
-    font-size: 14px; /* Tamaño de la fuente (opcional) */
+    font-size: 14px; /* TamaÃƒÂ±o de la fuente (opcional) */
     font-weight: bold; /* Grosor de la fuente (opcional) */
     opacity: 1
 }
@@ -3078,7 +3078,7 @@ color: white;
   flex-direction: column;
   /* justify-content: center; */
   align-items: center;
-  min-height: 100vh; /* Asegura que la página ocupe al menos toda la altura de la ventana */
+  min-height: 100vh; /* Asegura que la pÃƒÂ¡gina ocupe al menos toda la altura de la ventana */
   padding-top: calc(var(--vh, 1vh) * 5); /*Ajustamos el padding superior */
 }
 
@@ -3120,11 +3120,11 @@ color: white;
 }
 
 .login-link:hover {
-  background-color: #49d1b7; /* Un poco más oscuro al pasar el mouse */
+  background-color: #49d1b7; /* Un poco mÃƒÂ¡s oscuro al pasar el mouse */
 }
 
 .error-container {
-  background-color: var(--color-fondo2); /* El mismo púrpura que usas en el encabezado */
+  background-color: var(--color-fondo2); /* El mismo pÃƒÂºrpura que usas en el encabezado */
   padding: 2rem;
   border-radius: 20px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Sombra sutil */
@@ -3160,10 +3160,10 @@ color: white;
 }
 
 .volver-link:hover {
-  background-color: #49d1b7; /* Un poco más oscuro al pasar el mouse */
+  background-color: #49d1b7; /* Un poco mÃƒÂ¡s oscuro al pasar el mouse */
 }
 
-/* Recupera contraseña */
+/* Recupera contraseÃƒÂ±a */
 .titulo-formulario {
   text-align: center;
   font-size: 24px;
@@ -3254,7 +3254,7 @@ color: white;
   border-radius: 4px;
   font-size: 1em;
   cursor: pointer;
-  white-space: nowrap; /* 👉 evita que se divida en 2 líneas */
+  white-space: nowrap; /* Ã°Å¸â€˜â€° evita que se divida en 2 lÃƒÂ­neas */
 }
 
 .google-callback-container{
@@ -3268,7 +3268,7 @@ color: white;
   box-sizing: border-box;  /* height incluye padding + border */
   height: 24px;            /* mismo alto */
   line-height: 24px;       /* centra el texto verticalmente */
-  margin: 4px 0;           /* mismos márgenes verticales */
+  margin: 4px 0;           /* mismos mÃƒÂ¡rgenes verticales */
   border: 1px solid white; /* ambos con borde de 1px para paridad */
   border-radius: 5px;
   padding: 0 15px;         /* 0 vertical, 15px horizontal */
@@ -3283,7 +3283,7 @@ color: white;
   opacity: 1;
 }
 
-/* Botones con estilos específicos */
+/* Botones con estilos especÃƒÂ­ficos */
 .boton-cancelar-contacto:hover {
   background-color: var(--color-principal) !important;
   color: black;
@@ -3394,14 +3394,14 @@ color: white;
   gap: 10px;
 }
 
-/* Estilos para el nuevo botón "Crear" */
+/* Estilos para el nuevo botÃƒÂ³n "Crear" */
 .btn-crear-grupo {
   background-color: var(--color-fondo); /* mismo fondo que el input */
   color: white;
   box-sizing: border-box;  /* height incluye padding + border */
   height: 24px;            /* mismo alto */
   line-height: 24px;       /* centra el texto verticalmente */
-  margin: 4px 0;           /* mismos márgenes verticales */
+  margin: 4px 0;           /* mismos mÃƒÂ¡rgenes verticales */
   border: 1px solid white; /* ambos con borde de 1px para paridad */
   border-radius: 5px;
   padding: 0 15px;         /* 0 vertical, 15px horizontal */
@@ -3414,19 +3414,19 @@ color: white;
     cursor: pointer; */
     /* font-size: 1em; */
     /* font-weight: bold;
-    white-space: nowrap; /* Evita que el texto del botón se rompa */
+    white-space: nowrap; /* Evita que el texto del botÃƒÂ³n se rompa */
     /* transition: background-color 0.3s ease; */
 } */
 
 .btn-crear-grupo:hover {
-    background-color: #45a049; /* Un verde más oscuro al pasar el ratón */
+    background-color: #45a049; /* Un verde mÃƒÂ¡s oscuro al pasar el ratÃƒÂ³n */
 }
 
 /* ================================================================
    Mis Grupos: tarjetas de grupo, lista de integrantes y panel de
-   invitación. Estas clases las emite JS/misGrupos.js tanto en
+   invitaciÃƒÂ³n. Estas clases las emite JS/misGrupos.js tanto en
    "Invitaciones pendientes" como en "Mis Grupos".
-   No se define `display` en `.invitacion-detalle` a propósito: el JS lo
+   No se define `display` en `.invitacion-detalle` a propÃƒÂ³sito: el JS lo
    muestra y oculta con estilos inline al hacer click en la cabecera.
    ================================================================ */
 .invitacion-grupo-wrapper {
@@ -3521,7 +3521,7 @@ color: white;
   white-space: nowrap;
 }
 
-/* Un color por estado de la invitación */
+/* Un color por estado de la invitaciÃƒÂ³n */
 .miembro-estado.estado-pendiente {
   color: #ffc857;
   border: 1px solid #ffc857;
@@ -3577,7 +3577,7 @@ color: white;
   border: 1px solid #b0b0b0;
 }
 
-/* Botón por fila para enviar la invitación por WhatsApp a un miembro pendiente. */
+/* BotÃƒÂ³n por fila para enviar la invitaciÃƒÂ³n por WhatsApp a un miembro pendiente. */
 .btn-invitar-miembro {
   flex: 0 0 auto;
   background-color: transparent;
@@ -3649,7 +3649,7 @@ color: white;
 }
 
 /* ================================================================
-   Editor de plantillas de invitación (pages/invitacion.html).
+   Editor de plantillas de invitaciÃƒÂ³n (pages/invitacion.html).
    Estructura emitida por el propio HTML; solo layout, sin estilos
    inline (cumple el CSP estricto).
    ================================================================ */
@@ -3701,7 +3701,7 @@ color: white;
 
 /* ================================================================
    Mensajes (pages/misMensajes.html y pages/mensajeDe*.html).
-   Misma estética que Iniciar/Detener: fondo --color-fondo, acento
+   Misma estÃƒÂ©tica que Iniciar/Detener: fondo --color-fondo, acento
    --color-principal, tarjetas de 20px sin bordes internos duros y
    separadores sutiles. Responsive hasta 320px.
    ================================================================ */
@@ -4135,15 +4135,15 @@ color: white;
 }
 
 /* ================================================================
-   Mis mensajes — restyle según Figma (prefijo msj-).
-   Paleta y geometría tomadas del archivo de Figma:
-   - página #0c243c
+   Mis mensajes Ã¢â‚¬â€ restyle segÃƒÂºn Figma (prefijo msj-).
+   Paleta y geometrÃƒÂ­a tomadas del archivo de Figma:
+   - pÃƒÂ¡gina #0c243c
    - banda superior #300965, ~275px de alto, esquinas inferiores 24px
    - tarjetas / filas #0c243c (mismo navy), radio 15px, sombra suave
    - texto #ffffff, secundario rgba(255,255,255,.85)
    - filas de ~76px, icono 28px a la izquierda, chevron a la derecha
-   - títulos 24px bold, descripción 15px / 1.35, labels de fila 20px
-   Todas las reglas nuevas viven acá y están scopeadas con msj- para no
+   - tÃƒÂ­tulos 24px bold, descripciÃƒÂ³n 15px / 1.35, labels de fila 20px
+   Todas las reglas nuevas viven acÃƒÂ¡ y estÃƒÂ¡n scopeadas con msj- para no
    alterar otros legados. Las clases mensajes-* que agrega JS/mensajes.js
    (mensajes-estado-*, mensajes-contacto, mensajes-edicion, etc.) se
    reestilizan dentro de .msj-pantalla sin renombrarlas.
@@ -4817,7 +4817,7 @@ color: white;
   }
 }
 
-/* Mis mensajes — lista con encabezado legado (scope msj-) */
+/* Mis mensajes Ã¢â‚¬â€ lista con encabezado legado (scope msj-) */
 
 .msj-configuracion {
   width: min(380px, calc(100vw - 16px));
@@ -4873,9 +4873,9 @@ color: white;
 }
 
 /* ================================================================
-   Mis Grupos — mismo lenguaje visual que "Mis mensajes" y
-   "Mis contactos": shell púrpura, tarjetas navy sin bordes duros,
-   tipografía blanca y texto secundario atenuado.
+   Mis Grupos Ã¢â‚¬â€ mismo lenguaje visual que "Mis mensajes" y
+   "Mis contactos": shell pÃƒÂºrpura, tarjetas navy sin bordes duros,
+   tipografÃƒÂ­a blanca y texto secundario atenuado.
 
    Todo va scopeado bajo .grp-configuracion (el modificador que
    pages/misGrupos.html agrega a .configuracion) para no tocar las
@@ -4885,7 +4885,7 @@ color: white;
    #lista-mis-grupos-existentes, #contenedor-formulario-crear-grupo,
    #lista-contactos-para-grupo, #lista-invitaciones-pendientes y
    .invitacion-detalle escribiendo `style.display` inline y leyendo
-   `style.display === "block"`. Por eso acá NO se declara
+   `style.display === "block"`. Por eso acÃƒÂ¡ NO se declara
    display / max-height / opacity / grid-template sobre esos nodos:
    lo que necesita layout propio se estiliza en un wrapper interno.
    ================================================================ */
@@ -4905,14 +4905,14 @@ color: white;
   gap: 8px;
 }
 
-/* Las listas son flex items del shell: sin ancho explícito se ajustan
+/* Las listas son flex items del shell: sin ancho explÃƒÂ­cito se ajustan
    al contenido. No se toca su display porque lo maneja el JS. */
 .grp-configuracion .grupos-lista {
   box-sizing: border-box;
   width: 100%;
 }
 
-/* El contenedor legado de la tabla trae padding lateral propio; acá el
+/* El contenedor legado de la tabla trae padding lateral propio; acÃƒÂ¡ el
    aire lo define la tarjeta interna. Tampoco se toca su display. */
 .grp-configuracion .contactos-lista {
   box-sizing: border-box;
@@ -4921,7 +4921,7 @@ color: white;
   padding-right: 0;
 }
 
-/* --- Cabeceras de acordeón --- */
+/* --- Cabeceras de acordeÃƒÂ³n --- */
 .grp-configuracion .accordion-header-activity {
   box-sizing: border-box;
   display: flex;
@@ -5322,7 +5322,7 @@ color: white;
   opacity: 1;
 }
 
-/* --- Panel de invitación (contactos para sumar al grupo) --- */
+/* --- Panel de invitaciÃƒÂ³n (contactos para sumar al grupo) --- */
 .grp-configuracion .invitacion-panel {
   margin-top: 12px;
   padding: 12px;
@@ -5338,7 +5338,7 @@ color: white;
   margin-bottom: 10px;
 }
 
-/* --- Estados vacíos / de carga --- */
+/* --- Estados vacÃƒÂ­os / de carga --- */
 .grp-configuracion .grupos-message {
   margin: 0;
   padding: 16px;
@@ -5779,13 +5779,12 @@ body.inicio-pagina .contenedor {
 body.inicio-pagina .cuotaBadge {
   margin-top: 6px;
 }
-
 body.inicio-pagina .caja1 {
-  padding-right: 18px;
+  padding-right: 25px;
 }
 
 body.inicio-pagina .caja2 {
-  padding-left: 18px;
+  padding-left: 25px;
 }
 
 body.inicio-pagina .cuotaBadge {
