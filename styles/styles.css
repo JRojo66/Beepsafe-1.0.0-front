@@ -5749,11 +5749,22 @@ body.inicio-pagina .caja2 {
 }
 
 body.inicio-pagina .reloj {
-  width: min(372px, calc(100vw - 24px));
-  height: min(372px, calc(100vw - 24px));
+  width: min(356px, calc(100vw - 24px));
+  height: min(356px, calc(100vw - 24px));
 }
 
 body.inicio-pagina .inicio-centro {
   padding-bottom: 40px;
+  box-sizing: border-box;
+}
+
+body.inicio-pagina .caja1 {
+  padding-right: 14px;
+  box-sizing: border-box;
+}
+
+body.inicio-pagina .caja2 {
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+  padding-left: 14px;
   box-sizing: border-box;
 }
