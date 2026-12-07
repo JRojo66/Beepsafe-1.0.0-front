@@ -5779,3 +5779,15 @@ body.inicio-pagina .contenedor {
 body.inicio-pagina .cuotaBadge {
   margin-top: 6px;
 }
+
+body.inicio-pagina .caja1 {
+  padding-right: 18px;
+}
+
+body.inicio-pagina .caja2 {
+  padding-left: 18px;
+}
+
+body.inicio-pagina .cuotaBadge {
+  margin-bottom: 9px;
+}
