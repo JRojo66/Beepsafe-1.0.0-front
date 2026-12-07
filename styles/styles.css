@@ -5721,3 +5721,39 @@ body.inicio-pagina .cuotaBadge {
   width: 100%;
   min-height: 0;
 }
+
+/* Ajustes de la cabecera y el reloj de Inicio */
+body.inicio-pagina .logout {
+  align-self: stretch;
+  width: 100%;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  padding-right: 16px;
+}
+
+body.inicio-pagina .contenedor {
+  transform: scale(1.05);
+  transform-origin: top center;
+  width: 94%;
+  max-width: 520px;
+  justify-content: space-between;
+}
+
+body.inicio-pagina .caja1,
+body.inicio-pagina .caja2 {
+  width: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+body.inicio-pagina .reloj {
+  width: min(372px, calc(100vw - 24px));
+  height: min(372px, calc(100vw - 24px));
+}
+
+body.inicio-pagina .inicio-centro {
+  padding-bottom: 40px;
+  box-sizing: border-box;
+}
