@@ -5754,7 +5754,7 @@ body.inicio-pagina .reloj {
 }
 
 body.inicio-pagina .inicio-centro {
-  padding-bottom: 160px;
+  padding-bottom: 0;
   box-sizing: border-box;
 }
 
@@ -5767,4 +5767,15 @@ body.inicio-pagina .caja2 {
   border-left: none;
   padding-left: 14px;
   box-sizing: border-box;
+}
+
+/* Compacta el alto total para que sobre espacio real y el bloque central
+   pueda centrarse sin empujar la pagina. */
+body.inicio-pagina .contenedor {
+  margin-top: 2%;
+  padding-bottom: 0;
+}
+
+body.inicio-pagina .cuotaBadge {
+  margin-top: 6px;
 }
