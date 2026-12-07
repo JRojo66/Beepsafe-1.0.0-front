@@ -5691,3 +5691,33 @@ body.inicio-pagina .contenedor {
   transform: scale(0.95);
   transform-origin: top center;
 }
+
+/* Layout de Inicio: columna de altura completa. La cabecera y el reloj
+   mantienen su tamano; el bloque de seleccion ocupa el espacio libre y se
+   centra verticalmente entre el badge y la barra inferior. */
+body.inicio-pagina {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding-bottom: 110px;
+}
+
+body.inicio-pagina .contenedor,
+body.inicio-pagina .reloj,
+body.inicio-pagina .cuotaBadge {
+  flex: none;
+  width: auto;
+  max-width: 100%;
+}
+
+.inicio-centro {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+}
