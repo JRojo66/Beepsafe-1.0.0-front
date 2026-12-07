@@ -5684,3 +5684,29 @@ color: white;
 
 .botonIniciar[hidden],
 .botonIniciar .tiempo[hidden] { display: none; }
+
+/* Pantalla de inicio: el reloj y el badge se apilan en bloque y el bloque de
+   selección queda centrado verticalmente entre el badge y la barra inferior. */
+body.inicio-pagina {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+body.inicio-pagina .reloj {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+body.inicio-pagina .cuotaBadge {
+  display: flex;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+body.inicio-pagina .contenedor-padre {
+  margin-top: auto;
+  margin-bottom: auto;
+}
