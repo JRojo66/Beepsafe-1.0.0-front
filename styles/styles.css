@@ -5685,3 +5685,11 @@ color: white;
 
 .botonIniciar[hidden],
 .botonIniciar .tiempo[hidden] { display: none; }
+
+.inicio-centro {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: clamp(200px, 38vh, 380px);
+  box-sizing: border-box;
+}
