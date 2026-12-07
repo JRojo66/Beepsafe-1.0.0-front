@@ -5624,6 +5624,7 @@ color: white;
 
 .cuotaBadge {
   display: inline-flex;
+  color: #ffffff;
   align-items: center;
   gap: 6px;
   margin: 10px 0 0;
