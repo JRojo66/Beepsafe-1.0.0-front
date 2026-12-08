@@ -5880,3 +5880,34 @@ body.inicio-pagina .cuotaBadge {
   font-weight: 300;
   opacity: 0.9;
 }
+
+.historial-localidad,
+.grupo-miembro-localidad {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+}
+
+.historial-ubicacion {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--color-principal);
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+.calificacion-sesion {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.calificacion-sesion img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  opacity: 0.3;
+}
+
+.calificacion-sesion img.activa {
+  opacity: 1;
+}

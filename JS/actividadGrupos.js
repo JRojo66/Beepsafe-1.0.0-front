@@ -1009,11 +1009,31 @@ function crearTarjetaMiembro(miembro, esVencido, lista, enCurso = false) {
       : `Inicio: ${inicioTexto} · Fin previsto: ${formatearHoraActividad(datos.finPrevisto)}`;
   tarjeta.appendChild(crearTextoActividad('grupo-miembro-horas', horasTexto));
 
+  const fechaInicio = new Date(datos.inicio);
+  if (!Number.isNaN(fechaInicio.getTime())) {
+    const hoy = new Date();
+    const esHoy =
+      fechaInicio.getFullYear() === hoy.getFullYear() &&
+      fechaInicio.getMonth() === hoy.getMonth() &&
+      fechaInicio.getDate() === hoy.getDate();
+    const etiquetaFecha = esHoy
+      ? 'Hoy'
+      : fechaInicio.toLocaleDateString('es-AR', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+        });
+    tarjeta.appendChild(crearTextoActividad('grupo-miembro-fecha', etiquetaFecha));
+  }
+
+  const localidad = typeof datos.localidad === 'string' ? datos.localidad.trim() : '';
+  if (localidad) {
+    tarjeta.appendChild(crearTextoActividad('grupo-miembro-localidad', 'Localidad: ' + localidad));
+  }
+
   const calificacion = Number(datos.calificacion);
   if (Number.isInteger(calificacion) && calificacion >= 1 && calificacion <= 5) {
-    tarjeta.appendChild(
-      crearTextoActividad('grupo-miembro-calificacion', `Evaluación: ${calificacion} de 5`)
-    );
+    tarjeta.appendChild(crearCalificacionSesion(calificacion));
   }
 
   if (datos.tipo !== 'registro' && (esVencido || enCurso)) {
@@ -1564,4 +1584,18 @@ if (typeof window !== 'undefined' && window.addEventListener) {
     }
     cargarGrupos();
   });
+}
+
+function crearCalificacionSesion(valor) {
+  const caja = document.createElement('span');
+  caja.className = 'calificacion-sesion';
+  caja.setAttribute('aria-label', 'Evaluación: ' + valor + ' de 5');
+  for (let i = 1; i <= 5; i += 1) {
+    const icono = document.createElement('img');
+    icono.src = '../imagenes/IlustracionWindsurf.png';
+    icono.alt = '';
+    icono.className = i <= valor ? 'activa' : '';
+    caja.appendChild(icono);
+  }
+  return caja;
 }

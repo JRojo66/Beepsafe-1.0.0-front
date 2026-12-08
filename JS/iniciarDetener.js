@@ -2322,6 +2322,7 @@ async function grabarFinActividad() {
   };
   if (sessionId) cuerpo.sessionId = sessionId;
   if (calificacionSesion > 0) cuerpo.calificacion = calificacionSesion;
+  if (ultimaUbicacion) cuerpo.ubicacion = { lat: ultimaUbicacion.lat, lng: ultimaUbicacion.lng };
   const [guardado, cierre] = await Promise.all([registrarActividadLog(cuerpo), parada]);
   if (!guardado) {
     mostrarToastAviso('No se pudo guardar el historial de la actividad.', 'error');

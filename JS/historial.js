@@ -46,12 +46,21 @@ function formatearFechaHistorial(valor) {
   if (valor == null || valor === '') return '';
   const fecha = new Date(valor);
   if (Number.isNaN(fecha.getTime())) return String(valor);
+  const mismoDia = (a, b) =>
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate();
   try {
-    return new Intl.DateTimeFormat('es-AR', {
-      dateStyle: 'short',
+    const hora = new Intl.DateTimeFormat('es-AR', {
       timeStyle: 'short',
       timeZone: 'America/Argentina/Buenos_Aires',
     }).format(fecha);
+    if (mismoDia(fecha, new Date())) return 'Hoy ' + hora;
+    const dia = new Intl.DateTimeFormat('es-AR', {
+      dateStyle: 'short',
+      timeZone: 'America/Argentina/Buenos_Aires',
+    }).format(fecha);
+    return dia + ' ' + hora;
   } catch (err) {
     return fecha.toLocaleString();
   }
@@ -149,15 +158,24 @@ function crearFilaHistorial(registro) {
   const equipos = equiposHistorial(registro.equipos);
   fila.appendChild(crearTextoHistorial('historial-equipos', `Equipos: ${equipos || 'Sin equipo'}`));
 
+  const localidad = typeof registro.localidad === 'string' ? registro.localidad.trim() : '';
+  if (localidad) {
+    fila.appendChild(crearTextoHistorial('historial-localidad', 'Localidad: ' + localidad));
+  }
+  const ubicacion = registro.ubicacion;
+  if (ubicacion && Number.isFinite(Number(ubicacion.lat)) && Number.isFinite(Number(ubicacion.lng))) {
+    const enlace = document.createElement('a');
+    enlace.className = 'historial-ubicacion';
+    enlace.href = 'https://www.google.com/maps?q=' + ubicacion.lat + ',' + ubicacion.lng;
+    enlace.target = '_blank';
+    enlace.rel = 'noopener';
+    enlace.textContent = 'Ver ubicación';
+    fila.appendChild(enlace);
+  }
+
   const calificacion = Number(registro.calificacion);
   if (Number.isInteger(calificacion) && calificacion >= 1 && calificacion <= 5) {
-    fila.appendChild(
-      crearTextoHistorial(
-        'historial-calificacion',
-        `Evaluación: ${calificacion} de 5`,
-        'span'
-      )
-    );
+    fila.appendChild(crearCalificacionSesion(calificacion));
   }
 
   const comentarios = typeof registro.comentarios === 'string' ? registro.comentarios.trim() : '';
@@ -448,4 +466,18 @@ if (typeof window !== 'undefined' && window.addEventListener) {
     if (toggle) toggle.addEventListener('change', cargarHistorial);
     cargarHistorial();
   });
+}
+
+function crearCalificacionSesion(valor) {
+  const caja = document.createElement('span');
+  caja.className = 'calificacion-sesion';
+  caja.setAttribute('aria-label', 'Evaluación: ' + valor + ' de 5');
+  for (let i = 1; i <= 5; i += 1) {
+    const icono = document.createElement('img');
+    icono.src = '../imagenes/IlustracionWindsurf.png';
+    icono.alt = '';
+    icono.className = i <= valor ? 'activa' : '';
+    caja.appendChild(icono);
+  }
+  return caja;
 }
