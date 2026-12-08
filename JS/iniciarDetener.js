@@ -258,6 +258,7 @@ let segundosRestantes = estadoSesion.tiempoSegundos;
 let totalContador = 0;
 let inicioContadorMs = 0; // marca de tiempo del inicio (REL-002)
 let estadoContador = 'detenido'; // 'detenido' | 'corriendo' | 'finalizado'
+let calificacionSesion = 0;
 
 // Audio del pre-aviso y polling post-alarma
 let contextoAudio = null;
@@ -2208,9 +2209,19 @@ function cerrarModalFinActividad() {
   if (modalFinActividad) modalFinActividad.classList.add('hidden');
 }
 
+function marcarEstrellas(valor) {
+  calificacionSesion = valor;
+  if (typeof document.querySelectorAll !== 'function') return;
+  document.querySelectorAll('.estrella').forEach((nodo) => {
+    const suyo = Number(nodo.getAttribute('data-valor'));
+    nodo.classList.toggle('activa', suyo <= valor);
+  });
+}
+
 function abrirModalComentariosFin() {
   if (!modalComentariosFin) return;
   if (modalFinActividad) modalFinActividad.classList.add('hidden');
+  if (typeof marcarEstrellas === 'function') marcarEstrellas(0);
   if (comentariosFin) {
     comentariosFin.value = '';
     if (typeof comentariosFin.focus === 'function') comentariosFin.focus();
@@ -2305,6 +2316,7 @@ async function grabarFinActividad() {
     comentarios,
   };
   if (sessionId) cuerpo.sessionId = sessionId;
+  if (calificacionSesion > 0) cuerpo.calificacion = calificacionSesion;
   const [guardado, cierre] = await Promise.all([registrarActividadLog(cuerpo), parada]);
   if (!guardado) {
     mostrarToastAviso('No se pudo guardar el historial de la actividad.', 'error');
@@ -2508,6 +2520,13 @@ function inicializarUI() {
     });
   }
   if (botonReiniciarNo) botonReiniciarNo.addEventListener('click', cerrarModalReiniciar);
+  if (typeof document.querySelectorAll === 'function') {
+    document.querySelectorAll('.estrella').forEach((estrella) => {
+      estrella.addEventListener('click', () => {
+        marcarEstrellas(Number(estrella.getAttribute('data-valor')) || 0);
+      });
+    });
+  }
   if (cerrarReiniciar) cerrarReiniciar.addEventListener('click', cerrarModalReiniciar);
   if (modalReiniciar) {
     modalReiniciar.addEventListener('click', (evento) => {

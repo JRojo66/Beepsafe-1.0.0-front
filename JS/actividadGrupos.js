@@ -1009,6 +1009,13 @@ function crearTarjetaMiembro(miembro, esVencido, lista, enCurso = false) {
       : `Inicio: ${inicioTexto} · Fin previsto: ${formatearHoraActividad(datos.finPrevisto)}`;
   tarjeta.appendChild(crearTextoActividad('grupo-miembro-horas', horasTexto));
 
+  const calificacion = Number(datos.calificacion);
+  if (Number.isInteger(calificacion) && calificacion >= 1 && calificacion <= 5) {
+    tarjeta.appendChild(
+      crearTextoActividad('grupo-miembro-calificacion', `Evaluación: ${calificacion} de 5`)
+    );
+  }
+
   if (datos.tipo !== 'registro' && (esVencido || enCurso)) {
     const progreso = calcularProgreso(datos.inicio, datos.finPrevisto, datos.fin, esVencido);
     const barra = document.createElement('div');

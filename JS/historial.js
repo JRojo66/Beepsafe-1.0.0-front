@@ -149,6 +149,17 @@ function crearFilaHistorial(registro) {
   const equipos = equiposHistorial(registro.equipos);
   fila.appendChild(crearTextoHistorial('historial-equipos', `Equipos: ${equipos || 'Sin equipo'}`));
 
+  const calificacion = Number(registro.calificacion);
+  if (Number.isInteger(calificacion) && calificacion >= 1 && calificacion <= 5) {
+    fila.appendChild(
+      crearTextoHistorial(
+        'historial-calificacion',
+        `Evaluación: ${calificacion} de 5`,
+        'span'
+      )
+    );
+  }
+
   const comentarios = typeof registro.comentarios === 'string' ? registro.comentarios.trim() : '';
   if (comentarios) {
     if (comentarios.length > LARGO_COMENTARIO_COLAPSADO) {
