@@ -90,10 +90,6 @@ function renderizarPlanPremium(datos) {
   const tabla = document.getElementById("tablaLimitesPremium");
   const admin = document.getElementById("seccionAdminPremium");
 
-  const montoNodo = document.getElementById('montoSugerido');
-  if (montoNodo && plan.montoSugerido) {
-    montoNodo.textContent = 'Transferí exactamente $' + new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2 }).format(plan.montoSugerido);
-  }
   if (planActual) {
     planActual.textContent = plan.plan === "premium" ? "Premium" : "Free";
   }
@@ -273,10 +269,6 @@ async function registrarPagoPremium() {
       body: JSON.stringify({
         referencia:
           (document.getElementById("referenciaPago") || {}).value || undefined,
-        monto:
-          planPremiumActual && planPremiumActual.montoSugerido
-            ? planPremiumActual.montoSugerido
-            : undefined,
       }),
     });
     if (!respuesta.ok) throw new Error("No se pudo registrar la solicitud.");
