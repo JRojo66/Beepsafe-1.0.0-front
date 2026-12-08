@@ -1031,9 +1031,25 @@ function crearTarjetaMiembro(miembro, esVencido, lista, enCurso = false) {
     tarjeta.appendChild(crearTextoActividad('grupo-miembro-localidad', 'Localidad: ' + localidad));
   }
 
+  const ubicacion = datos.ubicacion;
+  if (ubicacion && Number.isFinite(Number(ubicacion.lat)) && Number.isFinite(Number(ubicacion.lng))) {
+    const enlace = document.createElement('a');
+    enlace.className = 'grupo-miembro-ubicacion';
+    enlace.href = 'https://www.google.com/maps?q=' + ubicacion.lat + ',' + ubicacion.lng;
+    enlace.target = '_blank';
+    enlace.rel = 'noopener';
+    enlace.textContent = 'Ver ubicación';
+    tarjeta.appendChild(enlace);
+  }
+
   const calificacion = Number(datos.calificacion);
   if (Number.isInteger(calificacion) && calificacion >= 1 && calificacion <= 5) {
     tarjeta.appendChild(crearCalificacionSesion(calificacion));
+  }
+
+  const comentarios = typeof datos.comentarios === 'string' ? datos.comentarios.trim() : '';
+  if (datos.tipo === 'registro' && comentarios) {
+    tarjeta.appendChild(crearTextoActividad('grupo-miembro-comentarios', comentarios));
   }
 
   if (datos.tipo !== 'registro' && (esVencido || enCurso)) {

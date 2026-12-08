@@ -5911,3 +5911,18 @@ body.inicio-pagina .cuotaBadge {
 .calificacion-sesion img.activa {
   opacity: 1;
 }
+
+.grupo-miembro-comentarios {
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.grupo-miembro-ubicacion {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--color-principal);
+  font-size: 13px;
+  text-decoration: underline;
+}
