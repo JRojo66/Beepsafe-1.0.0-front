@@ -5962,3 +5962,16 @@ body.inicio-pagina .cuotaBadge {
   font-weight: 700;
   cursor: pointer;
 }
+
+.grupo-mensaje-sistema {
+  align-self: center;
+  margin: 6px 0;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+  font-style: italic;
+  text-align: center;
+  max-width: 90%;
+}

@@ -250,6 +250,15 @@ function construirListasActividad(estado, mensajes) {
 
 function crearBurbujaMensaje(mensaje) {
   const datos = mensaje && typeof mensaje === 'object' ? mensaje : {};
+
+  if (datos.sistema) {
+    const aviso = document.createElement('div');
+    aviso.className = 'grupo-mensaje-sistema';
+    if (datos.id != null) aviso.setAttribute('data-mensaje-id', String(datos.id));
+    aviso.textContent = String(datos.texto || '');
+    return aviso;
+  }
+
   const propio =
     datos.userId != null && idsUsuarioActividad().has(String(datos.userId));
   const burbuja = document.createElement('div');
