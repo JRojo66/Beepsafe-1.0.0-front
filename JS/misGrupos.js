@@ -1234,14 +1234,14 @@ function confirmarSalirGrupo(groupId) {
       );
       if (!respuesta.ok) {
         const datos = await respuesta.json().catch(() => ({}));
-        alert(datos.error || 'No se pudo salir del grupo.');
+        mostrarAvisoBeepsafe(datos.error || 'No se pudo salir del grupo.');
         cerrar();
         return;
       }
       cerrar();
       window.location.reload();
     } catch (err) {
-      alert('No se pudo salir del grupo.');
+      mostrarAvisoBeepsafe('No se pudo salir del grupo.');
       cerrar();
     }
   });
@@ -1254,4 +1254,33 @@ function crearBotonSalirGrupo(group) {
   boton.textContent = 'Salir de este grupo';
   boton.addEventListener('click', () => confirmarSalirGrupo(group._id || group.id));
   return boton;
+}
+
+function mostrarAvisoBeepsafe(texto) {
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.innerHTML =
+    '<div class="modal-content modal-confirmacion">' +
+    '<button type="button" class="modal-cerrar" data-accion="cerrar" aria-label="Cerrar">×</button>' +
+    '<h2 class="modal-titulo">No se puede salir</h2>' +
+    '<p class="modal-texto"></p>' +
+    '<div class="modal-buttons">' +
+    '<button type="button" class="modal-btn confirmar" data-accion="cerrar">Entendido</button>' +
+    '</div></div>';
+  const parrafo = modal.querySelector('.modal-texto');
+  if (parrafo) parrafo.textContent = texto;
+  document.body.appendChild(modal);
+  const cerrar = () => {
+    if (modal.parentNode) modal.parentNode.removeChild(modal);
+  };
+  modal.addEventListener('click', (evento) => {
+    if (evento.target === modal) return cerrar();
+    const accion =
+      evento.target && evento.target.getAttribute
+        ? evento.target.getAttribute('data-accion')
+        : null;
+    if (accion === 'cerrar') cerrar();
+  });
 }
