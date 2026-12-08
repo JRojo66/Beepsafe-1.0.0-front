@@ -807,6 +807,9 @@ function renderizarMiembrosGrupo(group, opciones = {}) {
 
     lista.appendChild(row);
   });
+  if (group && (group._id || group.id)) {
+    lista.appendChild(crearBotonSalirGrupo(group));
+  }
 
   return lista;
 }
@@ -1186,4 +1189,69 @@ function renderizarMisGrupos(groups) {
     }
     container.appendChild(wrapper);
   });
+}
+
+function confirmarSalirGrupo(groupId) {
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.innerHTML =
+    '<div class="modal-content modal-confirmacion">' +
+    '<button type="button" class="modal-cerrar" data-accion="cerrar" aria-label="Cerrar">×</button>' +
+    '<h2 class="modal-titulo">Salir del grupo</h2>' +
+    '<p class="modal-texto">¿Querés salir de este grupo? Dejarás de ver su actividad y el chat.</p>' +
+    '<div class="modal-buttons">' +
+    '<button type="button" class="modal-btn cancelar" data-accion="cerrar">Cancelar</button>' +
+    '<button type="button" class="modal-btn confirmar" data-accion="salir">Salir</button>' +
+    '</div></div>';
+  document.body.appendChild(modal);
+
+  const cerrar = () => {
+    if (modal.parentNode) modal.parentNode.removeChild(modal);
+  };
+
+  modal.addEventListener('click', async (evento) => {
+    const accion = evento.target && evento.target.getAttribute
+      ? evento.target.getAttribute('data-accion')
+      : null;
+    if (evento.target === modal) {
+      cerrar();
+      return;
+    }
+    if (accion === 'cerrar') {
+      cerrar();
+      return;
+    }
+    if (accion !== 'salir') return;
+    try {
+      const respuesta = await fetch(
+        ROOT_URL + '/api/groups/' + encodeURIComponent(groupId) + '/leave',
+        {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + localStorage.getItem('token') },
+        }
+      );
+      if (!respuesta.ok) {
+        const datos = await respuesta.json().catch(() => ({}));
+        alert(datos.error || 'No se pudo salir del grupo.');
+        cerrar();
+        return;
+      }
+      cerrar();
+      window.location.reload();
+    } catch (err) {
+      alert('No se pudo salir del grupo.');
+      cerrar();
+    }
+  });
+}
+
+function crearBotonSalirGrupo(group) {
+  const boton = document.createElement('button');
+  boton.type = 'button';
+  boton.className = 'modal-btn cancelar grupo-salir';
+  boton.textContent = 'Salir de este grupo';
+  boton.addEventListener('click', () => confirmarSalirGrupo(group._id || group.id));
+  return boton;
 }

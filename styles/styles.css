@@ -5950,3 +5950,15 @@ body.inicio-pagina .cuotaBadge {
 .grupo-miembro-cierre .grupo-miembro-comentarios {
   margin-top: 0;
 }
+
+.grupo-salir {
+  margin-top: 10px;
+  width: 100%;
+  border: 1px solid var(--color-principal);
+  background-color: var(--color-fondo);
+  color: var(--color-principal);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
