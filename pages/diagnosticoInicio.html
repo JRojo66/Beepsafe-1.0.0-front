@@ -145,6 +145,43 @@
           log("   respuesta no parseable: " + actividades.texto.slice(0, 120));
         }
 
+
+        var registros = await pedirJson("GET /api/activity-logs", API + "/api/activity-logs");
+        try {
+          var data = JSON.parse(registros.texto);
+          var lista = data && Array.isArray(data.registros) ? data.registros : [];
+          log("   registros: " + lista.length);
+          if (lista.length > 0) {
+            var ultimo = lista[0];
+            log("   ultimo.actividad: " + String(ultimo.actividad));
+            log("   ultimo.calificacion: " + String(ultimo.calificacion));
+            log("   ultimo.localidad: " + JSON.stringify(ultimo.localidad));
+            log("   ultimo.ubicacion: " + JSON.stringify(ultimo.ubicacion));
+            log("   ultimo.comentarios: " + JSON.stringify(ultimo.comentarios));
+            log("   ultimo.claves: " + Object.keys(ultimo).join(", "));
+          }
+        } catch (e) {
+          log("   no parseable: " + registros.texto.slice(0, 160));
+        }
+
+        try {
+          var claveSesion = null;
+          for (var k = 0; k < localStorage.length; k += 1) {
+            var nombre = localStorage.key(k);
+            if (nombre && nombre.indexOf("beepsafe_sesion_en_curso") === 0) claveSesion = nombre;
+          }
+          if (claveSesion) {
+            var guardada = JSON.parse(localStorage.getItem(claveSesion) || "{}");
+            log("   sesion en curso: ubicacion=" + JSON.stringify(guardada.ubicacion || null));
+          } else {
+            log("   sesion en curso: sin clave");
+          }
+        } catch (e) {
+          log("   sesion en curso: ilegible");
+        }
+
+        log("   geolocation disponible: " + (navigator.geolocation ? "si" : "NO"));
+
         await pedirJson("GET /api/contacts", API + "/api/contacts");
 
         log("");
