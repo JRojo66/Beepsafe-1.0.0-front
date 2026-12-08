@@ -267,8 +267,7 @@ async function registrarPagoPremium() {
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({
-        referencia:
-          (document.getElementById("referenciaPago") || {}).value || undefined,
+        referencia: new Date().toISOString(),
       }),
     });
     if (!respuesta.ok) throw new Error("No se pudo registrar la solicitud.");
