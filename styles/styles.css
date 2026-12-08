@@ -5975,3 +5975,8 @@ body.inicio-pagina .cuotaBadge {
   text-align: center;
   max-width: 90%;
 }
+
+.grupo-borrar {
+  border-color: #ff3b30;
+  color: #ff3b30;
+}

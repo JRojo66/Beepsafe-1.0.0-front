@@ -1146,6 +1146,13 @@ function renderizarMisGrupos(groups) {
 
     // Solo owner y co-admins pueden invitar gente nueva al grupo
     if (administra) {
+      const btnBorrar = document.createElement("button");
+      btnBorrar.type = "button";
+      btnBorrar.className = "btn-cancelar-contacto grupo-borrar";
+      btnBorrar.textContent = "Borrar grupo";
+      btnBorrar.onclick = () => confirmarBorrarGrupo(group);
+      actions.appendChild(btnBorrar);
+
       const btnInvitar = document.createElement("button");
       btnInvitar.type = "button";
       btnInvitar.className = "btn-cancelar-contacto";
@@ -1282,5 +1289,61 @@ function mostrarAvisoBeepsafe(texto) {
         ? evento.target.getAttribute('data-accion')
         : null;
     if (accion === 'cerrar') cerrar();
+  });
+}
+
+function confirmarBorrarGrupo(group) {
+  const nombre = group && group.name ? group.name : 'este grupo';
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.innerHTML =
+    '<div class="modal-content modal-confirmacion">' +
+    '<button type="button" class="modal-cerrar" data-accion="cerrar" aria-label="Cerrar">×</button>' +
+    '<h2 class="modal-titulo">Borrar grupo</h2>' +
+    '<p class="modal-texto"></p>' +
+    '<div class="modal-buttons">' +
+    '<button type="button" class="modal-btn cancelar" data-accion="cerrar">Cancelar</button>' +
+    '<button type="button" class="modal-btn confirmar" data-accion="borrar">Borrar</button>' +
+    '</div></div>';
+  const parrafo = modal.querySelector('.modal-texto');
+  if (parrafo) {
+    parrafo.textContent = '¿Está seguro de que desea borrar el grupo ' + nombre + '?';
+  }
+  document.body.appendChild(modal);
+
+  const cerrar = () => {
+    if (modal.parentNode) modal.parentNode.removeChild(modal);
+  };
+
+  modal.addEventListener('click', async (evento) => {
+    if (evento.target === modal) return cerrar();
+    const accion =
+      evento.target && evento.target.getAttribute
+        ? evento.target.getAttribute('data-accion')
+        : null;
+    if (accion === 'cerrar') return cerrar();
+    if (accion !== 'borrar') return;
+    try {
+      const respuesta = await fetch(
+        ROOT_URL + '/api/groups/' + encodeURIComponent(group._id || group.id),
+        {
+          method: 'DELETE',
+          headers: { Authorization: 'Bearer ' + localStorage.getItem('token') },
+        }
+      );
+      if (!respuesta.ok) {
+        const datos = await respuesta.json().catch(() => ({}));
+        mostrarAvisoBeepsafe(datos.error || 'No se pudo borrar el grupo.');
+        cerrar();
+        return;
+      }
+      cerrar();
+      window.location.reload();
+    } catch (err) {
+      mostrarAvisoBeepsafe('No se pudo borrar el grupo.');
+      cerrar();
+    }
   });
 }
