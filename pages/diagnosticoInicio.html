@@ -38,6 +38,7 @@
   <body>
     <h1>Diagnóstico de Inicio</h1>
     <button id="reintentar" type="button">Volver a probar</button>
+    <button id="botonVencerToken" type="button">Vencer el token</button>
     <button id="copiar" type="button">Copiar resultado</button>
     <pre id="salida">Ejecutando...</pre>
     <script>
@@ -162,6 +163,27 @@
           sel.addRange(rango);
           document.execCommand("copy");
           document.getElementById("copiar").textContent = "Copiado";
+        }
+      });
+
+      document.getElementById("botonVencerToken").addEventListener("click", function () {
+        try {
+          var token = localStorage.getItem("token") || "";
+          var partes = token.split(".");
+          if (partes.length < 2) {
+            log("No hay token para vencer.");
+            return;
+          }
+          var base = partes[1].replace(/-/g, "+").replace(/_/g, "/");
+          var datos = JSON.parse(atob(base));
+          datos.exp = Math.floor(Date.now() / 1000) - 60;
+          var nuevo = btoa(JSON.stringify(datos)).replace(/=/g, "");
+          localStorage.setItem("token", partes[0] + "." + nuevo + "." + partes[2]);
+          log("");
+          log("Token vencido. Abrí Iniciar/Detener para comprobar la redirección:");
+          log("https://jrojo66.github.io/Beepsafe-1.0.0-front/pages/iniciarDetener.html");
+        } catch (err) {
+          log("No se pudo vencer el token: " + (err && err.message ? err.message : err));
         }
       });
       document.getElementById("reintentar").addEventListener("click", probar);
