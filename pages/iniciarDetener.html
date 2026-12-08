@@ -170,19 +170,18 @@
             </div>
         </div>
 
-        <div id="modalComentariosFin" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tituloModalComentarios">
+        <div id="modalComentariosFin" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalComentariosTitulo">
             <div class="modal-content modal-confirmacion">
                 <button id="cerrarModalComentarios" type="button" class="modal-cerrar" aria-label="Cerrar">×</button>
-                <h2 id="tituloModalComentarios" class="modal-titulo">Comentarios</h2>
-                <p class="modal-subtitulo">¿Cómo fue la sesión?</p>
+                <p id="modalComentariosTitulo" class="modal-subtitulo">¿Cómo fue la sesión?</p>
                 <div class="modal-estrellas" role="radiogroup" aria-label="Evaluación de la sesión">
-                    <button type="button" class="estrella" data-valor="1" aria-label="1 estrella">★</button>
-                    <button type="button" class="estrella" data-valor="2" aria-label="2 estrellas">★</button>
-                    <button type="button" class="estrella" data-valor="3" aria-label="3 estrellas">★</button>
-                    <button type="button" class="estrella" data-valor="4" aria-label="4 estrellas">★</button>
-                    <button type="button" class="estrella" data-valor="5" aria-label="5 estrellas">★</button>
-                </div>                <label for="comentariosFin">Comentarios</label>
-                <textarea id="comentariosFin" rows="4" maxlength="2000" placeholder="Contá cómo fue la actividad (opcional)"></textarea>
+                    <button type="button" class="estrella" data-valor="1" aria-label="1"><img class="estrella-icono" src="../imagenes/IlustracionWindsurf.png" alt=""></button>
+                    <button type="button" class="estrella" data-valor="2" aria-label="2"><img class="estrella-icono" src="../imagenes/IlustracionWindsurf.png" alt=""></button>
+                    <button type="button" class="estrella" data-valor="3" aria-label="3"><img class="estrella-icono" src="../imagenes/IlustracionWindsurf.png" alt=""></button>
+                    <button type="button" class="estrella" data-valor="4" aria-label="4"><img class="estrella-icono" src="../imagenes/IlustracionWindsurf.png" alt=""></button>
+                    <button type="button" class="estrella" data-valor="5" aria-label="5"><img class="estrella-icono" src="../imagenes/IlustracionWindsurf.png" alt=""></button>
+                </div>
+                <textarea id="comentariosFin" class="modal-comentarios-campo" rows="6" maxlength="2000" placeholder="Comentarios"></textarea>
                 <div class="modal-buttons">
                     <button id="botonGrabarComentarios" type="button" class="modal-btn grabar">Grabar</button>
                     <button id="botonCancelarComentarios" type="button" class="modal-btn cancelar">Cancelar</button>

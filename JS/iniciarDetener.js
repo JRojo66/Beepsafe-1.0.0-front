@@ -2222,6 +2222,11 @@ function abrirModalComentariosFin() {
   if (!modalComentariosFin) return;
   if (modalFinActividad) modalFinActividad.classList.add('hidden');
   if (typeof marcarEstrellas === 'function') marcarEstrellas(0);
+  if (iconoActividad && typeof document.querySelectorAll === 'function') {
+    document.querySelectorAll('.estrella-icono').forEach((nodo) => {
+      if (iconoActividad.src) nodo.src = iconoActividad.src;
+    });
+  }
   if (comentariosFin) {
     comentariosFin.value = '';
     if (typeof comentariosFin.focus === 'function') comentariosFin.focus();

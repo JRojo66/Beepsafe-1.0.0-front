@@ -5819,3 +5819,60 @@ body.inicio-pagina .cuotaBadge {
 .estrella.activa {
   color: var(--color-principal);
 }
+
+/* Evaluacion con iconos del deporte y campo de comentarios Beepsafe */
+.modal-subtitulo {
+  margin: 0 0 10px;
+  text-align: center;
+  color: var(--color-principal);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.modal-estrellas {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin: 4px 0 14px;
+}
+
+.estrella {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: 0.3;
+  transition: opacity 0.15s ease;
+}
+
+.estrella.activa {
+  opacity: 1;
+}
+
+.estrella-icono {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+}
+
+.modal-comentarios-campo {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 120px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-principal);
+  border-radius: 12px;
+  background-color: var(--color-fondo);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.modal-comentarios-campo::placeholder {
+  color: var(--color-principal);
+  font-weight: 300;
+  opacity: 0.9;
+}
