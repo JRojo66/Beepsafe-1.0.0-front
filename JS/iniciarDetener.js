@@ -2314,12 +2314,35 @@ async function grabarFinActividad() {
   }
 }
 
+function modalReiniciarElemento() {
+  return document.getElementById('modalReiniciar');
+}
+
+function abrirModalReiniciar() {
+  const modal = modalReiniciarElemento();
+  if (!modal) return;
+  modal.classList.remove('hidden');
+}
+
+function cerrarModalReiniciar() {
+  const modal = modalReiniciarElemento();
+  if (modal) modal.classList.add('hidden');
+}
+
 function alternarContador() {
   if (estadoContador === 'corriendo') {
     abrirModalFinActividad();
-  } else {
-    iniciarContador();
+    return;
   }
+  if (estadoContador === 'finalizado') {
+    if (modalReiniciarElemento()) {
+      abrirModalReiniciar();
+    } else {
+      reiniciarSiFinalizado();
+    }
+    return;
+  }
+  iniciarContador();
 }
 
 // Al cambiar una selección, salir del estado finalizado para volver a mostrar
@@ -2471,6 +2494,28 @@ function inicializarUI() {
   botonGrabarComentarios.addEventListener('click', grabarFinActividad);
   botonCancelarComentarios.addEventListener('click', cerrarModalesFin);
   cerrarModalComentarios.addEventListener('click', cerrarModalesFin);
+
+  const modalReiniciar = document.getElementById('modalReiniciar');
+  const botonReiniciarSi = document.getElementById('botonReiniciarSi');
+  const botonReiniciarNo = document.getElementById('botonReiniciarNo');
+  const cerrarReiniciar = document.getElementById('cerrarModalReiniciar');
+  if (botonReiniciarSi) {
+    botonReiniciarSi.addEventListener('click', () => {
+      cerrarModalReiniciar();
+      reiniciarSiFinalizado();
+    });
+  }
+  if (botonReiniciarNo) botonReiniciarNo.addEventListener('click', cerrarModalReiniciar);
+  if (cerrarReiniciar) cerrarReiniciar.addEventListener('click', cerrarModalReiniciar);
+  if (modalReiniciar) {
+    modalReiniciar.addEventListener('click', (evento) => {
+      if (evento && evento.target === modalReiniciar) cerrarModalReiniciar();
+    });
+  }
+  document.addEventListener('keydown', (evento) => {
+    if (evento && evento.key === 'Escape') cerrarModalReiniciar();
+  });
+
   document.addEventListener('keydown', manejarTeclaModales);
 
   // Al abandonar la página se corta el refresco de ubicación (no queda timer)
