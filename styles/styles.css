@@ -5823,6 +5823,9 @@ body.inicio-pagina .cuotaBadge {
 /* Evaluacion con iconos del deporte y campo de comentarios Beepsafe */
 .modal-subtitulo {
   margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background-color: var(--color-fondo);
   text-align: center;
   color: var(--color-principal);
   font-size: 20px;
