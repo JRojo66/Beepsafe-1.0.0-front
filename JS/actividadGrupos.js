@@ -1007,8 +1007,6 @@ function crearTarjetaMiembro(miembro, esVencido, lista, enCurso = false) {
     datos.tipo === 'registro'
       ? `Inicio: ${inicioTexto} · Fin: ${formatearHoraActividad(datos.fin) || '—'}`
       : `Inicio: ${inicioTexto} · Fin previsto: ${formatearHoraActividad(datos.finPrevisto)}`;
-  tarjeta.appendChild(crearTextoActividad('grupo-miembro-horas', horasTexto));
-
   const fechaInicio = new Date(datos.inicio);
   if (!Number.isNaN(fechaInicio.getTime())) {
     const hoy = new Date();
@@ -1026,6 +1024,8 @@ function crearTarjetaMiembro(miembro, esVencido, lista, enCurso = false) {
     tarjeta.appendChild(crearTextoActividad('grupo-miembro-fecha', etiquetaFecha));
   }
 
+  tarjeta.appendChild(crearTextoActividad('grupo-miembro-horas', horasTexto));
+
   const localidad = typeof datos.localidad === 'string' ? datos.localidad.trim() : '';
   if (localidad) {
     tarjeta.appendChild(crearTextoActividad('grupo-miembro-localidad', 'Localidad: ' + localidad));
@@ -1042,14 +1042,18 @@ function crearTarjetaMiembro(miembro, esVencido, lista, enCurso = false) {
     tarjeta.appendChild(enlace);
   }
 
+  const filaCierre = document.createElement('div');
+  filaCierre.className = 'grupo-miembro-cierre';
   const calificacion = Number(datos.calificacion);
   if (Number.isInteger(calificacion) && calificacion >= 1 && calificacion <= 5) {
-    tarjeta.appendChild(crearCalificacionSesion(calificacion));
+    filaCierre.appendChild(crearCalificacionSesion(calificacion));
   }
-
   const comentarios = typeof datos.comentarios === 'string' ? datos.comentarios.trim() : '';
   if (datos.tipo === 'registro' && comentarios) {
-    tarjeta.appendChild(crearTextoActividad('grupo-miembro-comentarios', comentarios));
+    filaCierre.appendChild(crearTextoActividad('grupo-miembro-comentarios', comentarios));
+  }
+  if (filaCierre.childNodes && filaCierre.childNodes.length > 0) {
+    tarjeta.appendChild(filaCierre);
   }
 
   if (datos.tipo !== 'registro' && (esVencido || enCurso)) {

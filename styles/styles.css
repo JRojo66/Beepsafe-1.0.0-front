@@ -5926,3 +5926,19 @@ body.inicio-pagina .cuotaBadge {
   font-size: 13px;
   text-decoration: underline;
 }
+
+.grupo-miembro-cierre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.grupo-miembro-cierre .calificacion-sesion {
+  margin-top: 0;
+}
+
+.grupo-miembro-cierre .grupo-miembro-comentarios {
+  margin-top: 0;
+}
