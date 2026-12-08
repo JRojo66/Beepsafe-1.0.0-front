@@ -1689,8 +1689,8 @@ await testAsync('sesión en curso se reanuda al recargar (REL-105)', async () =>
   // "recarga" 20 minutos después: la ventana venció -> detenido y sin clave
   const t3 = crearContexto({ fetch: fetchNormal(), store, ahora: base + 20 * 60 * 1000 });
   await t3.domListo();
-  assert.equal(t3.nodos.etiquetaBoton.textContent, 'INICIAR', 'no salta a FINALIZADO');
-  assert.equal(t3.nodos.etiquetaTiempo.textContent, '00:15:00');
+  assert.equal(t3.nodos.etiquetaBoton.textContent, 'FINALIZADO', 'la ventana vencida se muestra finalizada');
+  assert.equal(t3.nodos.etiquetaTiempo.textContent, '00:00:00');
   assert.ok(store.has(clave) === false, 'clave vencida eliminada');
 });
 

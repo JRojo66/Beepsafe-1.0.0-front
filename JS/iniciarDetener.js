@@ -1249,8 +1249,19 @@ function reanudarSesionEnCurso() {
   );
 
   if (restantes <= 0) {
-    // la ventana ya terminó: descartar sin salto a finalizado (REL-105)
+    // La ventana ya terminó mientras la app estaba cerrada: el backend ya envió
+    // (o está enviando) la alarma. Se muestra el estado finalizado y se consulta
+    // la confirmación real en lugar de descartar todo en silencio.
+    totalContador = guardada.tiempoSegundos;
+    segundosRestantes = 0;
+    inicioContadorMs = guardada.inicioContadorMs;
+    sessionIdEnCurso =
+      typeof guardada.sessionId === 'string' && guardada.sessionId ? guardada.sessionId : '';
+    estadoContador = 'finalizado';
+    etiquetaBoton.textContent = 'FINALIZADO';
     quitarSesionEnCurso();
+    actualizarVisualizacion();
+    iniciarPollAlarma();
     return;
   }
 
