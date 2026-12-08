@@ -2358,6 +2358,8 @@ function reiniciarSiFinalizado() {
   etiquetaBoton.textContent = 'INICIAR';
   fijarTriggersBloqueados(false);
   reiniciarAvisoAlarma(); // al reiniciar se limpia la caja roja y el polling
+  sincronizarEstadoSesion();
+  actualizarVisualizacion();
   actualizarBloqueoCuota();
 }
 

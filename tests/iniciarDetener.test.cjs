@@ -1633,9 +1633,11 @@ await testAsync('reiniciar tras FINALIZADO sin tocar los triggers -> DETENER con
   t.tick();
   assert.equal(t.nodos.etiquetaBoton.textContent, 'FINALIZADO');
 
-  t.nodos.botonIniciar.disparar('click'); // sin cambiar ningún trigger
-  assert.equal(t.nodos.etiquetaBoton.textContent, 'DETENER');
+  t.nodos.botonIniciar.disparar('click'); // vuelve a INICIAR (sin modal en el harness)
+  assert.equal(t.nodos.etiquetaBoton.textContent, 'INICIAR');
   assert.equal(t.nodos.etiquetaTiempo.textContent, '00:15:00', 'vuelve el tiempo completo');
+  t.nodos.botonIniciar.disparar('click');
+  assert.equal(t.nodos.etiquetaBoton.textContent, 'DETENER');
 });
 
 await testAsync('la última sesión está namespaceada por email (REL-106)', async () => {
@@ -3556,6 +3558,7 @@ await testAsync('al iniciar una nueva sesión la caja vuelve a mostrarse al conf
   t.nodos.botonCerrarAlarma.disparar('click');
   assert.equal(t.nodos.avisoAlarmaEnviada.hidden, true);
 
+  t.nodos.botonIniciar.disparar('click'); // vuelve a INICIAR (sin modal en el harness)
   t.nodos.botonIniciar.disparar('click'); // nueva sesión
   assert.equal(t.ctxTest.alarmaConfirmada, false, 'reiniciarAvisoAlarma resetea');
   assert.equal(t.nodos.avisoAlarmaEnviada.hidden, true, 'sigue oculta hasta confirmar');
