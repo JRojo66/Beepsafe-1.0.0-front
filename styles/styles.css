@@ -5930,9 +5930,17 @@ body.inicio-pagina .cuotaBadge {
 .grupo-miembro-cierre {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
   margin-top: 6px;
+}
+
+.grupo-miembro-cierre .calificacion-sesion {
+  align-items: baseline;
+}
+
+.grupo-miembro-cierre .calificacion-sesion img {
+  vertical-align: baseline;
 }
 
 .grupo-miembro-cierre .calificacion-sesion {
