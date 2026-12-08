@@ -5980,3 +5980,35 @@ body.inicio-pagina .cuotaBadge {
   border-color: #ff3b30;
   color: #ff3b30;
 }
+
+.premium-monto {
+  margin: 0 0 8px;
+  text-align: center;
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.premium-etiqueta {
+  display: block;
+  margin: 8px 0 4px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 12px;
+}
+
+.premium-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-principal);
+  border-radius: 12px;
+  background-color: var(--color-fondo);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.premium-input::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
