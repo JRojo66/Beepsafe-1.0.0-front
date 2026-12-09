@@ -94,6 +94,9 @@ const VALORES_AVISO_RESPALDO = {
 // minúsculas, sin acentos y sin espacios extra.
 const IMAGEN_POR_ACTIVIDAD = {
   windsurf: 'deportes/windsurf.png',
+  wingfoil: 'deportes/wingfoil.png',
+  wing: 'deportes/wingfoil.png',
+  foil: 'deportes/wingfoil.png',
   kite: 'deportes/kite.png',
   kitesurf: 'deportes/kite.png',
   kiteboard: 'deportes/kite.png',
