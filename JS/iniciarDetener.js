@@ -97,6 +97,8 @@ const IMAGEN_POR_ACTIVIDAD = {
   wingfoil: 'deportes/wingfoil.png',
   wing: 'deportes/wingfoil.png',
   foil: 'deportes/wingfoil.png',
+  windfoil: 'deportes/windfoil.png',
+  kitefoil: 'deportes/kitefoil.png',
   kite: 'deportes/kite.png',
   kitesurf: 'deportes/kite.png',
   kiteboard: 'deportes/kite.png',
