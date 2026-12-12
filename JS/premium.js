@@ -519,13 +519,25 @@ async function cambiarPasswordPremium(evento) {
   const boton = document.getElementById("botonCambiarPassword");
   const valorActual = actual ? String(actual.value || "") : "";
   const valorNueva = nueva ? String(nueva.value || "") : "";
-  if (!valorActual || !valorNueva) {
+  const nueva2 = document.getElementById("passwordNueva2");
+  const valorNueva2 = nueva2 ? String(nueva2.value || "") : "";
+  if (!valorActual || !valorNueva || !valorNueva2) {
     mensajeCuentaPremium(
       "mensajePassword",
-      "Complet� la contrase�a actual y la nueva."
+      "Completa la contraseña actual y la nueva dos veces."
     );
     return null;
   }
+
+  if (valorNueva !== valorNueva2) {
+    mensajeCuentaPremium(
+      "mensajePassword",
+      "Las contraseñas nuevas no coinciden."
+    );
+    return null;
+  }
+
+
 
   if (boton) boton.disabled = true;
   mensajeCuentaPremium("mensajePassword", "Actualizando...");

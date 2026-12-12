@@ -374,6 +374,7 @@ await testAsync('cambiar contraseña hace PATCH con actual y nueva', async () =>
 
   t.nodos.passwordActual.value = 'Actual123';
   t.nodos.passwordNueva.value = 'Nueva1234';
+  t.nodos.passwordNueva2 = { value: 'Nueva1234' };
   await t.ctxTest.cambiarPasswordPremium({ preventDefault() {} });
 
   assert.ok(patch);
