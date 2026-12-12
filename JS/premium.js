@@ -14,6 +14,14 @@ function mostrarPrecioPremium() {
 
 let planPremiumActual = null;
 let pagosPremiumCargados = false;
+let datosCuentaIniciales = {};
+
+const CAMPOS_CUENTA = {
+  name: "cuentaNombre",
+  lastName: "cuentaApellido",
+  email: "cuentaEmail",
+  phone: "cuentaTelefono",
+};
 
 function tokenPremium() {
   try {
@@ -135,6 +143,7 @@ function renderizarPlanPremium(datos) {
   }
   if (admin) admin.hidden = !plan.esAdmin;
   pagosPremiumCargados = false;
+  precargarDatosCuenta(plan, true);
 }
 
 function renderizarPagosPremium(pagos) {
@@ -332,10 +341,17 @@ async function activarPremium(email, boton) {
 function inicializarPremium() {
   const pasar = document.getElementById("botonPasarPremium");
   const transferi = document.getElementById("botonYaTransferi");
+  const formDatos = document.getElementById("formDatosCuenta");
+  const formPassword = document.getElementById("formPassword");
   if (pasar) pasar.addEventListener("click", abrirPagoPremium);
   if (transferi) transferi.addEventListener("click", registrarPagoPremium);
+  if (formDatos) formDatos.addEventListener("submit", guardarDatosCuenta);
+  if (formPassword) {
+    formPassword.addEventListener("submit", cambiarPasswordPremium);
+  }
   mostrarPrecioPremium();
   cargarPlanPremium();
+  cargarDatosCuentaPremium();
 }
 
 if (typeof window !== "undefined" && window.addEventListener) {
@@ -377,6 +393,176 @@ async function rechazarPremium(email, boton) {
     return datos;
   } catch (err) {
     if (estado) estado.textContent = "No se pudo rechazar.";
+    return null;
+  } finally {
+    if (boton) boton.disabled = false;
+  }
+}
+
+function valorFuenteCuenta(fuente, campo) {
+  if (!fuente || typeof fuente !== "object") return "";
+  const alias = {
+    name: ["name", "nombre"],
+    lastName: ["lastName", "apellido"],
+    email: ["email", "mail"],
+    phone: ["phone", "telefono"],
+  };
+  for (const clave of alias[campo] || [campo]) {
+    if (fuente[clave] != null) return String(fuente[clave]).trim();
+  }
+  return "";
+}
+
+function precargarDatosCuenta(datos, soloVacios = false) {
+  const fuente = datos && datos.userJWT ? datos.userJWT : datos;
+  for (const [campo, id] of Object.entries(CAMPOS_CUENTA)) {
+    const nodo = document.getElementById(id);
+    if (!nodo) continue;
+    const valor = valorFuenteCuenta(fuente, campo);
+    if (!valor) continue;
+    if (soloVacios && String(nodo.value || "").trim()) continue;
+    nodo.value = valor;
+    datosCuentaIniciales[campo] = valor;
+  }
+}
+
+async function cargarDatosCuentaPremium() {
+  const token = tokenPremium();
+  if (!token) return null;
+  try {
+    const respuesta = await fetch(`${ROOT_URL}/api/sessions/current`, {
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!respuesta.ok) return null;
+    const datos = await respuesta.json();
+    precargarDatosCuenta(datos, false);
+    precargarDatosCuenta(planPremiumActual, true);
+    return datos;
+  } catch (err) {
+    return null;
+  }
+}
+
+function mensajeCuentaPremium(id, texto) {
+  const nodo = document.getElementById(id);
+  if (nodo) nodo.textContent = texto;
+}
+
+async function guardarDatosCuenta(evento) {
+  if (evento && typeof evento.preventDefault === "function") {
+    evento.preventDefault();
+  }
+  const cambios = {};
+  for (const [campo, id] of Object.entries(CAMPOS_CUENTA)) {
+    const nodo = document.getElementById(id);
+    if (!nodo) continue;
+    const valor = String(nodo.value || "").trim();
+    if (valor !== (datosCuentaIniciales[campo] || "")) {
+      cambios[campo] = valor;
+    }
+  }
+  if (Object.keys(cambios).length === 0) {
+    mensajeCuentaPremium("mensajeDatosCuenta", "No hay cambios para guardar.");
+    return null;
+  }
+
+  const boton = document.getElementById("botonGuardarDatos");
+  if (boton) boton.disabled = true;
+  mensajeCuentaPremium("mensajeDatosCuenta", "Guardando...");
+  try {
+    const respuesta = await fetch(`${ROOT_URL}/api/users/me`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokenPremium()}`,
+      },
+      body: JSON.stringify(cambios),
+    });
+    let datos = null;
+    try {
+      datos = await respuesta.json();
+    } catch (err) {
+      datos = null;
+    }
+    if (!respuesta.ok) {
+      const error =
+        (datos && (datos.error || datos.message)) ||
+        "No se pudieron guardar los cambios.";
+      mensajeCuentaPremium("mensajeDatosCuenta", error);
+      return null;
+    }
+    precargarDatosCuenta(datos, false);
+    for (const [campo, id] of Object.entries(CAMPOS_CUENTA)) {
+      const nodo = document.getElementById(id);
+      if (nodo) datosCuentaIniciales[campo] = String(nodo.value || "").trim();
+    }
+    mensajeCuentaPremium("mensajeDatosCuenta", "Datos actualizados.");
+    return datos;
+  } catch (err) {
+    mensajeCuentaPremium(
+      "mensajeDatosCuenta",
+      "No se pudieron guardar los cambios."
+    );
+    return null;
+  } finally {
+    if (boton) boton.disabled = false;
+  }
+}
+
+async function cambiarPasswordPremium(evento) {
+  if (evento && typeof evento.preventDefault === "function") {
+    evento.preventDefault();
+  }
+  const actual = document.getElementById("passwordActual");
+  const nueva = document.getElementById("passwordNueva");
+  const boton = document.getElementById("botonCambiarPassword");
+  const valorActual = actual ? String(actual.value || "") : "";
+  const valorNueva = nueva ? String(nueva.value || "") : "";
+  if (!valorActual || !valorNueva) {
+    mensajeCuentaPremium(
+      "mensajePassword",
+      "Complet� la contrase�a actual y la nueva."
+    );
+    return null;
+  }
+
+  if (boton) boton.disabled = true;
+  mensajeCuentaPremium("mensajePassword", "Actualizando...");
+  try {
+    const respuesta = await fetch(`${ROOT_URL}/api/users/me/password`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokenPremium()}`,
+      },
+      body: JSON.stringify({ actual: valorActual, nueva: valorNueva }),
+    });
+    let datos = null;
+    try {
+      datos = await respuesta.json();
+    } catch (err) {
+      datos = null;
+    }
+    if (!respuesta.ok) {
+      const error =
+        (datos && (datos.error || datos.message)) ||
+        "No se pudo actualizar la contrase�a.";
+      mensajeCuentaPremium("mensajePassword", error);
+      return null;
+    }
+    if (actual) actual.value = "";
+    if (nueva) nueva.value = "";
+    mensajeCuentaPremium(
+      "mensajePassword",
+      (datos && datos.message) || "Contrase�a actualizada."
+    );
+    return datos;
+  } catch (err) {
+    mensajeCuentaPremium(
+      "mensajePassword",
+      "No se pudo actualizar la contrase�a."
+    );
     return null;
   } finally {
     if (boton) boton.disabled = false;

@@ -17,7 +17,7 @@
     "
     />
 
-    <title>Mi plan</title>
+    <title>Mi Cuenta</title>
     <link rel="stylesheet" href="../styles/styles.css">
 </head>
 <body>
@@ -25,8 +25,8 @@
         <a href="../pages/perfil.html" class="perfil">
             <div class="containerPerfil">
                 <img src="../imagenes/volver.PNG" alt="Volver" class="volver-arrow">
-                <img src="../imagenes/plan.svg" alt="Mi Plan">
-                <div class="opciones">Mi Plan</div>
+                <img src="../imagenes/plan.svg" alt="Mi Cuenta">
+                <div class="opciones">Mi Cuenta</div>
             </div>
         </a>
 
@@ -42,6 +42,34 @@
                 <h2 id="tituloPlanActual" class="premium-titulo">Tu plan</h2>
                 <p id="planActualPremium" class="premium-plan">Cargando plan...</p>
                 <p id="vencimientoPremium" class="premium-texto"></p>
+            </section>
+
+            <section class="premium-card" aria-labelledby="tituloMisDatos">
+                <h2 id="tituloMisDatos" class="premium-titulo">Mis datos</h2>
+                <form id="formDatosCuenta">
+                    <label class="premium-etiqueta" for="cuentaNombre">Nombre</label>
+                    <input id="cuentaNombre" class="premium-input" type="text" maxlength="40" autocomplete="given-name" />
+                    <label class="premium-etiqueta" for="cuentaApellido">Apellido</label>
+                    <input id="cuentaApellido" class="premium-input" type="text" maxlength="40" autocomplete="family-name" />
+                    <label class="premium-etiqueta" for="cuentaEmail">Email</label>
+                    <input id="cuentaEmail" class="premium-input" type="email" autocomplete="email" />
+                    <label class="premium-etiqueta" for="cuentaTelefono">Teléfono</label>
+                    <input id="cuentaTelefono" class="premium-input" type="tel" autocomplete="tel" placeholder="+5491151227864" />
+                    <button id="botonGuardarDatos" class="premium-boton premium-boton-principal" type="submit">Guardar cambios</button>
+                    <p id="mensajeDatosCuenta" class="premium-mensaje" role="status" aria-live="polite"></p>
+                </form>
+            </section>
+
+            <section class="premium-card" aria-labelledby="tituloPassword">
+                <h2 id="tituloPassword" class="premium-titulo">Cambiar contraseña</h2>
+                <form id="formPassword">
+                    <label class="premium-etiqueta" for="passwordActual">Contraseña actual</label>
+                    <input id="passwordActual" class="premium-input" type="password" autocomplete="current-password" />
+                    <label class="premium-etiqueta" for="passwordNueva">Nueva contraseña</label>
+                    <input id="passwordNueva" class="premium-input" type="password" autocomplete="new-password" />
+                    <button id="botonCambiarPassword" class="premium-boton premium-boton-principal" type="submit">Cambiar contraseña</button>
+                    <p id="mensajePassword" class="premium-mensaje" role="status" aria-live="polite"></p>
+                </form>
             </section>
 
             <section class="premium-card" aria-labelledby="tituloLimites">

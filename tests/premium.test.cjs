@@ -9,7 +9,8 @@ const EXPORTS = `;globalThis.__test = {
   MERCADO_PAGO_LINK, PRECIO_PREMIUM_ARS, mostrarPrecioPremium,
   cargarPlanPremium, cargarPagosPremium,
   registrarPagoPremium, activarPremium, inicializarPremium,
-  abrirPagoPremium,
+  abrirPagoPremium, cargarDatosCuentaPremium, guardarDatosCuenta,
+  cambiarPasswordPremium,
 };`;
 
 let pasados = 0;
@@ -113,6 +114,18 @@ function crearContexto(opciones = {}) {
     seccionAdminPremium: crearNodo({ hidden: true }),
     listaPagosPremium: crearNodo({ tagName: 'UL' }),
     estadoAdminPremium: crearNodo(),
+    cuentaNombre: crearNodo({ tagName: 'INPUT', value: '' }),
+    cuentaApellido: crearNodo({ tagName: 'INPUT', value: '' }),
+    cuentaEmail: crearNodo({ tagName: 'INPUT', value: '' }),
+    cuentaTelefono: crearNodo({ tagName: 'INPUT', value: '' }),
+    formDatosCuenta: crearNodo({ tagName: 'FORM' }),
+    botonGuardarDatos: crearNodo({ tagName: 'BUTTON' }),
+    mensajeDatosCuenta: crearNodo(),
+    passwordActual: crearNodo({ tagName: 'INPUT', value: '' }),
+    passwordNueva: crearNodo({ tagName: 'INPUT', value: '' }),
+    formPassword: crearNodo({ tagName: 'FORM' }),
+    botonCambiarPassword: crearNodo({ tagName: 'BUTTON' }),
+    mensajePassword: crearNodo(),
   };
   const document = {
     getElementById: (id) => nodos[id] || null,
@@ -213,6 +226,16 @@ test('premium.html declara plan, límites, aviso y pago', () => {
   assert.ok(html.includes('id="botonPasarPremium"'));
   assert.ok(html.includes('id="botonYaTransferi"'));
   assert.ok(html.includes('id="seccionAdminPremium"'));
+  assert.ok(html.includes('id="formDatosCuenta"'));
+  assert.ok(html.includes('id="cuentaNombre"'));
+  assert.ok(html.includes('id="cuentaApellido"'));
+  assert.ok(html.includes('id="cuentaEmail"'));
+  assert.ok(html.includes('id="cuentaTelefono"'));
+  assert.ok(html.includes('id="formPassword"'));
+  assert.ok(html.includes('id="passwordActual"'));
+  assert.ok(html.includes('id="passwordNueva"'));
+  assert.ok(html.includes('<title>Mi Cuenta</title>'));
+  assert.ok(html.includes('<div class="opciones">Mi Cuenta</div>'));
   assert.ok(html.includes('../JS/premium.js'));
 });
 
@@ -224,7 +247,7 @@ test('el precio muestra solo pesos por mes', () => {
   assert.equal(t.ctxTest.PRECIO_PREMIUM_ARS, 4999);
 });
 
-test('Mi Plan queda como última entrada del menú de Perfil', () => {
+test('Mi Cuenta queda como última entrada del menú de Perfil', () => {
   const perfil = fs.readFileSync(
     path.join(__dirname, '..', 'pages', 'perfil.html'),
     'utf8'
@@ -233,16 +256,17 @@ test('Mi Plan queda como última entrada del menú de Perfil', () => {
     (coincidencia) => coincidencia[1]
   );
   assert.equal(enlaces[enlaces.length - 1], '../pages/premium.html');
-  assert.ok(perfil.includes('<div class="opciones">Mi Plan</div>'));
+  assert.ok(perfil.includes('<div class="opciones">Mi Cuenta</div>'));
+  assert.ok(!perfil.includes('Mi Plan'));
   const actividad = perfil.indexOf('Actividad Grupos');
-  const miPlan = perfil.indexOf('Mi Plan');
-  assert.ok(actividad > -1 && miPlan > actividad);
+  const miCuenta = perfil.indexOf('Mi Cuenta');
+  assert.ok(actividad > -1 && miCuenta > actividad);
   assert.ok(perfil.includes('Mi Historial'));
 
   const bloque = perfil.match(
     /<a href="\.\.\/pages\/premium\.html" class="perfil">([\s\S]*?)<\/a>/
   );
-  assert.ok(bloque, 'falta el enlace de Mi Plan');
+  assert.ok(bloque, 'falta el enlace de Mi Cuenta');
   assert.ok(bloque[1].includes('class="containerPerfil"'));
   assert.ok(bloque[1].includes('class="opciones"'));
   assert.ok(bloque[1].includes('<div>></div>'));
@@ -254,6 +278,115 @@ test('Mi Plan queda como última entrada del menú de Perfil', () => {
     css,
     /\.container-desplegable > \.perfil > \.containerPerfil > img\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px;[^}]*object-fit:\s*contain;/
   );
+});
+
+await testAsync('el formulario de datos precarga y guarda solo los cambios', async () => {
+  let patch = null;
+  const t = crearContexto({
+    fetch: async (url, init) => {
+      if (url.includes('/api/sessions/current')) {
+        return respuestaOk({
+          userJWT: {
+            name: 'Ana',
+            lastName: 'Perez',
+            email: 'ana@test.com',
+            phone: '+5491151227864',
+          },
+        });
+      }
+      if (url.endsWith('/api/users/me') && init.method === 'PATCH') {
+        patch = { url, init };
+        return respuestaOk({
+          name: 'Ana Nueva',
+          lastName: 'Perez',
+          email: 'ana@test.com',
+          phone: '+5491151227864',
+        });
+      }
+      throw new Error(`URL inesperada: ${url}`);
+    },
+  });
+
+  await t.ctxTest.cargarDatosCuentaPremium();
+  assert.equal(t.nodos.cuentaNombre.value, 'Ana');
+  assert.equal(t.nodos.cuentaApellido.value, 'Perez');
+  assert.equal(t.nodos.cuentaEmail.value, 'ana@test.com');
+  assert.equal(t.nodos.cuentaTelefono.value, '+5491151227864');
+
+  t.nodos.cuentaNombre.value = 'Ana Nueva';
+  await t.ctxTest.guardarDatosCuenta({ preventDefault() {} });
+
+  assert.ok(patch);
+  assert.equal(patch.url, 'http://back.test/api/users/me');
+  assert.equal(patch.init.method, 'PATCH');
+  assert.equal(patch.init.headers.Authorization, 'Bearer tok-plan');
+  assert.deepEqual(JSON.parse(patch.init.body), { name: 'Ana Nueva' });
+  assert.equal(t.nodos.mensajeDatosCuenta.textContent, 'Datos actualizados.');
+});
+
+await testAsync('un 409 al guardar datos muestra el error inline', async () => {
+  const t = crearContexto({
+    fetch: async (url, init) => {
+      if (url.includes('/api/sessions/current')) {
+        return respuestaOk({
+          userJWT: {
+            name: 'Ana',
+            lastName: 'Perez',
+            email: 'ana@test.com',
+            phone: '+5491151227864',
+          },
+        });
+      }
+      if (url.endsWith('/api/users/me') && init.method === 'PATCH') {
+        return {
+          ok: false,
+          status: 409,
+          json: async () => ({
+            error: 'Ese nombre de usuario ya está en uso',
+          }),
+        };
+      }
+      throw new Error(`URL inesperada: ${url}`);
+    },
+  });
+
+  await t.ctxTest.cargarDatosCuentaPremium();
+  t.nodos.cuentaNombre.value = 'Nombre repetido';
+  await t.ctxTest.guardarDatosCuenta({ preventDefault() {} });
+
+  assert.equal(
+    t.nodos.mensajeDatosCuenta.textContent,
+    'Ese nombre de usuario ya está en uso'
+  );
+});
+
+await testAsync('cambiar contraseña hace PATCH con actual y nueva', async () => {
+  let patch = null;
+  const t = crearContexto({
+    fetch: async (url, init) => {
+      if (url.endsWith('/api/users/me/password') && init.method === 'PATCH') {
+        patch = { url, init };
+        return respuestaOk({ message: 'Contraseña actualizada' });
+      }
+      throw new Error(`URL inesperada: ${url}`);
+    },
+  });
+
+  t.nodos.passwordActual.value = 'Actual123';
+  t.nodos.passwordNueva.value = 'Nueva1234';
+  await t.ctxTest.cambiarPasswordPremium({ preventDefault() {} });
+
+  assert.ok(patch);
+  assert.equal(patch.url, 'http://back.test/api/users/me/password');
+  assert.equal(patch.init.method, 'PATCH');
+  assert.equal(patch.init.headers.Authorization, 'Bearer tok-plan');
+  assert.deepEqual(JSON.parse(patch.init.body), {
+    actual: 'Actual123',
+    nueva: 'Nueva1234',
+  });
+  assert.equal(t.nodos.mensajePassword.textContent, 'Contraseña actualizada');
+  assert.equal(t.nodos.passwordActual.value, '');
+  assert.equal(t.nodos.passwordNueva.value, '');
 });
 
 test('premium.html incluye el nav inferior fijo Inicio / Perfil', () => {
