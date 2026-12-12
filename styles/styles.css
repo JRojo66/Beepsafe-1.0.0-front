@@ -6012,3 +6012,14 @@ body.inicio-pagina .cuotaBadge {
 .premium-input::placeholder {
   color: rgba(255, 255, 255, 0.45);
 }
+
+.premium-pago-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.premium-boton-rechazar {
+  border-color: #ff3b30;
+  color: #ff3b30;
+}

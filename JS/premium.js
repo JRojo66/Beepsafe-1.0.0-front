@@ -177,13 +177,27 @@ function renderizarPagosPremium(pagos) {
         )
       );
     }
+    const acciones = document.createElement("div");
+    acciones.className = "premium-pago-acciones";
+
     const boton = document.createElement("button");
     boton.type = "button";
     boton.className = "premium-boton premium-boton-chico";
     boton.textContent = "Activar";
     boton.addEventListener("click", () => activarPremium(pago.email, boton));
+    acciones.appendChild(boton);
+
+    const botonRechazar = document.createElement("button");
+    botonRechazar.type = "button";
+    botonRechazar.className = "premium-boton premium-boton-chico premium-boton-rechazar";
+    botonRechazar.textContent = "Rechazar";
+    botonRechazar.addEventListener("click", () =>
+      rechazarPremium(pago.email, botonRechazar)
+    );
+    acciones.appendChild(botonRechazar);
+
     item.appendChild(datos);
-    item.appendChild(boton);
+    item.appendChild(acciones);
     lista.appendChild(item);
   }
 }
@@ -326,4 +340,45 @@ function inicializarPremium() {
 
 if (typeof window !== "undefined" && window.addEventListener) {
   window.addEventListener("DOMContentLoaded", inicializarPremium);
+}
+﻿
+async function rechazarPremium(email, boton) {
+  if (!email) return null;
+  const estado = document.getElementById("estadoAdminPremium");
+  if (boton) boton.disabled = true;
+  try {
+    const respuesta = await fetch(urlPlanPremium("/rechazar"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokenPremium()}`,
+      },
+      body: JSON.stringify({ email }),
+    });
+    const datos = await respuesta.json().catch(() => ({}));
+    if (!respuesta.ok) {
+      if (estado) estado.textContent = datos.error || "No se pudo rechazar.";
+      return null;
+    }
+    if (estado) estado.textContent = "Solicitud rechazada.";
+    const telefono = String(datos.telefono || "").replace(/\D/g, "");
+    if (telefono) {
+      const texto =
+        "Hola " +
+        (datos.usuario || "") +
+        ", revisamos tu solicitud de plan Premium en BeepSafe y no pudimos confirmar el pago. Escribinos y lo resolvemos.";
+      window.open(
+        "https://wa.me/" + telefono + "?text=" + encodeURIComponent(texto),
+        "_blank",
+        "noopener"
+      );
+    }
+    await cargarPagosPremium();
+    return datos;
+  } catch (err) {
+    if (estado) estado.textContent = "No se pudo rechazar.";
+    return null;
+  } finally {
+    if (boton) boton.disabled = false;
+  }
 }
