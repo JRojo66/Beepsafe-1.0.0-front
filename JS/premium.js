@@ -468,6 +468,25 @@ async function guardarDatosCuenta(evento) {
     return null;
   }
 
+  if (typeof cambios.phone === "string") {
+    const digitos = cambios.phone.replace(/\D/g, "");
+    const internacional = cambios.phone.trim().startsWith("+");
+    if (digitos.length < 10 || digitos.length > 15) {
+      mensajeCuentaPremium(
+        "mensajeDatosCuenta",
+        "Teléfono inválido: usá el formato internacional, por ejemplo +5491134510884."
+      );
+      return null;
+    }
+    if (!internacional && digitos.length < 11) {
+      mensajeCuentaPremium(
+        "mensajeDatosCuenta",
+        "Teléfono inválido: agregá el código de país, por ejemplo +5491134510884."
+      );
+      return null;
+    }
+  }
+
   const boton = document.getElementById("botonGuardarDatos");
   if (boton) boton.disabled = true;
   mensajeCuentaPremium("mensajeDatosCuenta", "Guardando...");
