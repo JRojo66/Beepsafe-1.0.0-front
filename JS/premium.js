@@ -436,7 +436,8 @@ async function cargarDatosCuentaPremium() {
     });
     if (!respuesta.ok) return null;
     const datos = await respuesta.json();
-    precargarDatosCuenta({ userJWT: datos }, false);
+    const perfil = datos && datos.userJWT ? datos.userJWT : datos;
+    precargarDatosCuenta({ userJWT: perfil }, false);
     precargarDatosCuenta(planPremiumActual, true);
     return datos;
   } catch (err) {
