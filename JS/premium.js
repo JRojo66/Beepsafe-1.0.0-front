@@ -609,3 +609,21 @@ async function cambiarPasswordPremium(evento) {
     if (boton) boton.disabled = false;
   }
 }
+
+function toggleOjoPremium(icono) {
+  const id = icono.getAttribute('data-target');
+  const input = id ? document.getElementById(id) : null;
+  if (!input) return;
+  const oculto = input.type === 'password';
+  input.type = oculto ? 'text' : 'password';
+  icono.classList.toggle('fa-eye', !oculto);
+  icono.classList.toggle('fa-eye-slash', oculto);
+}
+
+document.addEventListener('click', (evento) => {
+  const icono =
+    evento.target && evento.target.classList && evento.target.classList.contains('ojo')
+      ? evento.target
+      : null;
+  if (icono) toggleOjoPremium(icono);
+});

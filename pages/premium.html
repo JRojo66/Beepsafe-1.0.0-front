@@ -64,11 +64,11 @@
                 <h2 id="tituloPassword" class="premium-titulo">Cambiar contraseña</h2>
                 <form id="formPassword">
                     <label class="premium-etiqueta" for="passwordActual">Contraseña actual</label>
-                    <input id="passwordActual" class="premium-input" type="password" autocomplete="current-password" />
+                    <div class="campo-password"><input id="passwordActual" class="premium-input" type="password" autocomplete="current-password" /><i class="fa fa-eye ojo" data-target="passwordActual" role="button" aria-label="Mostrar u ocultar contraseña"></i></div>
                     <label class="premium-etiqueta" for="passwordNueva">Nueva contraseña</label>
-                    <input id="passwordNueva" class="premium-input" type="password" autocomplete="new-password" />
+                    <div class="campo-password"><input id="passwordNueva" class="premium-input" type="password" autocomplete="new-password" /><i class="fa fa-eye ojo" data-target="passwordNueva" role="button" aria-label="Mostrar u ocultar contraseña"></i></div>
                 <label class="premium-etiqueta" for="passwordNueva2">Repetí la nueva contraseña</label>
-                <input id="passwordNueva2" class="premium-input" type="password" autocomplete="new-password" />
+                <div class="campo-password"><input id="passwordNueva2" class="premium-input" type="password" autocomplete="new-password" /><i class="fa fa-eye ojo" data-target="passwordNueva2" role="button" aria-label="Mostrar u ocultar contraseña"></i></div>
                     <button id="botonCambiarPassword" class="premium-boton premium-boton-principal" type="submit">Cambiar contraseña</button>
                     <p id="mensajePassword" class="premium-mensaje" role="status" aria-live="polite"></p>
                 </form>
