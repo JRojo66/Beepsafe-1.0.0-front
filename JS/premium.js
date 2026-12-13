@@ -430,13 +430,14 @@ async function cargarDatosCuentaPremium() {
   const token = tokenPremium();
   if (!token) return null;
   try {
-    const respuesta = await fetch(`${ROOT_URL}/api/sessions/current`, {
+    const respuesta = await fetch(`${ROOT_URL}/api/users/me`, {
       method: "GET",
       headers: { Authorization: `Bearer ${token}` },
     });
     if (!respuesta.ok) return null;
     const datos = await respuesta.json();
-    precargarDatosCuenta(datos, false);
+    const perfil = datos && datos.userJWT ? datos.userJWT : datos;
+    precargarDatosCuenta({ userJWT: perfil }, false);
     precargarDatosCuenta(planPremiumActual, true);
     return datos;
   } catch (err) {

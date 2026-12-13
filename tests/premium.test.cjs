@@ -284,7 +284,7 @@ await testAsync('el formulario de datos precarga y guarda solo los cambios', asy
   let patch = null;
   const t = crearContexto({
     fetch: async (url, init) => {
-      if (url.includes('/api/sessions/current')) {
+      if (url.endsWith('/api/users/me') && (!init || !init.method || init.method === 'GET')) {
         return respuestaOk({
           userJWT: {
             name: 'Ana',
@@ -327,7 +327,7 @@ await testAsync('el formulario de datos precarga y guarda solo los cambios', asy
 await testAsync('un 409 al guardar datos muestra el error inline', async () => {
   const t = crearContexto({
     fetch: async (url, init) => {
-      if (url.includes('/api/sessions/current')) {
+      if (url.endsWith('/api/users/me') && (!init || !init.method || init.method === 'GET')) {
         return respuestaOk({
           userJWT: {
             name: 'Ana',
