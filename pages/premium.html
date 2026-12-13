@@ -35,7 +35,7 @@
         </a>
 
         <p class="encabezadoBajada">
-            Conocé tu plan, los límites de tu cuenta y las opciones para pasar a Premium.
+            ConocÃ© tu plan, los lÃ­mites de tu cuenta y las opciones para pasar a Premium.
         </p>
         <div class="break"></div>
 
@@ -57,7 +57,7 @@
                     <input id="cuentaApellido" class="premium-input" type="text" maxlength="40" autocomplete="family-name" />
                     <label class="premium-etiqueta" for="cuentaEmail">Email</label>
                     <input id="cuentaEmail" class="premium-input" type="email" autocomplete="email" />
-                    <label class="premium-etiqueta" for="cuentaTelefono">Teléfono</label>
+                    <label class="premium-etiqueta" for="cuentaTelefono">TelÃ©fono</label>
                     <input id="cuentaTelefono" class="premium-input" type="tel" autocomplete="tel" placeholder="+5491151227864" />
                     <button id="botonGuardarDatos" class="premium-boton premium-boton-principal" type="submit">Guardar cambios</button>
                     <p id="mensajeDatosCuenta" class="premium-mensaje" role="status" aria-live="polite"></p>
@@ -65,26 +65,26 @@
             </section>
 
             <section class="premium-card" aria-labelledby="tituloPassword">
-                <h2 id="tituloPassword" class="premium-titulo">Cambiar contraseña</h2>
+                <h2 id="tituloPassword" class="premium-titulo">Cambiar contraseÃ±a</h2>
                 <form id="formPassword">
-                    <label class="premium-etiqueta" for="passwordActual">Contraseña actual</label>
-                    <div class="campo-password"><input id="passwordActual" class="premium-input" type="password" autocomplete="current-password" /><i class="fa fa-eye ojo" data-target="passwordActual" role="button" aria-label="Mostrar u ocultar contraseña"></i></div>
-                    <label class="premium-etiqueta" for="passwordNueva">Nueva contraseña</label>
-                    <div class="campo-password"><input id="passwordNueva" class="premium-input" type="password" autocomplete="new-password" /><i class="fa fa-eye ojo" data-target="passwordNueva" role="button" aria-label="Mostrar u ocultar contraseña"></i></div>
-                <label class="premium-etiqueta" for="passwordNueva2">Repetí la nueva contraseña</label>
-                <div class="campo-password"><input id="passwordNueva2" class="premium-input" type="password" autocomplete="new-password" /><i class="fa fa-eye ojo" data-target="passwordNueva2" role="button" aria-label="Mostrar u ocultar contraseña"></i></div>
-                    <button id="botonCambiarPassword" class="premium-boton premium-boton-principal" type="submit">Cambiar contraseña</button>
+                    <label class="premium-etiqueta" for="passwordActual">ContraseÃ±a actual</label>
+                    <div class="campo-password"><input id="passwordActual" class="premium-input" type="password" autocomplete="current-password" /><i class="fa fa-eye ojo" data-target="passwordActual" role="button" aria-label="Mostrar u ocultar contraseÃ±a"></i></div>
+                    <label class="premium-etiqueta" for="passwordNueva">Nueva contraseÃ±a</label>
+                    <div class="campo-password"><input id="passwordNueva" class="premium-input" type="password" autocomplete="new-password" /><i class="fa fa-eye ojo" data-target="passwordNueva" role="button" aria-label="Mostrar u ocultar contraseÃ±a"></i></div>
+                <label class="premium-etiqueta" for="passwordNueva2">RepetÃ­ la nueva contraseÃ±a</label>
+                <div class="campo-password"><input id="passwordNueva2" class="premium-input" type="password" autocomplete="new-password" /><i class="fa fa-eye ojo" data-target="passwordNueva2" role="button" aria-label="Mostrar u ocultar contraseÃ±a"></i></div>
+                    <button id="botonCambiarPassword" class="premium-boton premium-boton-principal" type="submit">Cambiar contraseÃ±a</button>
                     <p id="mensajePassword" class="premium-mensaje" role="status" aria-live="polite"></p>
                 </form>
             </section>
 
             <section class="premium-card" aria-labelledby="tituloLimites">
-                <h2 id="tituloLimites" class="premium-titulo">Límites y uso</h2>
+                <h2 id="tituloLimites" class="premium-titulo">LÃ­mites y uso</h2>
                 <table class="premium-tabla">
                     <thead>
                         <tr>
-                            <th scope="col">Límite</th>
-                            <th scope="col">Uso</th>
+                            <th scope="col">Gratis</th>
+                            <th scope="col">Premium</th>
                         </tr>
                     </thead>
                     <tbody id="tablaLimitesPremium"></tbody>
@@ -96,14 +96,14 @@
                 <p class="premium-aviso">El alta puede demorar hasta 24 hs.</p>
                 <p class="premium-precio" id="precioPremium">$4.999 por mes</p>
                 <label for="referenciaPago" class="premium-etiqueta">Dato para identificar tu pago</label>
-                <input id="referenciaPago" class="premium-input" type="text" maxlength="60" placeholder="Nº de operación, titular o alias" />
+                <input id="referenciaPago" class="premium-input" type="text" maxlength="60" placeholder="NÂº de operaciÃ³n, titular o alias" />
             <button id="botonPasarPremium" class="premium-boton premium-boton-principal" type="button">Pasar a Premium</button>
-                <button id="botonYaTransferi" class="premium-boton" type="button">Ya transferí</button>
+                <button id="botonYaTransferi" class="premium-boton" type="button">Ya transferÃ­</button>
                 <p id="mensajePagoPremium" class="premium-mensaje" role="status" aria-live="polite"></p>
             </section>
 
             <section id="seccionAdminPremium" class="premium-card" aria-labelledby="tituloAdminPremium" hidden>
-                <h2 id="tituloAdminPremium" class="premium-titulo">Administración</h2>
+                <h2 id="tituloAdminPremium" class="premium-titulo">AdministraciÃ³n</h2>
                 <p class="premium-texto">Solicitudes de pago pendientes.</p>
                 <ul id="listaPagosPremium" class="premium-pagos"></ul>
                 <p id="estadoAdminPremium" class="premium-mensaje" role="status" aria-live="polite"></p>

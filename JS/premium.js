@@ -115,21 +115,11 @@ function renderizarPlanPremium(datos) {
   if (tabla) {
     tabla.innerHTML = "";
     const filas = [
-      ["grupos", "Grupos", plan.limites.grupos, plan.uso.grupos],
-      ["contactos", "Contactos", plan.limites.contactos, plan.uso.contactos],
-      [
-        "mensajesMes",
-        "Mensajes del mes",
-        plan.limites.mensajesMes,
-        plan.uso.mensajesMes,
-      ],
-      ["fotos", "Fotos", plan.limites.fotos, plan.uso.fotos],
-      [
-        "historial",
-        "Historial",
-        textoHistorialPremium(plan.historialDias),
-        "—",
-      ],
+      ["grupos", "Grupos", "1", "Ilimitados"],
+      ["contactos", "Contactos", "3", "10"],
+      ["mensajesMes", "Mensajes del mes", "30", "200"],
+      ["fotos", "Fotos", "Sin fotos", "30"],
+      ["historial", "Historial", "30 días", "Completo"],
     ];
     for (const [, etiqueta, limite, uso] of filas) {
       tabla.appendChild(

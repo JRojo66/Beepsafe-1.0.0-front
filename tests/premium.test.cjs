@@ -218,8 +218,8 @@ test('premium.html declara plan, límites, aviso y pago', () => {
   );
   assert.ok(html.includes('id="planActualPremium"'));
   assert.ok(html.includes('id="tablaLimitesPremium"'));
-  assert.ok(html.includes('<th scope="col">Límite</th>'));
-  assert.ok(html.includes('<th scope="col">Uso</th>'));
+  assert.ok(html.includes('<th scope="col">Gratis</th>'));
+  assert.ok(html.includes('<th scope="col">Premium</th>'));
   assert.ok(!html.includes('<th scope="col">Recurso</th>'));
   assert.ok(html.includes('El alta puede demorar hasta 24 hs.'));
   assert.ok(html.includes('id="precioPremium"'));
@@ -424,10 +424,10 @@ await testAsync('renderiza plan, límites y uso actuales', async () => {
   assert.ok(textosDe(filas[0]).includes('1'));
   assert.ok(textosDe(filas[1]).includes('Contactos'));
   assert.ok(textosDe(filas[1]).includes('3'));
-  assert.ok(textosDe(filas[1]).includes('2'));
+  assert.ok(textosDe(filas[1]).includes('10'));
   assert.ok(textosDe(filas[2]).includes('Mensajes del mes'));
   assert.ok(textosDe(filas[2]).includes('30'));
-  assert.ok(textosDe(filas[2]).includes('4'));
+  assert.ok(textosDe(filas[2]).includes('200'));
   assert.ok(textosDe(filas[3]).includes('Fotos'));
   assert.ok(textosDe(filas[4]).includes('Historial'));
   assert.ok(textosDe(filas[4]).includes('30 días'));
@@ -458,8 +458,8 @@ await testAsync('en Premium muestra Ilimitado y Completo', async () => {
   await t.ctxTest.cargarPlanPremium();
 
   const filas = t.nodos.tablaLimitesPremium.hijos;
-  assert.ok(textosDe(filas[0]).includes('Ilimitado'));
-  assert.ok(textosDe(filas[0]).includes('3'));
+  assert.ok(textosDe(filas[0]).includes('Ilimitados'));
+  assert.ok(textosDe(filas[0]).includes('1'));
   assert.ok(textosDe(filas[1]).includes('10'));
   assert.ok(textosDe(filas[1]).includes('6'));
   assert.ok(textosDe(filas[2]).includes('200'));
