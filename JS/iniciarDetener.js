@@ -93,7 +93,7 @@ const VALORES_AVISO_RESPALDO = {
 // Mapa actividad -> imagen de imagenes/. Las claves están normalizadas:
 // minúsculas, sin acentos y sin espacios extra.
 const IMAGEN_POR_ACTIVIDAD = {
-  windsurf: 'deportes/windsurf.png',
+  windsurf: 'deportes/windsurf.jpg',
   wingfoil: 'deportes/wingfoil.png',
   wing: 'deportes/wingfoil.png',
   foil: 'deportes/wingfoil.png',
@@ -145,7 +145,7 @@ const IMAGEN_POR_ACTIVIDAD = {
   pesca: 'deportes/pesca.png',
 };
 const IMAGENES_POR_DEFECTO = [
-  'deportes/windsurf.png',
+  'deportes/windsurf.jpg',
   'deportes/surf.png',
   'deportes/kayak.png',
   'deportes/kite.png',

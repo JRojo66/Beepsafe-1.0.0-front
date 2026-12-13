@@ -697,8 +697,8 @@ test('normalizarNombre quita acentos y pasa a minúsculas', () => {
 
 test('imagenParaActividad: match exacto y por token', () => {
   const t = crearContexto();
-  assert.equal(t.ctxTest.imagenParaActividad('Windsurf'), 'deportes/windsurf.png');
-  assert.equal(t.ctxTest.imagenParaActividad(' windsurf '), 'deportes/windsurf.png');
+  assert.equal(t.ctxTest.imagenParaActividad('Windsurf'), 'deportes/windsurf.jpg');
+  assert.equal(t.ctxTest.imagenParaActividad(' windsurf '), 'deportes/windsurf.jpg');
   assert.equal(t.ctxTest.imagenParaActividad('SUP'), 'deportes/sup.png');
   assert.equal(t.ctxTest.imagenParaActividad('Surf de olas'), 'deportes/surf.png', 'match por token');
   assert.equal(t.ctxTest.imagenParaActividad('Kitesurf'), 'deportes/kite.png');
@@ -708,12 +708,12 @@ test('imagenParaActividad: prefijo y clave más larga ganan', () => {
   const t = crearContexto();
   assert.equal(
     t.ctxTest.imagenParaActividad('Windsurfing'),
-    'deportes/windsurf.png',
+    'deportes/windsurf.jpg',
     'prefijo: "Windsurfing" empieza con "windsurf"'
   );
   assert.equal(
     t.ctxTest.imagenParaActividad('Surf & Windsurf'),
-    'deportes/windsurf.png',
+    'deportes/windsurf.jpg',
     'clave más larga gana: "windsurf" (8) sobre "surf" (4)'
   );
   assert.equal(t.ctxTest.imagenParaActividad('Paddleboard'), 'deportes/sup.png');
@@ -1071,7 +1071,7 @@ await testAsync('init ok: triggers poblados, tiempo default 0d/3h/0m, ícono con
   assert.equal(t.nodos.etiquetaBoton.textContent, 'INICIAR');
   assert.deepEqual(lineasEquipo(t), ['Goya verde 5.0'], 'primer equipo por defecto');
   assert.equal(t.nodos.filaValorTiempo.textContent, '3h', 'resumen compacto del default');
-  assert.ok(t.nodos.iconoActividad.src.endsWith('deportes/windsurf.png'));
+  assert.ok(t.nodos.iconoActividad.src.endsWith('deportes/windsurf.jpg'));
   assert.ok(t.nodos.iconoActividad.src.startsWith('../imagenes/'));
   assertNingunPanelAbierto(t, 'tras el init');
 });
@@ -1717,7 +1717,7 @@ await testAsync('las cabeceras mantienen el título y las filas de valor muestra
   t.ctxTest.manejarSeleccionEquipo('Goya verde 5.0');
   assert.deepEqual(lineasEquipo(t), ['Naish 5.8'], 'quitar el primero deja el otro');
   assertCabecerasEstaticas(t, 'tras elegir equipos');
-  assert.equal(t.nodos.iconoActividad.src.endsWith('deportes/windsurf.png'), true, 'el ícono sigue a la actividad');
+  assert.equal(t.nodos.iconoActividad.src.endsWith('deportes/windsurf.jpg'), true, 'el ícono sigue a la actividad');
 });
 
 await testAsync('la fila de valor de Equipo muestra solo los dos primeros nombres, sin contador', async () => {
