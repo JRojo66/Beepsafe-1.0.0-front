@@ -2972,9 +2972,18 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   const usuarioJWT = sesion.data && sesion.data.userJWT ? sesion.data.userJWT : null;
   const nombreElemento = document.getElementById('nombre');
-  if (nombreElemento && usuarioJWT && typeof usuarioJWT.name === 'string') {
+  const nombreGuardado = (function () {
+    try {
+      return localStorage.getItem('beepsafe_nombre_usuario') || '';
+    } catch (err) {
+      return '';
+    }
+  })();
+  const nombreVisible =
+    nombreGuardado || (usuarioJWT && usuarioJWT.name) || '';
+  if (nombreElemento && typeof nombreVisible === 'string' && nombreVisible) {
     const nombreFuerte = document.createElement('strong');
-    nombreFuerte.textContent = `${usuarioJWT.name.toUpperCase()}!`;
+    nombreFuerte.textContent = `${nombreVisible.toUpperCase()}!`;
     nombreElemento.textContent = '';
     nombreElemento.appendChild(nombreFuerte);
   }
@@ -2983,8 +2992,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (usuarioJWT && typeof usuarioJWT.email === 'string') {
     emailSesion = usuarioJWT.email; // namespace de claves de localStorage (REL-106)
   }
-  if (usuarioJWT && typeof usuarioJWT.name === 'string') {
-    nombreUsuarioAvisos = usuarioJWT.name;
+  if (typeof nombreVisible === 'string' && nombreVisible) {
+    nombreUsuarioAvisos = nombreVisible;
   }
 
   // Antes de cargar el resto: terminar stops que quedaron pendientes de otra

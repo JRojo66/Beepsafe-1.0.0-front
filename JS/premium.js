@@ -499,6 +499,15 @@ async function guardarDatosCuenta(evento) {
       if (nodo) datosCuentaIniciales[campo] = String(nodo.value || "").trim();
     }
     mensajeCuentaPremium("mensajeDatosCuenta", "Datos actualizados.");
+    try {
+      const nombreNuevo =
+        (datos && (datos.name || datos.nombre)) ||
+        (document.getElementById("cuentaNombre") || {}).value ||
+        "";
+      if (nombreNuevo) {
+        localStorage.setItem("beepsafe_nombre_usuario", String(nombreNuevo));
+      }
+    } catch (err) {}
     return datos;
   } catch (err) {
     mensajeCuentaPremium(
