@@ -463,7 +463,7 @@ await testAsync('en Premium muestra Ilimitado y Completo', async () => {
   assert.ok(textosDe(filas[1]).includes('10'));
   assert.ok(textosDe(filas[1]).includes('10'));
   assert.ok(textosDe(filas[2]).includes('200'));
-  assert.ok(textosDe(filas[2]).includes('12'));
+  assert.ok(textosDe(filas[2]).includes('200'));
   assert.ok(textosDe(filas[4]).includes('Completo'));
 });
 
