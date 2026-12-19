@@ -12,6 +12,7 @@ const EXPORTS = `;globalThis.__test = {
   abrirPagoPremium, cargarDatosCuentaPremium, guardarDatosCuenta,
   cambiarPasswordPremium, cargarUsuariosAdminPremium,
   buscarUsuariosAdminPremium, cambiarPlanUsuarioAdmin,
+  inicializarModalEliminarUsuario,
 };`;
 
 let pasados = 0;
@@ -129,14 +130,22 @@ function crearContexto(opciones = {}) {
     botonBuscarUsuariosAdmin: crearNodo({ tagName: 'BUTTON' }),
     listaUsuariosAdmin: crearNodo({ tagName: 'UL' }),
     estadoUsuariosAdmin: crearNodo(),
+    modalEliminarUsuario: crearNodo({ className: 'modal hidden' }),
+    mensajeModalEliminarUsuario: crearNodo(),
+    botonCerrarModalEliminarUsuario: crearNodo({ tagName: 'BUTTON' }),
+    botonCancelarEliminarUsuario: crearNodo({ tagName: 'BUTTON' }),
+    botonConfirmarEliminarUsuario: crearNodo({ tagName: 'BUTTON' }),
     formPassword: crearNodo({ tagName: 'FORM' }),
     botonCambiarPassword: crearNodo({ tagName: 'BUTTON' }),
     mensajePassword: crearNodo(),
   };
+  const documentListeners = {};
   const document = {
     getElementById: (id) => nodos[id] || null,
     createElement: (tag) => crearNodo({ tagName: String(tag).toUpperCase() }),
-    addEventListener() {},
+    addEventListener(tipo, fn) {
+      (documentListeners[tipo] ||= []).push(fn);
+    },
     body: crearNodo(),
   };
   const window = {
@@ -170,7 +179,18 @@ function crearContexto(opciones = {}) {
   };
   vm.createContext(ctx);
   vm.runInContext(FUENTE + EXPORTS, ctx, { filename: 'premium.js' });
-  return { ctx, ctxTest: ctx.__test, nodos, window, fetchLog };
+  const dispararDocumento = async (tipo, evento) => {
+    for (const fn of documentListeners[tipo] || []) await fn(evento);
+  };
+  return {
+    ctx,
+    ctxTest: ctx.__test,
+    nodos,
+    window,
+    fetchLog,
+    documentListeners,
+    dispararDocumento,
+  };
 }
 
 function respuestaOk(json) {
@@ -729,6 +749,190 @@ test('Pasar a Premium abre el link configurado', () => {
   t.nodos.botonPasarPremium.disparar('click');
   assert.equal(t.window.abiertas.length, 1);
   assert.equal(t.window.abiertas[0][0], t.ctxTest.MERCADO_PAGO_LINK);
+});
+
+test('premium.html incluye el modal compartido para eliminar usuario', () => {
+  const html = fs.readFileSync(
+    path.join(__dirname, '..', 'pages', 'premium.html'),
+    'utf8'
+  );
+  assert.ok(html.includes('id="modalEliminarUsuario"'));
+  assert.ok(html.includes('class="modal hidden"'));
+  assert.ok(html.includes('class="modal-content modal-confirmacion"'));
+  assert.ok(html.includes('id="tituloModalEliminarUsuario"'));
+  assert.ok(html.includes('>Eliminar usuario</h2>'));
+  assert.ok(html.includes('id="mensajeModalEliminarUsuario"'));
+  assert.ok(html.includes('id="botonCerrarModalEliminarUsuario"'));
+  assert.ok(html.includes('id="botonCancelarEliminarUsuario"'));
+  assert.ok(html.includes('id="botonConfirmarEliminarUsuario"'));
+});
+
+await testAsync('admin elimina un usuario y saca su fila de la lista', async () => {
+  let post = null;
+  const planAdmin = { ...planFree(), esAdmin: true };
+  const t = crearContexto({
+    fetch: async (url, init) => {
+      if (url.includes('/api/plan/pagos')) return respuestaOk({ pagos: [] });
+      if (url.includes('/api/plan/usuarios/eliminar') && init.method === 'POST') {
+        post = { url, init };
+        return respuestaOk({ ok: true });
+      }
+      if (url.includes('/api/plan/usuarios')) {
+        return respuestaOk({
+          usuarios: [
+            {
+              id: 'u1',
+              usuario: 'Ana',
+              email: 'ana@test.com',
+              plan: 'premium',
+            },
+            {
+              id: 'u2',
+              usuario: 'Beto',
+              email: 'beto@test.com',
+              plan: 'free',
+            },
+          ],
+        });
+      }
+      return respuestaOk(planAdmin);
+    },
+  });
+  await t.ctxTest.cargarPlanPremium();
+  t.ctxTest.inicializarModalEliminarUsuario();
+
+  const fila = t.nodos.listaUsuariosAdmin.hijos.find((hijo) =>
+    hijo.classList.contains('premium-pago-item')
+  );
+  const acciones = buscarPorClase(fila, 'premium-usuario-acciones');
+  const botonEliminar = buscarPorClase(fila, 'premium-boton-eliminar');
+  assert.ok(acciones);
+  assert.ok(botonEliminar);
+  assert.equal(botonEliminar.textContent, 'Eliminar');
+  assert.ok(acciones.classList.contains('premium-pago-acciones'));
+
+  await botonEliminar.disparar('click');
+  assert.equal(t.nodos.modalEliminarUsuario.classList.contains('hidden'), false);
+  assert.equal(
+    t.nodos.mensajeModalEliminarUsuario.textContent,
+    '\u00bfEliminar a ana@test.com? Esta acci\u00f3n no se puede deshacer.'
+  );
+
+  await t.nodos.botonConfirmarEliminarUsuario.disparar('click');
+
+  assert.ok(post);
+  assert.equal(
+    post.url,
+    'http://back.test/api/plan/usuarios/eliminar?token=tok-plan'
+  );
+  assert.equal(post.init.method, 'POST');
+  assert.equal(post.init.headers.Authorization, 'Bearer tok-plan');
+  assert.deepEqual(JSON.parse(post.init.body), { email: 'ana@test.com' });
+  assert.equal(t.nodos.modalEliminarUsuario.classList.contains('hidden'), true);
+  const restantes = t.nodos.listaUsuariosAdmin.hijos.filter((hijo) =>
+    hijo.classList.contains('premium-pago-item')
+  );
+  assert.equal(restantes.length, 1);
+  assert.ok(!textosDe(restantes[0]).includes('ana@test.com'));
+  assert.ok(textosDe(restantes[0]).includes('beto@test.com'));
+  assert.equal(t.nodos.estadoUsuariosAdmin.textContent, 'Usuario eliminado.');
+});
+
+await testAsync('admin muestra inline el error del backend al eliminar usuario', async () => {
+  const planAdmin = { ...planFree(), esAdmin: true };
+  const errorBackend = 'El usuario es creador de grupos.';
+  const t = crearContexto({
+    fetch: async (url, init) => {
+      if (url.includes('/api/plan/pagos')) return respuestaOk({ pagos: [] });
+      if (url.includes('/api/plan/usuarios/eliminar') && init.method === 'POST') {
+        return {
+          ok: false,
+          status: 409,
+          json: async () => ({ error: errorBackend }),
+        };
+      }
+      if (url.includes('/api/plan/usuarios')) {
+        return respuestaOk({
+          usuarios: [
+            {
+              id: 'u1',
+              usuario: 'Ana',
+              email: 'ana@test.com',
+              plan: 'free',
+            },
+          ],
+        });
+      }
+      return respuestaOk(planAdmin);
+    },
+  });
+  await t.ctxTest.cargarPlanPremium();
+  t.ctxTest.inicializarModalEliminarUsuario();
+
+  const fila = t.nodos.listaUsuariosAdmin.hijos.find((hijo) =>
+    hijo.classList.contains('premium-pago-item')
+  );
+  const botonEliminar = buscarPorClase(fila, 'premium-boton-eliminar');
+  await botonEliminar.disparar('click');
+  await t.nodos.botonConfirmarEliminarUsuario.disparar('click');
+
+  assert.equal(t.nodos.modalEliminarUsuario.classList.contains('hidden'), true);
+  assert.equal(t.nodos.estadoUsuariosAdmin.textContent, errorBackend);
+  const filas = t.nodos.listaUsuariosAdmin.hijos.filter((hijo) =>
+    hijo.classList.contains('premium-pago-item')
+  );
+  assert.equal(filas.length, 1);
+  assert.ok(textosDe(filas[0]).includes('ana@test.com'));
+});
+
+await testAsync('el modal de eliminar cierra sin POST con Cancelar, X, backdrop o Escape', async () => {
+  const planAdmin = { ...planFree(), esAdmin: true };
+  const t = crearContexto({
+    fetch: async (url) => {
+      if (url.includes('/api/plan/pagos')) return respuestaOk({ pagos: [] });
+      if (url.includes('/api/plan/usuarios')) {
+        return respuestaOk({
+          usuarios: [
+            {
+              id: 'u1',
+              usuario: 'Ana',
+              email: 'ana@test.com',
+              plan: 'free',
+            },
+          ],
+        });
+      }
+      return respuestaOk(planAdmin);
+    },
+  });
+  await t.ctxTest.cargarPlanPremium();
+  t.ctxTest.inicializarModalEliminarUsuario();
+
+  const fila = t.nodos.listaUsuariosAdmin.hijos.find((hijo) =>
+    hijo.classList.contains('premium-pago-item')
+  );
+  const botonEliminar = buscarPorClase(fila, 'premium-boton-eliminar');
+  const modal = t.nodos.modalEliminarUsuario;
+
+  await botonEliminar.disparar('click');
+  await t.nodos.botonCancelarEliminarUsuario.disparar('click');
+  assert.equal(modal.classList.contains('hidden'), true);
+
+  await botonEliminar.disparar('click');
+  await t.nodos.botonCerrarModalEliminarUsuario.disparar('click');
+  assert.equal(modal.classList.contains('hidden'), true);
+
+  await botonEliminar.disparar('click');
+  await modal.disparar('click', { target: modal });
+  assert.equal(modal.classList.contains('hidden'), true);
+
+  await botonEliminar.disparar('click');
+  await t.dispararDocumento('keydown', { key: 'Escape' });
+  assert.equal(modal.classList.contains('hidden'), true);
+
+  assert.ok(
+    !t.fetchLog.some((llamada) => llamada.url.includes('/usuarios/eliminar'))
+  );
 });
 
 }

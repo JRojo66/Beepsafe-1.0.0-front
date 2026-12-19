@@ -6023,9 +6023,16 @@ body.inicio-pagina .cuotaBadge {
   gap: 6px;
 }
 
-.premium-boton-rechazar {
+.premium-boton-rechazar,
+.premium-boton-eliminar {
   border-color: #ff3b30;
   color: #ff3b30;
+}
+
+.premium-usuario-acciones {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
 }
 
 .premium-usuarios-busqueda {

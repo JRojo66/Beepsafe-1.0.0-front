@@ -15,6 +15,14 @@ function mostrarPrecioPremium() {
 let planPremiumActual = null;
 let pagosPremiumCargados = false;
 let datosCuentaIniciales = {};
+let usuariosAdminActuales = [];
+let usuarioPendienteEliminar = null;
+let modalEliminarUsuario = null;
+let mensajeModalEliminarUsuario = null;
+let confirmarEliminarUsuarioBoton = null;
+let cerrarModalEliminarUsuarioBoton = null;
+let cancelarEliminarUsuarioBoton = null;
+let modalEliminarUsuarioInicializado = false;
 
 const CAMPOS_CUENTA = {
   name: "cuentaNombre",
@@ -335,6 +343,7 @@ function inicializarPremium() {
   const formPassword = document.getElementById("formPassword");
   const buscarUsuarios = document.getElementById("buscarUsuariosAdmin");
   const botonBuscarUsuarios = document.getElementById("botonBuscarUsuariosAdmin");
+  inicializarModalEliminarUsuario();
   if (pasar) pasar.addEventListener("click", abrirPagoPremium);
   if (transferi) transferi.addEventListener("click", registrarPagoPremium);
   if (formDatos) formDatos.addEventListener("submit", guardarDatosCuenta);
@@ -648,6 +657,7 @@ function renderizarUsuariosAdmin(usuarios) {
   if (!lista) return;
   lista.innerHTML = "";
   const items = Array.isArray(usuarios) ? usuarios : [];
+  usuariosAdminActuales = items.slice();
   if (items.length === 0) {
     const vacio = document.createElement("li");
     vacio.className = "premium-pago-vacio";
@@ -679,7 +689,7 @@ function renderizarUsuariosAdmin(usuarios) {
     datos.appendChild(etiqueta);
 
     const acciones = document.createElement("div");
-    acciones.className = "premium-pago-acciones";
+    acciones.className = "premium-pago-acciones premium-usuario-acciones";
     const boton = document.createElement("button");
     boton.type = "button";
     boton.className = "premium-switch";
@@ -690,6 +700,17 @@ function renderizarUsuariosAdmin(usuarios) {
       cambiarPlanUsuarioAdmin(usuario, boton, etiqueta)
     );
     acciones.appendChild(boton);
+
+    const botonEliminar = document.createElement("button");
+    botonEliminar.type = "button";
+    botonEliminar.className =
+      "premium-boton premium-boton-chico premium-boton-eliminar";
+    botonEliminar.textContent = "Eliminar";
+    botonEliminar.addEventListener("click", () =>
+      abrirModalEliminarUsuario(usuario)
+    );
+    acciones.appendChild(botonEliminar);
+
     item.appendChild(datos);
     item.appendChild(acciones);
     lista.appendChild(item);
@@ -733,6 +754,104 @@ async function cargarUsuariosAdminPremium(q = "") {
 function buscarUsuariosAdminPremium() {
   const input = document.getElementById("buscarUsuariosAdmin");
   return cargarUsuariosAdminPremium(input ? String(input.value || "").trim() : "");
+}
+
+function inicializarModalEliminarUsuario() {
+  if (modalEliminarUsuarioInicializado) return;
+  modalEliminarUsuario = document.getElementById("modalEliminarUsuario");
+  if (!modalEliminarUsuario) return;
+  modalEliminarUsuarioInicializado = true;
+  mensajeModalEliminarUsuario = document.getElementById("mensajeModalEliminarUsuario");
+  confirmarEliminarUsuarioBoton = document.getElementById("botonConfirmarEliminarUsuario");
+  cerrarModalEliminarUsuarioBoton = document.getElementById("botonCerrarModalEliminarUsuario");
+  cancelarEliminarUsuarioBoton = document.getElementById("botonCancelarEliminarUsuario");
+  if (confirmarEliminarUsuarioBoton) {
+    confirmarEliminarUsuarioBoton.addEventListener("click", confirmarEliminarUsuario);
+  }
+  if (cerrarModalEliminarUsuarioBoton) {
+    cerrarModalEliminarUsuarioBoton.addEventListener("click", cerrarModalEliminarUsuario);
+  }
+  if (cancelarEliminarUsuarioBoton) {
+    cancelarEliminarUsuarioBoton.addEventListener("click", cerrarModalEliminarUsuario);
+  }
+  modalEliminarUsuario.addEventListener("click", (evento) => {
+    if (evento && evento.target === modalEliminarUsuario) cerrarModalEliminarUsuario();
+  });
+  document.addEventListener("keydown", (evento) => {
+    if (evento && evento.key === "Escape") {
+      if (!modalEliminarUsuario.classList.contains("hidden")) {
+        cerrarModalEliminarUsuario();
+      }
+    }
+  });
+}
+
+function abrirModalEliminarUsuario(usuario) {
+  if (!usuario || !usuario.email) return;
+  usuarioPendienteEliminar = usuario;
+  if (mensajeModalEliminarUsuario) {
+    mensajeModalEliminarUsuario.textContent =
+      `¿Eliminar a ${usuario.email}? Esta acción no se puede deshacer.`;
+  }
+  if (confirmarEliminarUsuarioBoton) confirmarEliminarUsuarioBoton.disabled = false;
+  if (modalEliminarUsuario) modalEliminarUsuario.classList.remove("hidden");
+  if (confirmarEliminarUsuarioBoton && typeof confirmarEliminarUsuarioBoton.focus === "function") {
+    confirmarEliminarUsuarioBoton.focus();
+  }
+}
+
+function cerrarModalEliminarUsuario() {
+  usuarioPendienteEliminar = null;
+  if (confirmarEliminarUsuarioBoton) confirmarEliminarUsuarioBoton.disabled = false;
+  if (modalEliminarUsuario) modalEliminarUsuario.classList.add("hidden");
+}
+
+async function confirmarEliminarUsuario() {
+  const usuario = usuarioPendienteEliminar;
+  if (!usuario || !usuario.email) {
+    cerrarModalEliminarUsuario();
+    return null;
+  }
+  const estado = document.getElementById("estadoUsuariosAdmin");
+  const boton = confirmarEliminarUsuarioBoton;
+  if (boton) boton.disabled = true;
+  try {
+    const respuesta = await fetch(urlPlanPremium("/usuarios/eliminar"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokenPremium()}`,
+      },
+      body: JSON.stringify({ email: usuario.email }),
+    });
+    let datos = null;
+    try {
+      datos = await respuesta.json();
+    } catch (err) {
+      datos = null;
+    }
+    if (!respuesta.ok) {
+      const error =
+        (datos && (datos.error || datos.message)) ||
+        "No se pudo eliminar el usuario.";
+      cerrarModalEliminarUsuario();
+      if (estado) estado.textContent = error;
+      return null;
+    }
+    cerrarModalEliminarUsuario();
+    usuariosAdminActuales = usuariosAdminActuales.filter(
+      (actual) => actual !== usuario && !(actual && actual.email === usuario.email)
+    );
+    renderizarUsuariosAdmin(usuariosAdminActuales);
+    if (estado) estado.textContent = "Usuario eliminado.";
+    return datos;
+  } catch (err) {
+    cerrarModalEliminarUsuario();
+    if (estado) estado.textContent = "No se pudo eliminar el usuario.";
+    return null;
+  } finally {
+    if (boton) boton.disabled = false;
+  }
 }
 
 async function cambiarPlanUsuarioAdmin(usuario, boton, etiqueta) {
