@@ -12,7 +12,9 @@ const EXPORTS = `;globalThis.__test = {
   abrirPagoPremium, cargarDatosCuentaPremium, guardarDatosCuenta,
   cambiarPasswordPremium, cargarUsuariosAdminPremium,
   buscarUsuariosAdminPremium, cambiarPlanUsuarioAdmin,
-  inicializarModalEliminarUsuario,
+  inicializarModalEliminarUsuario, inicializarModalEliminarGrupo,
+  inicializarSeccionesAdminPremium, alternarUsuariosAdmin, alternarGruposAdmin,
+  cargarGruposAdminPremium, buscarGruposAdminPremium, confirmarEliminarGrupo,
 };`;
 
 let pasados = 0;
@@ -126,6 +128,11 @@ function crearContexto(opciones = {}) {
     passwordActual: crearNodo({ tagName: 'INPUT', value: '' }),
     passwordNueva: crearNodo({ tagName: 'INPUT', value: '' }),
     passwordNueva2: crearNodo({ tagName: 'INPUT', value: '' }),
+    toggleUsuariosAdmin: crearNodo({
+      tagName: 'BUTTON',
+      atributos: { 'aria-expanded': 'false' },
+    }),
+    contenidoUsuariosAdmin: crearNodo({ hidden: true }),
     buscarUsuariosAdmin: crearNodo({ tagName: 'INPUT', value: '' }),
     botonBuscarUsuariosAdmin: crearNodo({ tagName: 'BUTTON' }),
     listaUsuariosAdmin: crearNodo({ tagName: 'UL' }),
@@ -135,6 +142,20 @@ function crearContexto(opciones = {}) {
     botonCerrarModalEliminarUsuario: crearNodo({ tagName: 'BUTTON' }),
     botonCancelarEliminarUsuario: crearNodo({ tagName: 'BUTTON' }),
     botonConfirmarEliminarUsuario: crearNodo({ tagName: 'BUTTON' }),
+    toggleGruposAdmin: crearNodo({
+      tagName: 'BUTTON',
+      atributos: { 'aria-expanded': 'false' },
+    }),
+    contenidoGruposAdmin: crearNodo({ hidden: true }),
+    buscarGruposAdmin: crearNodo({ tagName: 'INPUT', value: '' }),
+    botonBuscarGruposAdmin: crearNodo({ tagName: 'BUTTON' }),
+    listaGruposAdmin: crearNodo({ tagName: 'UL' }),
+    estadoGruposAdmin: crearNodo(),
+    modalEliminarGrupo: crearNodo({ className: 'modal hidden' }),
+    mensajeModalEliminarGrupo: crearNodo(),
+    botonCerrarModalEliminarGrupo: crearNodo({ tagName: 'BUTTON' }),
+    botonCancelarEliminarGrupo: crearNodo({ tagName: 'BUTTON' }),
+    botonConfirmarEliminarGrupo: crearNodo({ tagName: 'BUTTON' }),
     formPassword: crearNodo({ tagName: 'FORM' }),
     botonCambiarPassword: crearNodo({ tagName: 'BUTTON' }),
     mensajePassword: crearNodo(),
@@ -191,6 +212,16 @@ function crearContexto(opciones = {}) {
     documentListeners,
     dispararDocumento,
   };
+}
+
+async function expandirUsuariosAdmin(t) {
+  t.ctxTest.inicializarSeccionesAdminPremium();
+  await t.nodos.toggleUsuariosAdmin.disparar('click');
+}
+
+async function expandirGruposAdmin(t) {
+  t.ctxTest.inicializarSeccionesAdminPremium();
+  await t.nodos.toggleGruposAdmin.disparar('click');
 }
 
 function respuestaOk(json) {
@@ -452,6 +483,7 @@ await testAsync('admin carga y busca usuarios con q', async () => {
     },
   });
   await t.ctxTest.cargarPlanPremium();
+  await expandirUsuariosAdmin(t);
 
   const lista = t.nodos.listaUsuariosAdmin;
   const filas = lista.hijos.filter((hijo) =>
@@ -507,6 +539,7 @@ await testAsync('admin cambia el plan al opuesto y actualiza la etiqueta', async
     },
   });
   await t.ctxTest.cargarPlanPremium();
+  await expandirUsuariosAdmin(t);
 
   const fila = t.nodos.listaUsuariosAdmin.hijos.find((hijo) =>
     hijo.classList.contains('premium-pago-item')
@@ -552,6 +585,7 @@ await testAsync('el switch se deshabilita mientras el cambio está en vuelo', as
     },
   });
   await t.ctxTest.cargarPlanPremium();
+  await expandirUsuariosAdmin(t);
 
   const fila = t.nodos.listaUsuariosAdmin.hijos.find((hijo) =>
     hijo.classList.contains('premium-pago-item')
@@ -594,6 +628,7 @@ await testAsync('admin revierte el switch si el cambio de plan falla', async () 
     },
   });
   await t.ctxTest.cargarPlanPremium();
+  await expandirUsuariosAdmin(t);
 
   const fila = t.nodos.listaUsuariosAdmin.hijos.find((hijo) =>
     hijo.classList.contains('premium-pago-item')
@@ -799,6 +834,7 @@ await testAsync('admin elimina un usuario y saca su fila de la lista', async () 
     },
   });
   await t.ctxTest.cargarPlanPremium();
+  await expandirUsuariosAdmin(t);
   t.ctxTest.inicializarModalEliminarUsuario();
 
   const fila = t.nodos.listaUsuariosAdmin.hijos.find((hijo) =>
@@ -867,6 +903,7 @@ await testAsync('admin muestra inline el error del backend al eliminar usuario',
     },
   });
   await t.ctxTest.cargarPlanPremium();
+  await expandirUsuariosAdmin(t);
   t.ctxTest.inicializarModalEliminarUsuario();
 
   const fila = t.nodos.listaUsuariosAdmin.hijos.find((hijo) =>
@@ -906,6 +943,7 @@ await testAsync('el modal de eliminar cierra sin POST con Cancelar, X, backdrop 
     },
   });
   await t.ctxTest.cargarPlanPremium();
+  await expandirUsuariosAdmin(t);
   t.ctxTest.inicializarModalEliminarUsuario();
 
   const fila = t.nodos.listaUsuariosAdmin.hijos.find((hijo) =>
@@ -933,6 +971,350 @@ await testAsync('el modal de eliminar cierra sin POST con Cancelar, X, backdrop 
   assert.ok(
     !t.fetchLog.some((llamada) => llamada.url.includes('/usuarios/eliminar'))
   );
+});
+
+test('premium.html declara secciones colapsables y modal para eliminar grupo', () => {
+  const html = fs.readFileSync(
+    path.join(__dirname, '..', 'pages', 'premium.html'),
+    'utf8'
+  );
+  assert.ok(html.includes('id="toggleUsuariosAdmin"'));
+  assert.ok(html.includes('aria-expanded="false"'));
+  assert.ok(html.includes('aria-controls="contenidoUsuariosAdmin"'));
+  assert.ok(
+    html.includes(
+      'id="contenidoUsuariosAdmin" class="premium-seccion-contenido" hidden'
+    )
+  );
+  assert.ok(html.includes('id="toggleGruposAdmin"'));
+  assert.ok(html.includes('aria-controls="contenidoGruposAdmin"'));
+  assert.ok(
+    html.includes(
+      'id="contenidoGruposAdmin" class="premium-seccion-contenido" hidden'
+    )
+  );
+  assert.ok(html.includes('id="buscarGruposAdmin"'));
+  assert.ok(html.includes('id="botonBuscarGruposAdmin"'));
+  assert.ok(html.includes('id="listaGruposAdmin"'));
+  assert.ok(html.includes('id="estadoGruposAdmin"'));
+  assert.ok(html.includes('id="modalEliminarGrupo"'));
+  assert.ok(html.includes('>Eliminar grupo</h2>'));
+  assert.ok(html.includes('id="mensajeModalEliminarGrupo"'));
+  assert.ok(html.includes('id="botonCancelarEliminarGrupo"'));
+  assert.ok(html.includes('id="botonConfirmarEliminarGrupo"'));
+  assert.ok(html.includes('class="premium-seccion-toggle"'));
+  assert.ok(html.includes('premium-seccion-chevron'));
+});
+
+await testAsync('Usuarios arranca colapsado y se expande cargando la lista', async () => {
+  const planAdmin = { ...planFree(), esAdmin: true };
+  const t = crearContexto({
+    fetch: async (url) => {
+      if (url.includes('/api/plan/pagos')) return respuestaOk({ pagos: [] });
+      if (url.includes('/api/plan/usuarios?')) {
+        return respuestaOk({
+          usuarios: [
+            {
+              id: 'u1',
+              usuario: 'Ana',
+              email: 'ana@test.com',
+              plan: 'premium',
+            },
+          ],
+        });
+      }
+      return respuestaOk(planAdmin);
+    },
+  });
+  await t.ctxTest.cargarPlanPremium();
+
+  assert.equal(t.nodos.contenidoUsuariosAdmin.hidden, true);
+  assert.equal(t.nodos.toggleUsuariosAdmin.getAttribute('aria-expanded'), 'false');
+  assert.ok(!t.fetchLog.some((llamada) => llamada.url.includes('/usuarios?')));
+
+  t.ctxTest.inicializarSeccionesAdminPremium();
+  await t.nodos.toggleUsuariosAdmin.disparar('click');
+
+  assert.equal(t.nodos.contenidoUsuariosAdmin.hidden, false);
+  assert.equal(t.nodos.toggleUsuariosAdmin.getAttribute('aria-expanded'), 'true');
+  const getUsuarios = t.fetchLog.find((llamada) =>
+    llamada.url.includes('/api/plan/usuarios?')
+  );
+  assert.ok(getUsuarios);
+  assert.equal(
+    getUsuarios.url,
+    'http://back.test/api/plan/usuarios?token=tok-plan&q='
+  );
+  assert.ok(
+    textosDe(t.nodos.listaUsuariosAdmin.hijos[0]).includes('ana@test.com')
+  );
+
+  await t.nodos.toggleUsuariosAdmin.disparar('click');
+  assert.equal(t.nodos.contenidoUsuariosAdmin.hidden, true);
+  assert.equal(t.nodos.toggleUsuariosAdmin.getAttribute('aria-expanded'), 'false');
+});
+
+await testAsync('error 409 al eliminar reabre Usuarios si estaba colapsado', async () => {
+  const planAdmin = { ...planFree(), esAdmin: true };
+  const errorBackend = 'El usuario es creador de grupos.';
+  const t = crearContexto({
+    fetch: async (url, init) => {
+      if (url.includes('/api/plan/pagos')) return respuestaOk({ pagos: [] });
+      if (url.includes('/api/plan/usuarios/eliminar') && init.method === 'POST') {
+        return {
+          ok: false,
+          status: 409,
+          json: async () => ({ error: errorBackend }),
+        };
+      }
+      if (url.includes('/api/plan/usuarios?')) {
+        return respuestaOk({
+          usuarios: [
+            {
+              id: 'u1',
+              usuario: 'Ana',
+              email: 'ana@test.com',
+              plan: 'free',
+            },
+          ],
+        });
+      }
+      return respuestaOk(planAdmin);
+    },
+  });
+  await t.ctxTest.cargarPlanPremium();
+  await expandirUsuariosAdmin(t);
+  t.ctxTest.inicializarModalEliminarUsuario();
+
+  const fila = t.nodos.listaUsuariosAdmin.hijos.find((hijo) =>
+    hijo.classList.contains('premium-pago-item')
+  );
+  const botonEliminar = buscarPorClase(fila, 'premium-boton-eliminar');
+  await botonEliminar.disparar('click');
+  await t.nodos.toggleUsuariosAdmin.disparar('click');
+  assert.equal(t.nodos.contenidoUsuariosAdmin.hidden, true);
+
+  await t.nodos.botonConfirmarEliminarUsuario.disparar('click');
+
+  assert.equal(t.nodos.contenidoUsuariosAdmin.hidden, false);
+  assert.equal(t.nodos.toggleUsuariosAdmin.getAttribute('aria-expanded'), 'true');
+  assert.equal(t.nodos.estadoUsuariosAdmin.textContent, errorBackend);
+  const filas = t.nodos.listaUsuariosAdmin.hijos.filter((hijo) =>
+    hijo.classList.contains('premium-pago-item')
+  );
+  assert.equal(filas.length, 1);
+});
+
+await testAsync('Grupos arranca colapsado y carga lista al expandir con buscador', async () => {
+  const planAdmin = { ...planFree(), esAdmin: true };
+  const t = crearContexto({
+    fetch: async (url) => {
+      if (url.includes('/api/plan/pagos')) return respuestaOk({ pagos: [] });
+      if (url.includes('/api/plan/grupos')) {
+        if (url.includes('q=zzz')) return respuestaOk({ grupos: [] });
+        return respuestaOk({
+          grupos: [
+            {
+              id: 'g1',
+              nombre: 'Equipo Azul',
+              owner: '+5491151227864',
+              integrantes: 3,
+              administradores: 2,
+            },
+            {
+              id: 'g2',
+              nombre: 'Familia',
+              owner: '+5491151227865',
+              integrantes: 1,
+              administradores: 1,
+            },
+          ],
+        });
+      }
+      return respuestaOk(planAdmin);
+    },
+  });
+  await t.ctxTest.cargarPlanPremium();
+
+  assert.equal(t.nodos.contenidoGruposAdmin.hidden, true);
+  assert.equal(t.nodos.toggleGruposAdmin.getAttribute('aria-expanded'), 'false');
+  assert.ok(!t.fetchLog.some((llamada) => llamada.url.includes('/plan/grupos')));
+
+  t.ctxTest.inicializarSeccionesAdminPremium();
+  await t.nodos.toggleGruposAdmin.disparar('click');
+
+  assert.equal(t.nodos.contenidoGruposAdmin.hidden, false);
+  assert.equal(t.nodos.toggleGruposAdmin.getAttribute('aria-expanded'), 'true');
+  const getGrupos = t.fetchLog.find((llamada) =>
+    llamada.url.includes('/api/plan/grupos?')
+  );
+  assert.ok(getGrupos);
+  assert.equal(
+    getGrupos.url,
+    'http://back.test/api/plan/grupos?token=tok-plan&q='
+  );
+  const filas = t.nodos.listaGruposAdmin.hijos.filter((hijo) =>
+    hijo.classList.contains('premium-pago-item')
+  );
+  assert.equal(filas.length, 2);
+  assert.ok(textosDe(filas[0]).includes('Equipo Azul'));
+  assert.ok(
+    textosDe(filas[0]).some((texto) => texto.includes('+5491151227864'))
+  );
+  assert.ok(
+    textosDe(filas[0]).some((texto) => texto.includes('3 integrantes'))
+  );
+  assert.ok(
+    textosDe(filas[0]).some((texto) => texto.includes('2 administradores'))
+  );
+  assert.ok(buscarPorClase(filas[0], 'premium-boton-eliminar'));
+
+  t.nodos.buscarGruposAdmin.value = 'zzz';
+  await t.ctxTest.buscarGruposAdminPremium();
+  assert.ok(
+    t.fetchLog.some((llamada) =>
+      llamada.url.endsWith('/api/plan/grupos?token=tok-plan&q=zzz')
+    )
+  );
+  assert.equal(t.nodos.listaGruposAdmin.hijos.length, 1);
+  assert.equal(
+    t.nodos.listaGruposAdmin.hijos[0].textContent,
+    'No hay grupos para mostrar.'
+  );
+
+  await t.nodos.toggleGruposAdmin.disparar('click');
+  assert.equal(t.nodos.contenidoGruposAdmin.hidden, true);
+  assert.equal(t.nodos.toggleGruposAdmin.getAttribute('aria-expanded'), 'false');
+});
+
+await testAsync('Eliminar grupo pide confirmación, hace DELETE y quita la fila', async () => {
+  let deleteReq = null;
+  const planAdmin = { ...planFree(), esAdmin: true };
+  const t = crearContexto({
+    fetch: async (url, init) => {
+      if (url.includes('/api/plan/pagos')) return respuestaOk({ pagos: [] });
+      if (
+        url.includes('/api/plan/grupos/') &&
+        init &&
+        init.method === 'DELETE'
+      ) {
+        deleteReq = { url, init };
+        return respuestaOk({ ok: true });
+      }
+      if (url.includes('/api/plan/grupos')) {
+        return respuestaOk({
+          grupos: [
+            {
+              id: 'g1',
+              nombre: 'Equipo Azul',
+              owner: '+5491151227864',
+              integrantes: 3,
+              administradores: 2,
+            },
+            {
+              id: 'g2',
+              nombre: 'Familia',
+              owner: '+5491151227865',
+              integrantes: 1,
+              administradores: 1,
+            },
+          ],
+        });
+      }
+      return respuestaOk(planAdmin);
+    },
+  });
+  await t.ctxTest.cargarPlanPremium();
+  await expandirGruposAdmin(t);
+  t.ctxTest.inicializarModalEliminarGrupo();
+
+  const fila = t.nodos.listaGruposAdmin.hijos.find((hijo) =>
+    hijo.classList.contains('premium-pago-item')
+  );
+  const botonEliminar = buscarPorClase(fila, 'premium-boton-eliminar');
+  await botonEliminar.disparar('click');
+
+  assert.equal(t.nodos.modalEliminarGrupo.classList.contains('hidden'), false);
+  assert.equal(
+    t.nodos.mensajeModalEliminarGrupo.textContent,
+    '\u00bfEliminar el grupo Equipo Azul? Se borrar\u00e1n tambi\u00e9n sus mensajes.'
+  );
+
+  await t.nodos.botonCancelarEliminarGrupo.disparar('click');
+  assert.equal(t.nodos.modalEliminarGrupo.classList.contains('hidden'), true);
+  assert.equal(deleteReq, null);
+
+  await botonEliminar.disparar('click');
+  await t.nodos.botonConfirmarEliminarGrupo.disparar('click');
+
+  assert.ok(deleteReq);
+  assert.equal(
+    deleteReq.url,
+    'http://back.test/api/plan/grupos/g1?token=tok-plan'
+  );
+  assert.equal(deleteReq.init.method, 'DELETE');
+  assert.equal(deleteReq.init.headers.Authorization, 'Bearer tok-plan');
+  assert.equal(t.nodos.modalEliminarGrupo.classList.contains('hidden'), true);
+  const restantes = t.nodos.listaGruposAdmin.hijos.filter((hijo) =>
+    hijo.classList.contains('premium-pago-item')
+  );
+  assert.equal(restantes.length, 1);
+  assert.ok(!textosDe(restantes[0]).includes('Equipo Azul'));
+  assert.ok(textosDe(restantes[0]).includes('Familia'));
+  assert.equal(t.nodos.estadoGruposAdmin.textContent, 'Grupo eliminado.');
+});
+
+await testAsync('error al eliminar grupo se muestra inline y conserva la fila', async () => {
+  const planAdmin = { ...planFree(), esAdmin: true };
+  const errorBackend = 'No autorizado';
+  const t = crearContexto({
+    fetch: async (url, init) => {
+      if (url.includes('/api/plan/pagos')) return respuestaOk({ pagos: [] });
+      if (
+        url.includes('/api/plan/grupos/') &&
+        init &&
+        init.method === 'DELETE'
+      ) {
+        return {
+          ok: false,
+          status: 403,
+          json: async () => ({ error: errorBackend }),
+        };
+      }
+      if (url.includes('/api/plan/grupos')) {
+        return respuestaOk({
+          grupos: [
+            {
+              id: 'g1',
+              nombre: 'Equipo Azul',
+              owner: '+5491151227864',
+              integrantes: 3,
+              administradores: 2,
+            },
+          ],
+        });
+      }
+      return respuestaOk(planAdmin);
+    },
+  });
+  await t.ctxTest.cargarPlanPremium();
+  await expandirGruposAdmin(t);
+  t.ctxTest.inicializarModalEliminarGrupo();
+
+  const fila = t.nodos.listaGruposAdmin.hijos.find((hijo) =>
+    hijo.classList.contains('premium-pago-item')
+  );
+  const botonEliminar = buscarPorClase(fila, 'premium-boton-eliminar');
+  await botonEliminar.disparar('click');
+  await t.nodos.botonConfirmarEliminarGrupo.disparar('click');
+
+  assert.equal(t.nodos.modalEliminarGrupo.classList.contains('hidden'), true);
+  assert.equal(t.nodos.estadoGruposAdmin.textContent, errorBackend);
+  const filas = t.nodos.listaGruposAdmin.hijos.filter((hijo) =>
+    hijo.classList.contains('premium-pago-item')
+  );
+  assert.equal(filas.length, 1);
+  assert.ok(textosDe(filas[0]).includes('Equipo Azul'));
 });
 
 }

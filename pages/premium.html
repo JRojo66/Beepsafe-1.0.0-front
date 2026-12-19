@@ -109,13 +109,37 @@
                 <ul id="listaPagosPremium" class="premium-pagos"></ul>
                 <p id="estadoAdminPremium" class="premium-mensaje" role="status" aria-live="polite"></p>
 
-                <h3 class="premium-pago-usuario">Usuarios</h3>
-                <div class="premium-usuarios-busqueda">
-                    <input id="buscarUsuariosAdmin" class="premium-input" type="search" placeholder="Buscar por nombre, email o teléfono" aria-label="Buscar usuarios" />
-                    <button id="botonBuscarUsuariosAdmin" class="premium-boton premium-boton-chico" type="button">Buscar</button>
+                <h3 class="premium-pago-usuario">
+                    <button id="toggleUsuariosAdmin" class="premium-seccion-toggle" type="button" aria-expanded="false" aria-controls="contenidoUsuariosAdmin">
+                        <span>Usuarios</span>
+                        <i class="fa fa-chevron-down premium-seccion-chevron" aria-hidden="true"></i>
+                    </button>
+                </h3>
+                <div id="contenidoUsuariosAdmin" class="premium-seccion-contenido" hidden>
+                    <label class="premium-etiqueta" for="buscarUsuariosAdmin">Buscar usuario</label>
+                    <div class="premium-usuarios-busqueda">
+                        <input id="buscarUsuariosAdmin" class="premium-input" type="search" placeholder="Buscar por nombre, email o teléfono" aria-label="Buscar usuarios" />
+                        <button id="botonBuscarUsuariosAdmin" class="premium-boton premium-boton-chico" type="button">Buscar</button>
+                    </div>
+                    <ul id="listaUsuariosAdmin" class="premium-pagos"></ul>
+                    <p id="estadoUsuariosAdmin" class="premium-mensaje" role="status" aria-live="polite"></p>
                 </div>
-                <ul id="listaUsuariosAdmin" class="premium-pagos"></ul>
-                <p id="estadoUsuariosAdmin" class="premium-mensaje" role="status" aria-live="polite"></p>
+
+                <h3 class="premium-pago-usuario">
+                    <button id="toggleGruposAdmin" class="premium-seccion-toggle" type="button" aria-expanded="false" aria-controls="contenidoGruposAdmin">
+                        <span>Grupos</span>
+                        <i class="fa fa-chevron-down premium-seccion-chevron" aria-hidden="true"></i>
+                    </button>
+                </h3>
+                <div id="contenidoGruposAdmin" class="premium-seccion-contenido" hidden>
+                    <label class="premium-etiqueta" for="buscarGruposAdmin">Buscar grupo</label>
+                    <div class="premium-usuarios-busqueda">
+                        <input id="buscarGruposAdmin" class="premium-input" type="search" placeholder="Buscar grupos por nombre" aria-label="Buscar grupos" />
+                        <button id="botonBuscarGruposAdmin" class="premium-boton premium-boton-chico" type="button">Buscar</button>
+                    </div>
+                    <ul id="listaGruposAdmin" class="premium-pagos"></ul>
+                    <p id="estadoGruposAdmin" class="premium-mensaje" role="status" aria-live="polite"></p>
+                </div>
             </section>
         </div>
 
@@ -143,6 +167,18 @@
             <div class="modal-buttons">
                 <button id="botonCancelarEliminarUsuario" class="modal-btn cancelar" type="button">Cancelar</button>
                 <button id="botonConfirmarEliminarUsuario" class="modal-btn confirmar" type="button">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalEliminarGrupo" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tituloModalEliminarGrupo">
+        <div class="modal-content modal-confirmacion">
+            <button id="botonCerrarModalEliminarGrupo" class="modal-cerrar" type="button" aria-label="Cerrar">&times;</button>
+            <h2 id="tituloModalEliminarGrupo" class="modal-titulo">Eliminar grupo</h2>
+            <p id="mensajeModalEliminarGrupo" class="modal-texto"></p>
+            <div class="modal-buttons">
+                <button id="botonCancelarEliminarGrupo" class="modal-btn cancelar" type="button">Cancelar</button>
+                <button id="botonConfirmarEliminarGrupo" class="modal-btn confirmar" type="button">Eliminar</button>
             </div>
         </div>
     </div>

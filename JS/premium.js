@@ -16,6 +16,7 @@ let planPremiumActual = null;
 let pagosPremiumCargados = false;
 let datosCuentaIniciales = {};
 let usuariosAdminActuales = [];
+let usuariosAdminExpandido = false;
 let usuarioPendienteEliminar = null;
 let modalEliminarUsuario = null;
 let mensajeModalEliminarUsuario = null;
@@ -23,6 +24,16 @@ let confirmarEliminarUsuarioBoton = null;
 let cerrarModalEliminarUsuarioBoton = null;
 let cancelarEliminarUsuarioBoton = null;
 let modalEliminarUsuarioInicializado = false;
+let seccionesAdminInicializadas = false;
+let gruposAdminActuales = [];
+let gruposAdminExpandido = false;
+let grupoPendienteEliminar = null;
+let modalEliminarGrupo = null;
+let mensajeModalEliminarGrupo = null;
+let confirmarEliminarGrupoBoton = null;
+let cerrarModalEliminarGrupoBoton = null;
+let cancelarEliminarGrupoBoton = null;
+let modalEliminarGrupoInicializado = false;
 
 const CAMPOS_CUENTA = {
   name: "cuentaNombre",
@@ -253,7 +264,7 @@ async function cargarPlanPremium() {
     renderizarPlanPremium(datos);
     if (estado) estado.textContent = "";
     if (planPremiumActual && planPremiumActual.esAdmin) {
-      await Promise.all([cargarPagosPremium(), cargarUsuariosAdminPremium("")]);
+      await cargarPagosPremium();
     }
     return planPremiumActual;
   } catch (err) {
@@ -341,25 +352,14 @@ function inicializarPremium() {
   const transferi = document.getElementById("botonYaTransferi");
   const formDatos = document.getElementById("formDatosCuenta");
   const formPassword = document.getElementById("formPassword");
-  const buscarUsuarios = document.getElementById("buscarUsuariosAdmin");
-  const botonBuscarUsuarios = document.getElementById("botonBuscarUsuariosAdmin");
   inicializarModalEliminarUsuario();
+  inicializarModalEliminarGrupo();
+  inicializarSeccionesAdminPremium();
   if (pasar) pasar.addEventListener("click", abrirPagoPremium);
   if (transferi) transferi.addEventListener("click", registrarPagoPremium);
   if (formDatos) formDatos.addEventListener("submit", guardarDatosCuenta);
   if (formPassword) {
     formPassword.addEventListener("submit", cambiarPasswordPremium);
-  }
-  if (botonBuscarUsuarios) {
-    botonBuscarUsuarios.addEventListener("click", buscarUsuariosAdminPremium);
-  }
-  if (buscarUsuarios) {
-    buscarUsuarios.addEventListener("keydown", (evento) => {
-      if (evento && evento.key === "Enter") {
-        if (typeof evento.preventDefault === "function") evento.preventDefault();
-        buscarUsuariosAdminPremium();
-      }
-    });
   }
   mostrarPrecioPremium();
   cargarPlanPremium();
@@ -652,6 +652,72 @@ function urlUsuariosAdminPremium(q) {
   return `${ROOT_URL}/api/plan/usuarios?${partes.join("&")}`;
 }
 
+function actualizarSeccionUsuariosAdmin(expandido) {
+  usuariosAdminExpandido = Boolean(expandido);
+  const toggle = document.getElementById("toggleUsuariosAdmin");
+  const contenido = document.getElementById("contenidoUsuariosAdmin");
+  if (toggle) toggle.setAttribute("aria-expanded", String(usuariosAdminExpandido));
+  if (contenido) contenido.hidden = !usuariosAdminExpandido;
+}
+
+function asegurarUsuariosAdminVisibles() {
+  const contenido = document.getElementById("contenidoUsuariosAdmin");
+  if (!usuariosAdminExpandido || (contenido && contenido.hidden)) {
+    actualizarSeccionUsuariosAdmin(true);
+  }
+}
+
+function mostrarEstadoUsuariosAdmin(mensaje) {
+  asegurarUsuariosAdminVisibles();
+  const estado = document.getElementById("estadoUsuariosAdmin");
+  if (estado) estado.textContent = mensaje;
+}
+
+async function alternarUsuariosAdmin() {
+  const expandir = !usuariosAdminExpandido;
+  actualizarSeccionUsuariosAdmin(expandir);
+  if (!expandir) return null;
+  const input = document.getElementById("buscarUsuariosAdmin");
+  return cargarUsuariosAdminPremium(input ? String(input.value || "").trim() : "");
+}
+
+function urlGruposAdminPremium(q) {
+  const token = tokenPremium();
+  const partes = [];
+  if (token) partes.push(`token=${encodeURIComponent(token)}`);
+  partes.push(`q=${encodeURIComponent(q || "")}`);
+  return `${ROOT_URL}/api/plan/grupos?${partes.join("&")}`;
+}
+
+function actualizarSeccionGruposAdmin(expandido) {
+  gruposAdminExpandido = Boolean(expandido);
+  const toggle = document.getElementById("toggleGruposAdmin");
+  const contenido = document.getElementById("contenidoGruposAdmin");
+  if (toggle) toggle.setAttribute("aria-expanded", String(gruposAdminExpandido));
+  if (contenido) contenido.hidden = !gruposAdminExpandido;
+}
+
+function asegurarGruposAdminVisibles() {
+  const contenido = document.getElementById("contenidoGruposAdmin");
+  if (!gruposAdminExpandido || (contenido && contenido.hidden)) {
+    actualizarSeccionGruposAdmin(true);
+  }
+}
+
+function mostrarEstadoGruposAdmin(mensaje) {
+  asegurarGruposAdminVisibles();
+  const estado = document.getElementById("estadoGruposAdmin");
+  if (estado) estado.textContent = mensaje;
+}
+
+async function alternarGruposAdmin() {
+  const expandir = !gruposAdminExpandido;
+  actualizarSeccionGruposAdmin(expandir);
+  if (!expandir) return null;
+  const input = document.getElementById("buscarGruposAdmin");
+  return cargarGruposAdminPremium(input ? String(input.value || "").trim() : "");
+}
+
 function renderizarUsuariosAdmin(usuarios) {
   const lista = document.getElementById("listaUsuariosAdmin");
   if (!lista) return;
@@ -737,7 +803,7 @@ async function cargarUsuariosAdminPremium(q = "") {
       const error =
         (datos && (datos.error || datos.message)) ||
         "No se pudieron cargar los usuarios.";
-      if (estado) estado.textContent = error;
+      mostrarEstadoUsuariosAdmin(error);
       return [];
     }
     const usuarios =
@@ -746,7 +812,7 @@ async function cargarUsuariosAdminPremium(q = "") {
     if (estado) estado.textContent = "";
     return usuarios;
   } catch (err) {
-    if (estado) estado.textContent = "No se pudieron cargar los usuarios.";
+    mostrarEstadoUsuariosAdmin("No se pudieron cargar los usuarios.");
     return [];
   }
 }
@@ -754,6 +820,158 @@ async function cargarUsuariosAdminPremium(q = "") {
 function buscarUsuariosAdminPremium() {
   const input = document.getElementById("buscarUsuariosAdmin");
   return cargarUsuariosAdminPremium(input ? String(input.value || "").trim() : "");
+}
+
+function renderizarGruposAdmin(grupos) {
+  const lista = document.getElementById("listaGruposAdmin");
+  if (!lista) return;
+  lista.innerHTML = "";
+  const items = Array.isArray(grupos) ? grupos : [];
+  gruposAdminActuales = items.slice();
+  if (items.length === 0) {
+    const vacio = document.createElement("li");
+    vacio.className = "premium-pago-vacio";
+    vacio.textContent = "No hay grupos para mostrar.";
+    lista.appendChild(vacio);
+    return;
+  }
+  for (const grupo of items) {
+    if (!grupo || typeof grupo !== "object") continue;
+    const item = document.createElement("li");
+    item.className = "premium-pago-item premium-grupo-item";
+    const datos = document.createElement("div");
+    datos.className = "premium-pago-datos premium-grupo-datos";
+    const nombre = grupo.nombre || grupo.name || "Grupo";
+    datos.appendChild(
+      crearTextoPremium(
+        "premium-pago-usuario premium-grupo-nombre",
+        nombre,
+        "strong"
+      )
+    );
+    datos.appendChild(
+      crearTextoPremium(
+        "premium-pago-email premium-grupo-owner",
+        `Owner: ${grupo.owner || "Sin owner"}`,
+        "span"
+      )
+    );
+    const integrantes = Number.isFinite(Number(grupo.integrantes))
+      ? Number(grupo.integrantes)
+      : 0;
+    const administradores = Number.isFinite(Number(grupo.administradores))
+      ? Number(grupo.administradores)
+      : 0;
+    const integrantesTexto = `${integrantes} ${
+      integrantes === 1 ? "integrante" : "integrantes"
+    }`;
+    const administradoresTexto = `${administradores} ${
+      administradores === 1 ? "administrador" : "administradores"
+    }`;
+    datos.appendChild(
+      crearTextoPremium(
+        "premium-pago-referencia premium-grupo-conteos",
+        `${integrantesTexto} \u00b7 ${administradoresTexto}`,
+        "span"
+      )
+    );
+
+    const acciones = document.createElement("div");
+    acciones.className = "premium-pago-acciones premium-grupo-acciones";
+    const botonEliminar = document.createElement("button");
+    botonEliminar.type = "button";
+    botonEliminar.className =
+      "premium-boton premium-boton-chico premium-boton-eliminar";
+    botonEliminar.textContent = "Eliminar";
+    botonEliminar.setAttribute("aria-label", `Eliminar grupo ${nombre}`);
+    botonEliminar.addEventListener("click", () =>
+      abrirModalEliminarGrupo(grupo)
+    );
+    acciones.appendChild(botonEliminar);
+
+    item.appendChild(datos);
+    item.appendChild(acciones);
+    lista.appendChild(item);
+  }
+}
+
+async function cargarGruposAdminPremium(q = "") {
+  if (!planPremiumActual || !planPremiumActual.esAdmin) return [];
+  const estado = document.getElementById("estadoGruposAdmin");
+  if (estado) estado.textContent = "Cargando grupos...";
+  const token = tokenPremium();
+  try {
+    const respuesta = await fetch(urlGruposAdminPremium(q), {
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    let datos = null;
+    try {
+      datos = await respuesta.json();
+    } catch (err) {
+      datos = null;
+    }
+    if (!respuesta.ok) {
+      const error =
+        (datos && (datos.error || datos.message)) ||
+        "No se pudieron cargar los grupos.";
+      mostrarEstadoGruposAdmin(error);
+      return [];
+    }
+    const grupos = datos && Array.isArray(datos.grupos) ? datos.grupos : [];
+    renderizarGruposAdmin(grupos);
+    if (estado) estado.textContent = "";
+    return grupos;
+  } catch (err) {
+    mostrarEstadoGruposAdmin("No se pudieron cargar los grupos.");
+    return [];
+  }
+}
+
+function buscarGruposAdminPremium() {
+  const input = document.getElementById("buscarGruposAdmin");
+  return cargarGruposAdminPremium(input ? String(input.value || "").trim() : "");
+}
+
+function inicializarSeccionesAdminPremium() {
+  if (seccionesAdminInicializadas) return;
+  const toggleUsuarios = document.getElementById("toggleUsuariosAdmin");
+  const toggleGrupos = document.getElementById("toggleGruposAdmin");
+  const buscarUsuarios = document.getElementById("buscarUsuariosAdmin");
+  const botonBuscarUsuarios = document.getElementById("botonBuscarUsuariosAdmin");
+  const buscarGrupos = document.getElementById("buscarGruposAdmin");
+  const botonBuscarGrupos = document.getElementById("botonBuscarGruposAdmin");
+  if (toggleUsuarios) {
+    toggleUsuarios.addEventListener("click", alternarUsuariosAdmin);
+  }
+  if (toggleGrupos) {
+    toggleGrupos.addEventListener("click", alternarGruposAdmin);
+  }
+  if (botonBuscarUsuarios) {
+    botonBuscarUsuarios.addEventListener("click", buscarUsuariosAdminPremium);
+  }
+  if (buscarUsuarios) {
+    buscarUsuarios.addEventListener("keydown", (evento) => {
+      if (evento && evento.key === "Enter") {
+        if (typeof evento.preventDefault === "function") evento.preventDefault();
+        buscarUsuariosAdminPremium();
+      }
+    });
+  }
+  if (botonBuscarGrupos) {
+    botonBuscarGrupos.addEventListener("click", buscarGruposAdminPremium);
+  }
+  if (buscarGrupos) {
+    buscarGrupos.addEventListener("keydown", (evento) => {
+      if (evento && evento.key === "Enter") {
+        if (typeof evento.preventDefault === "function") evento.preventDefault();
+        buscarGruposAdminPremium();
+      }
+    });
+  }
+  actualizarSeccionUsuariosAdmin(false);
+  actualizarSeccionGruposAdmin(false);
+  seccionesAdminInicializadas = true;
 }
 
 function inicializarModalEliminarUsuario() {
@@ -835,7 +1053,7 @@ async function confirmarEliminarUsuario() {
         (datos && (datos.error || datos.message)) ||
         "No se pudo eliminar el usuario.";
       cerrarModalEliminarUsuario();
-      if (estado) estado.textContent = error;
+      mostrarEstadoUsuariosAdmin(error);
       return null;
     }
     cerrarModalEliminarUsuario();
@@ -847,7 +1065,107 @@ async function confirmarEliminarUsuario() {
     return datos;
   } catch (err) {
     cerrarModalEliminarUsuario();
-    if (estado) estado.textContent = "No se pudo eliminar el usuario.";
+    mostrarEstadoUsuariosAdmin("No se pudo eliminar el usuario.");
+    return null;
+  } finally {
+    if (boton) boton.disabled = false;
+  }
+}
+
+function inicializarModalEliminarGrupo() {
+  if (modalEliminarGrupoInicializado) return;
+  modalEliminarGrupo = document.getElementById("modalEliminarGrupo");
+  if (!modalEliminarGrupo) return;
+  modalEliminarGrupoInicializado = true;
+  mensajeModalEliminarGrupo = document.getElementById("mensajeModalEliminarGrupo");
+  confirmarEliminarGrupoBoton = document.getElementById("botonConfirmarEliminarGrupo");
+  cerrarModalEliminarGrupoBoton = document.getElementById("botonCerrarModalEliminarGrupo");
+  cancelarEliminarGrupoBoton = document.getElementById("botonCancelarEliminarGrupo");
+  if (confirmarEliminarGrupoBoton) {
+    confirmarEliminarGrupoBoton.addEventListener("click", confirmarEliminarGrupo);
+  }
+  if (cerrarModalEliminarGrupoBoton) {
+    cerrarModalEliminarGrupoBoton.addEventListener("click", cerrarModalEliminarGrupo);
+  }
+  if (cancelarEliminarGrupoBoton) {
+    cancelarEliminarGrupoBoton.addEventListener("click", cerrarModalEliminarGrupo);
+  }
+  modalEliminarGrupo.addEventListener("click", (evento) => {
+    if (evento && evento.target === modalEliminarGrupo) cerrarModalEliminarGrupo();
+  });
+  document.addEventListener("keydown", (evento) => {
+    if (evento && evento.key === "Escape") {
+      if (!modalEliminarGrupo.classList.contains("hidden")) {
+        cerrarModalEliminarGrupo();
+      }
+    }
+  });
+}
+
+function abrirModalEliminarGrupo(grupo) {
+  if (!grupo || !grupo.id) return;
+  grupoPendienteEliminar = grupo;
+  const nombre = grupo.nombre || grupo.name || "Grupo";
+  if (mensajeModalEliminarGrupo) {
+    mensajeModalEliminarGrupo.textContent =
+      `\u00bfEliminar el grupo ${nombre}? Se borrar\u00e1n tambi\u00e9n sus mensajes.`;
+  }
+  if (confirmarEliminarGrupoBoton) confirmarEliminarGrupoBoton.disabled = false;
+  if (modalEliminarGrupo) modalEliminarGrupo.classList.remove("hidden");
+  if (confirmarEliminarGrupoBoton && typeof confirmarEliminarGrupoBoton.focus === "function") {
+    confirmarEliminarGrupoBoton.focus();
+  }
+}
+
+function cerrarModalEliminarGrupo() {
+  grupoPendienteEliminar = null;
+  if (confirmarEliminarGrupoBoton) confirmarEliminarGrupoBoton.disabled = false;
+  if (modalEliminarGrupo) modalEliminarGrupo.classList.add("hidden");
+}
+
+async function confirmarEliminarGrupo() {
+  const grupo = grupoPendienteEliminar;
+  if (!grupo || !grupo.id) {
+    cerrarModalEliminarGrupo();
+    return null;
+  }
+  const estado = document.getElementById("estadoGruposAdmin");
+  const boton = confirmarEliminarGrupoBoton;
+  if (boton) boton.disabled = true;
+  try {
+    const respuesta = await fetch(
+      urlPlanPremium(`/grupos/${encodeURIComponent(grupo.id)}`),
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${tokenPremium()}`,
+        },
+      }
+    );
+    let datos = null;
+    try {
+      datos = await respuesta.json();
+    } catch (err) {
+      datos = null;
+    }
+    if (!respuesta.ok) {
+      const error =
+        (datos && (datos.error || datos.message)) ||
+        "No se pudo eliminar el grupo.";
+      cerrarModalEliminarGrupo();
+      mostrarEstadoGruposAdmin(error);
+      return null;
+    }
+    cerrarModalEliminarGrupo();
+    gruposAdminActuales = gruposAdminActuales.filter(
+      (actual) => actual !== grupo && !(actual && actual.id === grupo.id)
+    );
+    renderizarGruposAdmin(gruposAdminActuales);
+    if (estado) estado.textContent = "Grupo eliminado.";
+    return datos;
+  } catch (err) {
+    cerrarModalEliminarGrupo();
+    mostrarEstadoGruposAdmin("No se pudo eliminar el grupo.");
     return null;
   } finally {
     if (boton) boton.disabled = false;

@@ -6017,6 +6017,39 @@ body.inicio-pagina .cuotaBadge {
   color: rgba(255, 255, 255, 0.45);
 }
 
+.premium-seccion-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.premium-seccion-toggle:hover,
+.premium-seccion-toggle:focus-visible {
+  color: var(--color-principal);
+  outline: none;
+}
+
+.premium-seccion-chevron {
+  transition: transform 0.15s ease;
+}
+
+.premium-seccion-toggle[aria-expanded="true"] .premium-seccion-chevron {
+  transform: rotate(180deg);
+}
+
+.premium-seccion-contenido[hidden] {
+  display: none;
+}
+
 .premium-pago-acciones {
   display: flex;
   flex-direction: column;
@@ -6033,6 +6066,10 @@ body.inicio-pagina .cuotaBadge {
   flex-direction: row;
   align-items: center;
   gap: 8px;
+}
+
+.premium-grupo-conteos {
+  display: block;
 }
 
 .premium-usuarios-busqueda {
