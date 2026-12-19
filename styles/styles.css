@@ -5486,6 +5486,10 @@ color: white;
   font-weight: 600;
 }
 
+.premium-tabla thead th {
+  text-transform: none;
+}
+
 .premium-tabla tbody td {
   color: var(--color-principal);
 }
