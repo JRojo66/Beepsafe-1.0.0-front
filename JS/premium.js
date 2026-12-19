@@ -245,7 +245,7 @@ async function cargarPlanPremium() {
     renderizarPlanPremium(datos);
     if (estado) estado.textContent = "";
     if (planPremiumActual && planPremiumActual.esAdmin) {
-      await cargarPagosPremium();
+      await Promise.all([cargarPagosPremium(), cargarUsuariosAdminPremium("")]);
     }
     return planPremiumActual;
   } catch (err) {
@@ -333,11 +333,24 @@ function inicializarPremium() {
   const transferi = document.getElementById("botonYaTransferi");
   const formDatos = document.getElementById("formDatosCuenta");
   const formPassword = document.getElementById("formPassword");
+  const buscarUsuarios = document.getElementById("buscarUsuariosAdmin");
+  const botonBuscarUsuarios = document.getElementById("botonBuscarUsuariosAdmin");
   if (pasar) pasar.addEventListener("click", abrirPagoPremium);
   if (transferi) transferi.addEventListener("click", registrarPagoPremium);
   if (formDatos) formDatos.addEventListener("submit", guardarDatosCuenta);
   if (formPassword) {
     formPassword.addEventListener("submit", cambiarPasswordPremium);
+  }
+  if (botonBuscarUsuarios) {
+    botonBuscarUsuarios.addEventListener("click", buscarUsuariosAdminPremium);
+  }
+  if (buscarUsuarios) {
+    buscarUsuarios.addEventListener("keydown", (evento) => {
+      if (evento && evento.key === "Enter") {
+        if (typeof evento.preventDefault === "function") evento.preventDefault();
+        buscarUsuariosAdminPremium();
+      }
+    });
   }
   mostrarPrecioPremium();
   cargarPlanPremium();
@@ -617,3 +630,159 @@ document.addEventListener('click', (evento) => {
       : null;
   if (icono) toggleOjoPremium(icono);
 });
+
+function textoPlanUsuarioAdmin(plan) {
+  return plan === "premium" ? "Premium" : "Gratis";
+}
+
+function urlUsuariosAdminPremium(q) {
+  const token = tokenPremium();
+  const partes = [];
+  if (token) partes.push(`token=${encodeURIComponent(token)}`);
+  partes.push(`q=${encodeURIComponent(q || "")}`);
+  return `${ROOT_URL}/api/plan/usuarios?${partes.join("&")}`;
+}
+
+function renderizarUsuariosAdmin(usuarios) {
+  const lista = document.getElementById("listaUsuariosAdmin");
+  if (!lista) return;
+  lista.innerHTML = "";
+  const items = Array.isArray(usuarios) ? usuarios : [];
+  if (items.length === 0) {
+    const vacio = document.createElement("li");
+    vacio.className = "premium-pago-vacio";
+    vacio.textContent = "No hay usuarios para mostrar.";
+    lista.appendChild(vacio);
+    return;
+  }
+  for (const usuario of items) {
+    if (!usuario || typeof usuario !== "object") continue;
+    const item = document.createElement("li");
+    item.className = "premium-pago-item";
+    const datos = document.createElement("div");
+    datos.className = "premium-pago-datos";
+    datos.appendChild(
+      crearTextoPremium(
+        "premium-pago-usuario",
+        usuario.usuario || usuario.nombre || usuario.name || "Usuario",
+        "strong"
+      )
+    );
+    datos.appendChild(
+      crearTextoPremium("premium-pago-email", usuario.email || "", "span")
+    );
+    const etiqueta = crearTextoPremium(
+      "premium-pago-referencia premium-plan-actual",
+      textoPlanUsuarioAdmin(usuario.plan),
+      "span"
+    );
+    datos.appendChild(etiqueta);
+
+    const acciones = document.createElement("div");
+    acciones.className = "premium-pago-acciones";
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "premium-switch";
+    boton.setAttribute("role", "switch");
+    boton.setAttribute("aria-checked", String(usuario.plan === "premium"));
+    boton.setAttribute("aria-label", `Cambiar plan de ${usuario.email || ""}`);
+    boton.addEventListener("click", () =>
+      cambiarPlanUsuarioAdmin(usuario, boton, etiqueta)
+    );
+    acciones.appendChild(boton);
+    item.appendChild(datos);
+    item.appendChild(acciones);
+    lista.appendChild(item);
+  }
+}
+
+async function cargarUsuariosAdminPremium(q = "") {
+  if (!planPremiumActual || !planPremiumActual.esAdmin) return [];
+  const estado = document.getElementById("estadoUsuariosAdmin");
+  if (estado) estado.textContent = "Cargando usuarios...";
+  const token = tokenPremium();
+  try {
+    const respuesta = await fetch(urlUsuariosAdminPremium(q), {
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    let datos = null;
+    try {
+      datos = await respuesta.json();
+    } catch (err) {
+      datos = null;
+    }
+    if (!respuesta.ok) {
+      const error =
+        (datos && (datos.error || datos.message)) ||
+        "No se pudieron cargar los usuarios.";
+      if (estado) estado.textContent = error;
+      return [];
+    }
+    const usuarios =
+      datos && Array.isArray(datos.usuarios) ? datos.usuarios : [];
+    renderizarUsuariosAdmin(usuarios);
+    if (estado) estado.textContent = "";
+    return usuarios;
+  } catch (err) {
+    if (estado) estado.textContent = "No se pudieron cargar los usuarios.";
+    return [];
+  }
+}
+
+function buscarUsuariosAdminPremium() {
+  const input = document.getElementById("buscarUsuariosAdmin");
+  return cargarUsuariosAdminPremium(input ? String(input.value || "").trim() : "");
+}
+
+async function cambiarPlanUsuarioAdmin(usuario, boton, etiqueta) {
+  if (!usuario || !usuario.email) return null;
+  const eraPremium = usuario.plan === "premium";
+  const planNuevo = eraPremium ? "free" : "premium";
+  const estado = document.getElementById("estadoUsuariosAdmin");
+  if (boton) {
+    boton.disabled = true;
+    boton.setAttribute("aria-checked", String(planNuevo === "premium"));
+  }
+  if (estado) estado.textContent = "Cambiando plan...";
+  try {
+    const respuesta = await fetch(urlPlanPremium("/usuarios/plan"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokenPremium()}`,
+      },
+      body: JSON.stringify({ email: usuario.email, plan: planNuevo }),
+    });
+    let datos = null;
+    try {
+      datos = await respuesta.json();
+    } catch (err) {
+      datos = null;
+    }
+    if (!respuesta.ok) {
+      if (boton) boton.setAttribute("aria-checked", String(eraPremium));
+      if (estado) {
+        estado.textContent =
+          (datos && (datos.error || datos.message)) ||
+          "No se pudo cambiar el plan.";
+      }
+      return null;
+    }
+    const planFinal =
+      datos && (datos.plan === "premium" || datos.plan === "free")
+        ? datos.plan
+        : planNuevo;
+    usuario.plan = planFinal;
+    if (boton) boton.setAttribute("aria-checked", String(planFinal === "premium"));
+    if (etiqueta) etiqueta.textContent = textoPlanUsuarioAdmin(planFinal);
+    if (estado) estado.textContent = "Plan actualizado.";
+    return datos;
+  } catch (err) {
+    if (boton) boton.setAttribute("aria-checked", String(eraPremium));
+    if (estado) estado.textContent = "No se pudo cambiar el plan.";
+    return null;
+  } finally {
+    if (boton) boton.disabled = false;
+  }
+}

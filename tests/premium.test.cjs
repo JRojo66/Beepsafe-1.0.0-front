@@ -10,7 +10,8 @@ const EXPORTS = `;globalThis.__test = {
   cargarPlanPremium, cargarPagosPremium,
   registrarPagoPremium, activarPremium, inicializarPremium,
   abrirPagoPremium, cargarDatosCuentaPremium, guardarDatosCuenta,
-  cambiarPasswordPremium,
+  cambiarPasswordPremium, cargarUsuariosAdminPremium,
+  buscarUsuariosAdminPremium, cambiarPlanUsuarioAdmin,
 };`;
 
 let pasados = 0;
@@ -123,6 +124,11 @@ function crearContexto(opciones = {}) {
     mensajeDatosCuenta: crearNodo(),
     passwordActual: crearNodo({ tagName: 'INPUT', value: '' }),
     passwordNueva: crearNodo({ tagName: 'INPUT', value: '' }),
+    passwordNueva2: crearNodo({ tagName: 'INPUT', value: '' }),
+    buscarUsuariosAdmin: crearNodo({ tagName: 'INPUT', value: '' }),
+    botonBuscarUsuariosAdmin: crearNodo({ tagName: 'BUTTON' }),
+    listaUsuariosAdmin: crearNodo({ tagName: 'UL' }),
+    estadoUsuariosAdmin: crearNodo(),
     formPassword: crearNodo({ tagName: 'FORM' }),
     botonCambiarPassword: crearNodo({ tagName: 'BUTTON' }),
     mensajePassword: crearNodo(),
@@ -226,6 +232,13 @@ test('premium.html declara plan, límites, aviso y pago', () => {
   assert.ok(html.includes('id="botonPasarPremium"'));
   assert.ok(html.includes('id="botonYaTransferi"'));
   assert.ok(html.includes('id="seccionAdminPremium"'));
+  assert.ok(html.includes('id="buscarUsuariosAdmin"'));
+  assert.ok(html.includes('id="botonBuscarUsuariosAdmin"'));
+  assert.ok(html.includes('id="listaUsuariosAdmin"'));
+  assert.ok(html.includes('id="estadoUsuariosAdmin"'));
+  assert.ok(
+    html.includes('placeholder="Buscar por nombre, email o teléfono"')
+  );
   assert.ok(html.includes('id="formDatosCuenta"'));
   assert.ok(html.includes('id="cuentaNombre"'));
   assert.ok(html.includes('id="cuentaApellido"'));
@@ -388,6 +401,190 @@ await testAsync('cambiar contraseña hace PATCH con actual y nueva', async () =>
   assert.equal(t.nodos.mensajePassword.textContent, 'Contraseña actualizada');
   assert.equal(t.nodos.passwordActual.value, '');
   assert.equal(t.nodos.passwordNueva.value, '');
+});
+
+await testAsync('admin carga y busca usuarios con q', async () => {
+  const planAdmin = { ...planFree(), esAdmin: true };
+  const t = crearContexto({
+    fetch: async (url) => {
+      if (url.includes('/api/plan/pagos')) return respuestaOk({ pagos: [] });
+      if (url.includes('/api/plan/usuarios/plan')) return respuestaOk({});
+      if (url.includes('/api/plan/usuarios')) {
+        return respuestaOk({
+          usuarios: [
+            {
+              id: 'u1',
+              usuario: 'Ana Perez',
+              email: 'ana@test.com',
+              phone: '+5491151227864',
+              plan: 'premium',
+            },
+            {
+              id: 'u2',
+              usuario: 'Beto',
+              email: 'beto@test.com',
+              plan: 'free',
+            },
+          ],
+        });
+      }
+      return respuestaOk(planAdmin);
+    },
+  });
+  await t.ctxTest.cargarPlanPremium();
+
+  const lista = t.nodos.listaUsuariosAdmin;
+  const filas = lista.hijos.filter((hijo) =>
+    hijo.classList.contains('premium-pago-item')
+  );
+  assert.equal(filas.length, 2);
+  assert.ok(textosDe(filas[0]).includes('Ana Perez'));
+  assert.ok(textosDe(filas[0]).includes('ana@test.com'));
+  assert.ok(textosDe(filas[0]).includes('Premium'));
+  assert.ok(textosDe(filas[1]).includes('Beto'));
+  assert.ok(textosDe(filas[1]).includes('Gratis'));
+  const switchPremium = buscarPorClase(filas[0], 'premium-switch');
+  const switchGratis = buscarPorClase(filas[1], 'premium-switch');
+  assert.equal(switchPremium.getAttribute('role'), 'switch');
+  assert.equal(switchPremium.getAttribute('aria-checked'), 'true');
+  assert.equal(switchPremium.getAttribute('aria-label'), 'Cambiar plan de ana@test.com');
+  assert.equal(switchGratis.getAttribute('aria-checked'), 'false');
+  assert.equal(
+    t.fetchLog.find((l) => l.url.includes('/api/plan/usuarios?')).url,
+    'http://back.test/api/plan/usuarios?token=tok-plan&q='
+  );
+
+  t.nodos.buscarUsuariosAdmin.value = 'ana';
+  await t.ctxTest.buscarUsuariosAdminPremium();
+  assert.ok(
+    t.fetchLog.some((l) => l.url.endsWith('/api/plan/usuarios?token=tok-plan&q=ana'))
+  );
+});
+
+await testAsync('admin cambia el plan al opuesto y actualiza la etiqueta', async () => {
+  let post = null;
+  const planAdmin = { ...planFree(), esAdmin: true };
+  const t = crearContexto({
+    fetch: async (url, init) => {
+      if (url.includes('/api/plan/pagos')) return respuestaOk({ pagos: [] });
+      if (url.includes('/api/plan/usuarios/plan') && init.method === 'POST') {
+        post = { url, init };
+        return respuestaOk({ ok: true, email: 'ana@test.com', plan: 'premium' });
+      }
+      if (url.includes('/api/plan/usuarios')) {
+        return respuestaOk({
+          usuarios: [
+            {
+              id: 'u1',
+              usuario: 'Ana',
+              email: 'ana@test.com',
+              plan: 'free',
+            },
+          ],
+        });
+      }
+      return respuestaOk(planAdmin);
+    },
+  });
+  await t.ctxTest.cargarPlanPremium();
+
+  const fila = t.nodos.listaUsuariosAdmin.hijos.find((hijo) =>
+    hijo.classList.contains('premium-pago-item')
+  );
+  const switchPlan = buscarPorClase(fila, 'premium-switch');
+  await switchPlan.disparar('click');
+
+  assert.ok(post);
+  assert.equal(
+    post.url,
+    'http://back.test/api/plan/usuarios/plan?token=tok-plan'
+  );
+  assert.equal(post.init.method, 'POST');
+  assert.deepEqual(JSON.parse(post.init.body), {
+    email: 'ana@test.com',
+    plan: 'premium',
+  });
+  assert.equal(switchPlan.getAttribute('aria-checked'), 'true');
+  assert.ok(textosDe(fila).includes('Premium'));
+  assert.equal(t.nodos.estadoUsuariosAdmin.textContent, 'Plan actualizado.');
+  assert.equal(switchPlan.disabled, false);
+});
+
+await testAsync('el switch se deshabilita mientras el cambio está en vuelo', async () => {
+  let resolverCambio = null;
+  const planAdmin = { ...planFree(), esAdmin: true };
+  const t = crearContexto({
+    fetch: async (url, init) => {
+      if (url.includes('/api/plan/pagos')) return respuestaOk({ pagos: [] });
+      if (url.includes('/api/plan/usuarios/plan') && init.method === 'POST') {
+        return new Promise((resolver) => {
+          resolverCambio = resolver;
+        });
+      }
+      if (url.includes('/api/plan/usuarios')) {
+        return respuestaOk({
+          usuarios: [
+            { id: 'u1', usuario: 'Ana', email: 'ana@test.com', plan: 'free' },
+          ],
+        });
+      }
+      return respuestaOk(planAdmin);
+    },
+  });
+  await t.ctxTest.cargarPlanPremium();
+
+  const fila = t.nodos.listaUsuariosAdmin.hijos.find((hijo) =>
+    hijo.classList.contains('premium-pago-item')
+  );
+  const switchPlan = buscarPorClase(fila, 'premium-switch');
+  const pendiente = switchPlan.disparar('click');
+  assert.equal(switchPlan.disabled, true);
+  resolverCambio(respuestaOk({ ok: true, plan: 'premium' }));
+  await pendiente;
+
+  assert.equal(switchPlan.disabled, false);
+  assert.equal(switchPlan.getAttribute('aria-checked'), 'true');
+});
+
+await testAsync('admin revierte el switch si el cambio de plan falla', async () => {
+  const planAdmin = { ...planFree(), esAdmin: true };
+  const t = crearContexto({
+    fetch: async (url, init) => {
+      if (url.includes('/api/plan/pagos')) return respuestaOk({ pagos: [] });
+      if (url.includes('/api/plan/usuarios/plan') && init.method === 'POST') {
+        return {
+          ok: false,
+          status: 400,
+          json: async () => ({ error: 'No autorizado' }),
+        };
+      }
+      if (url.includes('/api/plan/usuarios')) {
+        return respuestaOk({
+          usuarios: [
+            {
+              id: 'u1',
+              usuario: 'Ana',
+              email: 'ana@test.com',
+              plan: 'free',
+            },
+          ],
+        });
+      }
+      return respuestaOk(planAdmin);
+    },
+  });
+  await t.ctxTest.cargarPlanPremium();
+
+  const fila = t.nodos.listaUsuariosAdmin.hijos.find((hijo) =>
+    hijo.classList.contains('premium-pago-item')
+  );
+  const switchPlan = buscarPorClase(fila, 'premium-switch');
+  await switchPlan.disparar('click');
+
+  assert.equal(switchPlan.getAttribute('aria-checked'), 'false');
+  assert.ok(textosDe(fila).includes('Gratis'));
+  assert.equal(t.nodos.estadoUsuariosAdmin.textContent, 'No autorizado');
+  assert.equal(switchPlan.disabled, false);
 });
 
 test('premium.html incluye el nav inferior fijo Inicio / Perfil', () => {
