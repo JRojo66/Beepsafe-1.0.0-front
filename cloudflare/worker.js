@@ -1,6 +1,6 @@
-// Worker de Cloudflare que publica la API del back bajo beepsafe.ar.
+// Worker de Cloudflare que publica la API del back bajo beepsafe.com.ar.
 //
-// Ruta configurada en Cloudflare: beepsafe.ar/api/*
+// Ruta configurada en Cloudflare: beepsafe.com.ar/api/*
 // Así el front y la API quedan en el MISMO origen y el navegador no aplica CORS.
 //
 // El host del back se puede cambiar sin tocar este archivo con la variable de
