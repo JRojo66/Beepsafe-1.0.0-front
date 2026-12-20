@@ -1,4 +1,4 @@
-const MERCADO_PAGO_LINK = "https://mpago.la/2LrcPLG";
+const MERCADO_PAGO_LINK = "https://mpago.la/1cYYbQe";
 
 // Monto que se muestra en pantalla. Si cambia, hay que crear un link nuevo en
 // Mercado Pago con ese importe y actualizar MERCADO_PAGO_LINK: el monto cobrado
