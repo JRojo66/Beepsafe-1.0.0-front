@@ -6142,3 +6142,57 @@ body.inicio-pagina .cuotaBadge {
   cursor: pointer;
   font-size: 16px;
 }
+
+.checkbox-campo {
+  margin: 10px 0 4px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  margin: 8px 0;
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.checkbox-label span {
+  min-width: 0;
+}
+
+.checkbox-input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--color-principal);
+  cursor: pointer;
+}
+
+.checkbox-label a {
+  color: var(--color-principal);
+  text-decoration: underline;
+}
+
+.boton-deshabilitado,
+button[type="submit"].boton-deshabilitado {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button[type="submit"].boton-deshabilitado:hover {
+  background-color: var(--color-principal);
+}
+
+@media (max-width: 600px) {
+  .checkbox-campo {
+    margin: 12px 0;
+  }
+
+  .checkbox-label {
+    font-size: 13px;
+  }
+}

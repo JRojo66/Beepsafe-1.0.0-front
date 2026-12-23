@@ -48,7 +48,18 @@
           <i class="fa fa-eye ojo" data-password-for="password2"></i>
         </div>
           <div id="password2Error" class="error-message"></div>
-        <button type="submit">Crear Cuenta</button>
+        <div class="checkbox-campo">
+          <label class="checkbox-label" for="aceptaTerminos">
+            <input type="checkbox" id="aceptaTerminos" name="aceptaTerminos" class="checkbox-input" aria-label="Acepto los Términos y Condiciones" required>
+            <span>Acepto los <a href="../pages/terminos.html" target="_blank" rel="noopener">Términos y Condiciones</a></span>
+          </label>
+          <label class="checkbox-label" for="aceptaPrivacidad">
+            <input type="checkbox" id="aceptaPrivacidad" name="aceptaPrivacidad" class="checkbox-input" aria-label="Acepto la Política de Privacidad" required>
+            <span>Acepto la <a href="../pages/privacidad.html" target="_blank" rel="noopener">Política de Privacidad</a></span>
+          </label>
+          <div id="terminosError" class="error-message"></div>
+        </div>
+        <button id="botonRegistrar" type="submit" class="boton-deshabilitado" disabled>Crear Cuenta</button>
       </div>
     </form>
     <script src="../JS/config.js"></script>

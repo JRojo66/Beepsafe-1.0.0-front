@@ -65,6 +65,33 @@ function normalizarTelefonoNacional(valor) {
 })();
 
 const form = document.getElementById("registroForm");
+const checkboxTerminos = document.getElementById("aceptaTerminos");
+const checkboxPrivacidad = document.getElementById("aceptaPrivacidad");
+const botonRegistrar = document.getElementById("botonRegistrar");
+
+function actualizarEstadoBotonRegistrar() {
+  if (!botonRegistrar) return;
+  const aceptados = Boolean(
+    checkboxTerminos &&
+      checkboxTerminos.checked &&
+      checkboxPrivacidad &&
+      checkboxPrivacidad.checked
+  );
+  botonRegistrar.disabled = !aceptados;
+  if (aceptados) {
+    botonRegistrar.classList.remove("boton-deshabilitado");
+  } else {
+    botonRegistrar.classList.add("boton-deshabilitado");
+  }
+}
+
+if (checkboxTerminos) {
+  checkboxTerminos.addEventListener("change", actualizarEstadoBotonRegistrar);
+}
+if (checkboxPrivacidad) {
+  checkboxPrivacidad.addEventListener("change", actualizarEstadoBotonRegistrar);
+}
+actualizarEstadoBotonRegistrar();
 
 // Hace el POST del formulario
 form.addEventListener("submit", function (event) {
@@ -75,6 +102,10 @@ form.addEventListener("submit", function (event) {
   const email = document.getElementById("email").value;
   const password = document.getElementById("password").value;
   const password2 = document.getElementById("password2").value;
+  const terminosAceptados = Boolean(checkboxTerminos && checkboxTerminos.checked);
+  const privacidadAceptada = Boolean(
+    checkboxPrivacidad && checkboxPrivacidad.checked
+  );
 
   let isValid = true;
 
@@ -84,6 +115,8 @@ form.addEventListener("submit", function (event) {
   document.getElementById("phoneError").textContent = "";
   document.getElementById("passwordError").textContent = "";
   document.getElementById("password2Error").textContent = "";
+  const terminosError = document.getElementById("terminosError");
+  if (terminosError) terminosError.textContent = "";
 
   // Validar nombre
   if (!name.trim()) {
@@ -132,8 +165,16 @@ form.addEventListener("submit", function (event) {
     isValid = false;
   }
 
+  if (!terminosAceptados || !privacidadAceptada) {
+    if (terminosError) {
+      terminosError.textContent =
+        "Debés aceptar los Términos y Condiciones y la Política de Privacidad.";
+    }
+    isValid = false;
+  }
+
   if (isValid) {
-    fetch(`${ROOT_URL}/api/sessions/register`, {
+    return fetch(`${ROOT_URL}/api/sessions/register`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -143,6 +184,7 @@ form.addEventListener("submit", function (event) {
         email: email,
         phone: phone,
         password: password,
+        aceptaTerminos: true,
       }),
     })
       .then((response) => {
