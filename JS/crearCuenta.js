@@ -69,6 +69,94 @@ const checkboxTerminos = document.getElementById("aceptaTerminos");
 const checkboxPrivacidad = document.getElementById("aceptaPrivacidad");
 const botonRegistrar = document.getElementById("botonRegistrar");
 
+const CLAVE_BORRADOR_REGISTRO = "beepsafe_borrador_registro";
+const DURACION_BORRADOR_REGISTRO_MS = 10 * 60 * 1000;
+const CAMPOS_BORRADOR_TEXTO = ["name", "email", "phone", "password", "password2"];
+const CAMPOS_BORRADOR_CHECKBOX = ["aceptaTerminos", "aceptaPrivacidad"];
+
+function obtenerSessionStorageRegistro() {
+  try {
+    if (typeof sessionStorage === "undefined") return null;
+    return sessionStorage;
+  } catch (err) {
+    return null;
+  }
+}
+
+function guardarBorradorRegistro() {
+  const storage = obtenerSessionStorageRegistro();
+  if (!storage) return;
+  const borrador = {
+    guardadoEn: Date.now(),
+  };
+  for (const id of CAMPOS_BORRADOR_TEXTO) {
+    const campo = document.getElementById(id);
+    if (campo) borrador[id] = String(campo.value ?? "");
+  }
+  for (const id of CAMPOS_BORRADOR_CHECKBOX) {
+    const campo = document.getElementById(id);
+    if (campo) borrador[id] = Boolean(campo.checked);
+  }
+  try {
+    storage.setItem(CLAVE_BORRADOR_REGISTRO, JSON.stringify(borrador));
+  } catch (err) {
+    // Si el almacenamiento está bloqueado o lleno, el formulario sigue funcionando.
+  }
+}
+
+function limpiarBorradorRegistro() {
+  const storage = obtenerSessionStorageRegistro();
+  if (!storage) return;
+  try {
+    storage.removeItem(CLAVE_BORRADOR_REGISTRO);
+  } catch (err) {
+    // Nada que hacer si el navegador no permite borrar el borrador.
+  }
+}
+
+function restaurarBorradorRegistro() {
+  const storage = obtenerSessionStorageRegistro();
+  if (!storage) return false;
+  let raw = null;
+  try {
+    raw = storage.getItem(CLAVE_BORRADOR_REGISTRO);
+  } catch (err) {
+    return false;
+  }
+  if (!raw) return false;
+  let borrador = null;
+  try {
+    borrador = JSON.parse(raw);
+  } catch (err) {
+    limpiarBorradorRegistro();
+    return false;
+  }
+  const guardadoEn = borrador ? Number(borrador.guardadoEn) : NaN;
+  if (
+    !borrador ||
+    typeof borrador !== "object" ||
+    !Number.isFinite(guardadoEn) ||
+    guardadoEn <= 0 ||
+    Date.now() - guardadoEn > DURACION_BORRADOR_REGISTRO_MS
+  ) {
+    limpiarBorradorRegistro();
+    return false;
+  }
+  for (const id of CAMPOS_BORRADOR_TEXTO) {
+    const campo = document.getElementById(id);
+    if (campo && typeof borrador[id] === "string") {
+      campo.value = borrador[id];
+    }
+  }
+  for (const id of CAMPOS_BORRADOR_CHECKBOX) {
+    const campo = document.getElementById(id);
+    if (campo && Object.prototype.hasOwnProperty.call(borrador, id)) {
+      campo.checked = Boolean(borrador[id]);
+    }
+  }
+  return true;
+}
+
 function actualizarEstadoBotonRegistrar() {
   if (!botonRegistrar) return;
   const aceptados = Boolean(
@@ -91,6 +179,15 @@ if (checkboxTerminos) {
 if (checkboxPrivacidad) {
   checkboxPrivacidad.addEventListener("change", actualizarEstadoBotonRegistrar);
 }
+
+for (const id of [...CAMPOS_BORRADOR_TEXTO, ...CAMPOS_BORRADOR_CHECKBOX]) {
+  const campo = document.getElementById(id);
+  if (!campo) continue;
+  campo.addEventListener("input", guardarBorradorRegistro);
+  campo.addEventListener("change", guardarBorradorRegistro);
+}
+
+restaurarBorradorRegistro();
 actualizarEstadoBotonRegistrar();
 
 // Hace el POST del formulario
@@ -213,6 +310,7 @@ form.addEventListener("submit", function (event) {
         return response.json();
       })
       .then(() => {
+        limpiarBorradorRegistro();
         window.location.href = "cuentaCreadaExitosamente.html";
       })
       .catch((error) => {

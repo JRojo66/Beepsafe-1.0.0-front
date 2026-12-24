@@ -9,6 +9,8 @@ const RUTA_CSS = path.join(__dirname, '..', 'styles', 'styles.css');
 const FUENTE = fs.readFileSync(RUTA_SCRIPT, 'utf8');
 const EXPORTS = `;globalThis.__test = {
   actualizarEstadoBotonRegistrar, isValidEmail, isValidLocalPhone,
+  CLAVE_BORRADOR_REGISTRO, DURACION_BORRADOR_REGISTRO_MS,
+  guardarBorradorRegistro, restaurarBorradorRegistro, limpiarBorradorRegistro,
 };`;
 
 let pasados = 0;
@@ -126,6 +128,20 @@ function crearContexto(opciones = {}) {
       href: '',
     },
   };
+  const datosSesion = new Map(
+    Object.entries(opciones.sessionStorageInicial || {})
+  );
+  const sessionStorage = {
+    getItem: (clave) =>
+      datosSesion.has(String(clave)) ? datosSesion.get(String(clave)) : null,
+    setItem: (clave, valor) => {
+      datosSesion.set(String(clave), String(valor));
+    },
+    removeItem: (clave) => {
+      datosSesion.delete(String(clave));
+    },
+    clear: () => datosSesion.clear(),
+  };
   const fetchLog = [];
   const fetchImpl =
     opciones.fetch ||
@@ -138,6 +154,7 @@ function crearContexto(opciones = {}) {
     ROOT_URL: 'http://back.test',
     window,
     document,
+    sessionStorage,
     URLSearchParams,
     fetch: async (url, init) => {
       fetchLog.push({ url: String(url), init });
@@ -147,7 +164,15 @@ function crearContexto(opciones = {}) {
   };
   vm.createContext(ctx);
   vm.runInContext(FUENTE + EXPORTS, ctx, { filename: 'crearCuenta.js' });
-  return { ctx, ctxTest: ctx.__test, nodos, window, fetchLog };
+  return {
+    ctx,
+    ctxTest: ctx.__test,
+    nodos,
+    window,
+    fetchLog,
+    sessionStorage,
+    datosSesion,
+  };
 }
 
 function completarFormulario(t) {
@@ -297,6 +322,130 @@ await testAsync('un error de términos del back se muestra en el error existente
     t.window.location.href,
     `errorCrearCuenta.html?error=${encodeURIComponent(mensaje)}`
   );
+});
+
+await testAsync('al cargar con borrador precarga campos, checkboxes y habilita el botón', async () => {
+  const clave = 'beepsafe_borrador_registro';
+  const guardadoEn = Date.now() - 1000;
+  const t = crearContexto({
+    sessionStorageInicial: {
+      [clave]: JSON.stringify({
+        name: 'Ana',
+        email: 'ana@test.com',
+        phone: '1134567890',
+        password: 'secreta',
+        password2: 'secreta',
+        aceptaTerminos: true,
+        aceptaPrivacidad: true,
+        guardadoEn,
+      }),
+    },
+  });
+
+  assert.equal(t.nodos.name.value, 'Ana');
+  assert.equal(t.nodos.email.value, 'ana@test.com');
+  assert.equal(t.nodos.phone.value, '1134567890');
+  assert.equal(t.nodos.password.value, 'secreta');
+  assert.equal(t.nodos.password2.value, 'secreta');
+  assert.equal(t.nodos.aceptaTerminos.checked, true);
+  assert.equal(t.nodos.aceptaPrivacidad.checked, true);
+  assert.equal(t.nodos.botonRegistrar.disabled, false);
+  assert.ok(!t.nodos.botonRegistrar.classList.contains('boton-deshabilitado'));
+  assert.equal(t.sessionStorage.getItem(clave), JSON.stringify({
+    name: 'Ana',
+    email: 'ana@test.com',
+    phone: '1134567890',
+    password: 'secreta',
+    password2: 'secreta',
+    aceptaTerminos: true,
+    aceptaPrivacidad: true,
+    guardadoEn,
+  }));
+});
+
+await testAsync('al escribir o cambiar los campos se guarda el borrador en sessionStorage', async () => {
+  const clave = 'beepsafe_borrador_registro';
+  const t = crearContexto();
+
+  assert.ok(!/localStorage/.test(FUENTE));
+  assert.equal(t.ctxTest.CLAVE_BORRADOR_REGISTRO, clave);
+  assert.equal(t.ctxTest.DURACION_BORRADOR_REGISTRO_MS, 10 * 60 * 1000);
+
+  t.nodos.name.value = 'Ana';
+  await t.nodos.name.disparar('input');
+  t.nodos.email.value = 'ana@test.com';
+  await t.nodos.email.disparar('change');
+  t.nodos.phone.value = '1134567890';
+  await t.nodos.phone.disparar('input');
+  t.nodos.password.value = 'secreta';
+  await t.nodos.password.disparar('input');
+  t.nodos.password2.value = 'secreta';
+  await t.nodos.password2.disparar('input');
+  t.nodos.aceptaTerminos.checked = true;
+  await t.nodos.aceptaTerminos.disparar('change');
+  t.nodos.aceptaPrivacidad.checked = true;
+  await t.nodos.aceptaPrivacidad.disparar('change');
+
+  const raw = t.sessionStorage.getItem(clave);
+  assert.ok(raw);
+  const borrador = JSON.parse(raw);
+  assert.equal(borrador.name, 'Ana');
+  assert.equal(borrador.email, 'ana@test.com');
+  assert.equal(borrador.phone, '1134567890');
+  assert.equal(borrador.password, 'secreta');
+  assert.equal(borrador.password2, 'secreta');
+  assert.equal(borrador.aceptaTerminos, true);
+  assert.equal(borrador.aceptaPrivacidad, true);
+  assert.equal(typeof borrador.guardadoEn, 'number');
+  assert.ok(Date.now() - borrador.guardadoEn < 60000);
+  assert.equal(t.nodos.botonRegistrar.disabled, false);
+});
+
+await testAsync('un borrador de más de 10 minutos se descarta y no restaura contraseñas', async () => {
+  const clave = 'beepsafe_borrador_registro';
+  const guardadoEn = Date.now() - (10 * 60 * 1000 + 60000);
+  const t = crearContexto({
+    sessionStorageInicial: {
+      [clave]: JSON.stringify({
+        name: 'Viejo',
+        email: 'viejo@test.com',
+        phone: '1134567890',
+        password: 'vieja',
+        password2: 'vieja',
+        aceptaTerminos: true,
+        aceptaPrivacidad: true,
+        guardadoEn,
+      }),
+    },
+  });
+
+  assert.equal(t.nodos.name.value, '');
+  assert.equal(t.nodos.email.value, '');
+  assert.equal(t.nodos.phone.value, '');
+  assert.equal(t.nodos.password.value, '');
+  assert.equal(t.nodos.password2.value, '');
+  assert.equal(t.nodos.aceptaTerminos.checked, false);
+  assert.equal(t.nodos.aceptaPrivacidad.checked, false);
+  assert.equal(t.nodos.botonRegistrar.disabled, true);
+  assert.ok(t.nodos.botonRegistrar.classList.contains('boton-deshabilitado'));
+  assert.equal(t.sessionStorage.getItem(clave), null);
+});
+
+await testAsync('el registro exitoso limpia el borrador de sessionStorage', async () => {
+  const clave = 'beepsafe_borrador_registro';
+  const t = crearContexto({
+    fetch: async () => respuestaOk({ payload: 'ok' }),
+  });
+  completarFormulario(t);
+  await t.nodos.name.disparar('input');
+  await cambiarCheckbox(t.nodos.aceptaTerminos, true);
+  await cambiarCheckbox(t.nodos.aceptaPrivacidad, true);
+  assert.ok(t.sessionStorage.getItem(clave));
+
+  await t.nodos.registroForm.disparar('submit', eventoSubmit());
+
+  assert.equal(t.sessionStorage.getItem(clave), null);
+  assert.equal(t.window.location.href, 'cuentaCreadaExitosamente.html');
 });
 }
 
