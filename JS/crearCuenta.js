@@ -71,20 +71,20 @@ const botonRegistrar = document.getElementById("botonRegistrar");
 
 const CLAVE_BORRADOR_REGISTRO = "beepsafe_borrador_registro";
 const DURACION_BORRADOR_REGISTRO_MS = 10 * 60 * 1000;
-const CAMPOS_BORRADOR_TEXTO = ["name", "email", "phone", "password", "password2"];
+const CAMPOS_BORRADOR_TEXTO = ["name", "email", "phone"];
 const CAMPOS_BORRADOR_CHECKBOX = ["aceptaTerminos", "aceptaPrivacidad"];
 
-function obtenerSessionStorageRegistro() {
+function obtenerLocalStorageRegistro() {
   try {
-    if (typeof sessionStorage === "undefined") return null;
-    return sessionStorage;
+    if (typeof localStorage === "undefined") return null;
+    return localStorage;
   } catch (err) {
     return null;
   }
 }
 
 function guardarBorradorRegistro() {
-  const storage = obtenerSessionStorageRegistro();
+  const storage = obtenerLocalStorageRegistro();
   if (!storage) return;
   const borrador = {
     guardadoEn: Date.now(),
@@ -105,7 +105,7 @@ function guardarBorradorRegistro() {
 }
 
 function limpiarBorradorRegistro() {
-  const storage = obtenerSessionStorageRegistro();
+  const storage = obtenerLocalStorageRegistro();
   if (!storage) return;
   try {
     storage.removeItem(CLAVE_BORRADOR_REGISTRO);
@@ -115,7 +115,7 @@ function limpiarBorradorRegistro() {
 }
 
 function restaurarBorradorRegistro() {
-  const storage = obtenerSessionStorageRegistro();
+  const storage = obtenerLocalStorageRegistro();
   if (!storage) return false;
   let raw = null;
   try {
@@ -142,11 +142,27 @@ function restaurarBorradorRegistro() {
     limpiarBorradorRegistro();
     return false;
   }
+  if (
+    Object.prototype.hasOwnProperty.call(borrador, "password") ||
+    Object.prototype.hasOwnProperty.call(borrador, "password2")
+  ) {
+    delete borrador.password;
+    delete borrador.password2;
+    try {
+      storage.setItem(CLAVE_BORRADOR_REGISTRO, JSON.stringify(borrador));
+    } catch (err) {
+      // Si no se puede reescribir, igual restauramos solo los campos permitidos.
+    }
+  }
   for (const id of CAMPOS_BORRADOR_TEXTO) {
     const campo = document.getElementById(id);
     if (campo && typeof borrador[id] === "string") {
       campo.value = borrador[id];
     }
+  }
+  for (const id of ["password", "password2"]) {
+    const campo = document.getElementById(id);
+    if (campo) campo.value = "";
   }
   for (const id of CAMPOS_BORRADOR_CHECKBOX) {
     const campo = document.getElementById(id);
