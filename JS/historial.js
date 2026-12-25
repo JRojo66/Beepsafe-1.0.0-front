@@ -66,6 +66,71 @@ function formatearFechaHistorial(valor) {
   }
 }
 
+function formatearFechaFichaHistorial(valor) {
+  if (valor == null || valor === '') return '';
+  const fecha = new Date(valor);
+  if (Number.isNaN(fecha.getTime())) return String(valor);
+  try {
+    const anioActual = new Intl.DateTimeFormat('es-AR', {
+      year: 'numeric',
+      timeZone: 'America/Argentina/Buenos_Aires',
+    }).format(new Date());
+    const anioFecha = new Intl.DateTimeFormat('es-AR', {
+      year: 'numeric',
+      timeZone: 'America/Argentina/Buenos_Aires',
+    }).format(fecha);
+    const opciones = {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      timeZone: 'America/Argentina/Buenos_Aires',
+    };
+    if (anioFecha !== anioActual) opciones.year = 'numeric';
+    const texto = new Intl.DateTimeFormat('es-AR', opciones)
+      .format(fecha)
+      .replace(',', '');
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  } catch (err) {
+    return formatearFechaHistorial(valor);
+  }
+}
+
+function formatearHoraFichaHistorial(valor) {
+  if (valor == null || valor === '') return '';
+  const fecha = new Date(valor);
+  if (Number.isNaN(fecha.getTime())) return '';
+  try {
+    return new Intl.DateTimeFormat('es-AR', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      timeZone: 'America/Argentina/Buenos_Aires',
+    }).format(fecha);
+  } catch (err) {
+    return fecha.toLocaleTimeString();
+  }
+}
+
+function rangoHorarioFichaHistorial(registro) {
+  const inicio = formatearHoraFichaHistorial(registro && registro.inicio);
+  const fin = formatearHoraFichaHistorial(registro && registro.fin);
+  if (inicio && fin && inicio !== fin) return `${inicio} – ${fin}`;
+  return inicio || fin || '';
+}
+
+function duracionFichaHistorial(registro) {
+  const inicio = valorFecha(registro && registro.inicio);
+  const fin = valorFecha(registro && registro.fin);
+  if (!inicio || !fin || fin < inicio) return '';
+  const totalSegundos = Math.floor((fin - inicio) / 1000);
+  const horas = Math.floor(totalSegundos / 3600);
+  const minutos = Math.floor((totalSegundos % 3600) / 60);
+  const segundos = totalSegundos % 60;
+  return [horas, minutos, segundos]
+    .map((numero) => String(numero).padStart(2, '0'))
+    .join(':');
+}
+
 function equiposHistorial(equipos) {
   if (Array.isArray(equipos)) {
     return equipos
@@ -110,72 +175,69 @@ function limpiarErrorAccionHistorial() {
   if (estadoAccionHistorial) estadoAccionHistorial.textContent = '';
 }
 
+function crearDatoFichaHistorial(etiqueta, valor) {
+  const dato = document.createElement('div');
+  dato.className = 'historial-ficha-dato';
+  dato.appendChild(crearTextoHistorial('historial-ficha-dato-label', etiqueta, 'span'));
+  dato.appendChild(crearTextoHistorial('historial-ficha-dato-valor', valor, 'span'));
+  return dato;
+}
+
 function crearFilaHistorial(registro) {
   const eliminado = registroEliminado(registro);
-  const fila = document.createElement('div');
-  fila.className = `containerActividad${eliminado ? ' historial-eliminada' : ''}`;
-
-  const acciones = document.createElement('div');
-  acciones.className = 'historial-acciones';
-  if (eliminado) {
-    acciones.appendChild(crearTextoHistorial('historial-eliminada-label', 'Eliminada', 'span'));
-  }
-  const id = idRegistroHistorial(registro);
-  if (id) {
-    const boton = document.createElement('button');
-    boton.type = 'button';
-    boton.className = eliminado ? 'historial-restaurar-boton' : 'historial-eliminar-boton';
-    boton.textContent = eliminado ? 'Restaurar' : 'Eliminar';
-    boton.addEventListener('click', () => {
-      if (eliminado) {
-        restaurarActividad(registro, boton);
-      } else {
-        abrirModalEliminarActividad(registro, fila);
-      }
-    });
-    acciones.appendChild(boton);
-  }
-  if (eliminado || id) fila.appendChild(acciones);
+  const ficha = document.createElement('article');
+  ficha.className = `historial-ficha${eliminado ? ' historial-eliminada' : ''}`;
 
   const cabecera = document.createElement('div');
-  cabecera.className = 'subActividad';
-  cabecera.appendChild(crearTextoHistorial('fechaActividad', registro.usuario || 'Usuario'));
-  cabecera.appendChild(
+  cabecera.className = 'historial-ficha-cabecera';
+  const identidad = document.createElement('div');
+  identidad.className = 'historial-ficha-identidad';
+  identidad.appendChild(
+    crearTextoHistorial('historial-ficha-fecha', formatearFechaFichaHistorial(registro.inicio), 'span')
+  );
+  identidad.appendChild(
+    crearTextoHistorial('historial-ficha-usuario', registro.usuario || 'Usuario', 'span')
+  );
+  cabecera.appendChild(identidad);
+  const rangoHorario = rangoHorarioFichaHistorial(registro);
+  if (rangoHorario) {
+    cabecera.appendChild(crearTextoHistorial('historial-ficha-hora', rangoHorario, 'span'));
+  }
+  ficha.appendChild(cabecera);
+
+  ficha.appendChild(
     crearTextoHistorial(
-      'fechaActividad',
-      `${formatearFechaHistorial(registro.inicio)} — ${formatearFechaHistorial(registro.fin)}`
+      'historial-ficha-actividad',
+      registro.actividad ? String(registro.actividad).toUpperCase() : 'Sin actividad',
+      'h2'
     )
   );
-  fila.appendChild(cabecera);
 
-  fila.appendChild(
-    crearTextoHistorial(
-      'actividad',
-      registro.actividad ? String(registro.actividad).toUpperCase() : 'Sin actividad'
-    )
+  const datos = document.createElement('div');
+  datos.className = 'historial-ficha-datos';
+  datos.appendChild(
+    crearDatoFichaHistorial('Duración', duracionFichaHistorial(registro) || '—')
   );
-
-  const equipos = equiposHistorial(registro.equipos);
-  fila.appendChild(crearTextoHistorial('historial-equipos', `Equipos: ${equipos || 'Sin equipo'}`));
+  datos.appendChild(
+    crearDatoFichaHistorial('Equipo', equiposHistorial(registro.equipos) || 'Sin equipo')
+  );
+  ficha.appendChild(datos);
 
   const localidad = typeof registro.localidad === 'string' ? registro.localidad.trim() : '';
   if (localidad) {
-    fila.appendChild(crearTextoHistorial('historial-localidad', 'Localidad: ' + localidad));
+    ficha.appendChild(
+      crearTextoHistorial('historial-ficha-localidad historial-localidad', 'Localidad: ' + localidad)
+    );
   }
   const ubicacion = registro.ubicacion;
   if (ubicacion && Number.isFinite(Number(ubicacion.lat)) && Number.isFinite(Number(ubicacion.lng))) {
     const enlace = document.createElement('a');
-    enlace.className = 'historial-ubicacion';
+    enlace.className = 'historial-ficha-ubicacion historial-ubicacion';
     enlace.href = 'https://www.google.com/maps?q=' + ubicacion.lat + ',' + ubicacion.lng;
     enlace.target = '_blank';
     enlace.rel = 'noopener';
     enlace.textContent = 'Ver ubicación';
-    fila.appendChild(enlace);
-  }
-
-  const calificacion = Number(registro.calificacion);
-  if (Number.isInteger(calificacion) && calificacion >= 1 && calificacion <= 5) {
-    fila.appendChild(crearCalificacionSesion(calificacion));
+    ficha.appendChild(enlace);
   }
 
   const comentarios = typeof registro.comentarios === 'string' ? registro.comentarios.trim() : '';
@@ -186,15 +248,50 @@ function crearFilaHistorial(registro) {
       const resumen = document.createElement('summary');
       resumen.textContent = 'Comentarios';
       detalles.appendChild(resumen);
-      detalles.appendChild(crearTextoHistorial('comentariosActividad', comentarios));
-      fila.appendChild(detalles);
+      detalles.appendChild(
+        crearTextoHistorial('historial-ficha-comentario', comentarios)
+      );
+      ficha.appendChild(detalles);
     } else {
-      fila.appendChild(crearTextoHistorial('comentariosActividad', comentarios));
+      ficha.appendChild(
+        crearTextoHistorial('historial-ficha-comentario', comentarios)
+      );
     }
   }
 
-  fila.appendChild(crearTextoHistorial('breakVioleta', '', 'div'));
-  return fila;
+  const calificacion = Number(registro.calificacion);
+  if (Number.isInteger(calificacion) && calificacion >= 1 && calificacion <= 5) {
+    ficha.appendChild(crearCalificacionSesion(calificacion));
+  }
+
+  const id = idRegistroHistorial(registro);
+  if (eliminado || id) {
+    const pie = document.createElement('div');
+    pie.className = 'historial-ficha-pie';
+    const acciones = document.createElement('div');
+    acciones.className = 'historial-acciones historial-ficha-acciones';
+    if (eliminado) {
+      acciones.appendChild(crearTextoHistorial('historial-eliminada-label', 'Eliminada', 'span'));
+    }
+    if (id) {
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = eliminado ? 'historial-restaurar-boton' : 'historial-eliminar-boton';
+      boton.textContent = eliminado ? 'Restaurar' : 'Eliminar';
+      boton.addEventListener('click', () => {
+        if (eliminado) {
+          restaurarActividad(registro, boton);
+        } else {
+          abrirModalEliminarActividad(registro, ficha);
+        }
+      });
+      acciones.appendChild(boton);
+    }
+    pie.appendChild(acciones);
+    ficha.appendChild(pie);
+  }
+
+  return ficha;
 }
 
 function renderizarHistorial(registros) {

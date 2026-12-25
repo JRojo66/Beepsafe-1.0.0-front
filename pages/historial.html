@@ -26,20 +26,28 @@
 <body>
     <div class="configuracion historial-pagina">
         <div class="historial-cabecera-sticky">
-            <a href="../pages/perfil.html" class="perfil">
-                <div class="containerPerfil">
-                    <img src="../imagenes/volver.PNG" alt="Volver">
-                    <img src="../imagenes/historial.PNG" alt="Mi Historial" class="encabezado">
-                    <div class="opciones">Mi Historial</div>
-                </div>
-            </a>
-            <p class="encabezadoBajada">Acá vas a encontrar el registro de la información de las actividades que realizaste, para que puedas revisar todos los detalles.</p>
-            <div class="break"></div>
-
-            <label class="historial-toggle">
-                <input type="checkbox" id="toggleEliminadas">
-                <span>Ver eliminadas</span>
-            </label>
+            <div class="historial-cabecera">
+                <a href="../pages/perfil.html" class="historial-volver" aria-label="Volver a Mi perfil">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M19 12H5"></path>
+                        <path d="M11 18l-6-6 6-6"></path>
+                    </svg>
+                </a>
+                <span class="historial-cabecera-icono" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                        <path d="M7 8h.01M7 12h.01M7 16h.01M10.5 8H17M10.5 12H17M10.5 16H17"></path>
+                    </svg>
+                </span>
+                <h1 class="historial-titulo">Historial</h1>
+            </div>
+            <p class="historial-bajada">Acá vas a encontrar el registro de la información de las actividades que realizaste, para que puedas volver y revisar todos los detalles!</p>
+            <div class="historial-cabecera-pie">
+                <label class="historial-toggle">
+                    <input type="checkbox" id="toggleEliminadas">
+                    <span>Ver eliminadas</span>
+                </label>
+            </div>
         </div>
 
         <p id="estadoHistorial" class="msj-estado mensajes-estado" role="status" aria-live="polite"></p>

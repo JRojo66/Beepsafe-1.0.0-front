@@ -427,6 +427,43 @@ async function tests() {
       assert.ok(bloque[0].includes(regla), `falta ${regla} en el nav compartido`);
     }
   });
+
+  console.log('# historial.js — fichas estilo Figma');
+
+  test('cada sesión se dibuja como una ficha con fecha, duración y rango horario', () => {
+    const t = crearContextoHistorial();
+    const ficha = t.ctxTest.crearFilaHistorial(REGISTRO);
+
+    assert.ok(ficha.classList.contains('historial-ficha'), 'la ficha es la raíz de la sesión');
+    const textos = [];
+    (function recorrer(nodo) {
+      if (!nodo) return;
+      if (typeof nodo.textContent === 'string' && nodo.textContent) textos.push(nodo.textContent);
+      for (const hijo of nodo.hijos || []) recorrer(hijo);
+    })(ficha);
+
+    assert.ok(textos.includes('SURF'));
+    assert.ok(textos.includes('Ana'));
+    assert.ok(textos.some((texto) => texto.includes('18 de mayo')), 'fecha larga');
+    assert.ok(textos.some((texto) => texto.includes('–')), 'rango horario');
+    assert.ok(textos.includes('Duración'));
+    assert.ok(textos.includes('01:00:00'), 'calcula la duración desde inicio y fin');
+    assert.ok(textos.includes('Equipo'));
+    assert.ok(textos.includes('Tabla'));
+    assert.equal(buscarPorClase(ficha, 'breakVioleta'), null, 'ya no usa el separador violeta');
+  });
+
+  test('el CSS de la ficha usa radio 15px y 16px de separación entre fichas', () => {
+    const css = fs.readFileSync(path.join(__dirname, '..', 'styles', 'styles.css'), 'utf8');
+    const regla = css.match(/\.historial-ficha\s*\{([\s\S]*?)\}/);
+    assert.ok(regla, 'falta la regla .historial-ficha');
+    assert.match(regla[1], /border-radius:\s*15px;/);
+    assert.match(regla[1], /background-color:\s*var\(--color-fondo\);/);
+    assert.match(
+      css,
+      /\.historial-pagina \.historial-lista\s*\{[^}]*gap:\s*16px;/
+    );
+  });
 }
 
 tests().finally(() => {
