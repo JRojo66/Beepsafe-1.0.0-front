@@ -1,6 +1,7 @@
 const LARGO_COMENTARIO_COLAPSADO = 160;
 const TIMEOUT_HISTORIAL_MS = 8000;
 const TEXTO_VACIO_HISTORIAL = 'Sin actividades registradas.';
+const MAX_COMENTARIO_HISTORIAL = 2000;
 
 let modalEliminarActividad = null;
 let modalConfirmarEliminarActividad = null;
@@ -8,6 +9,19 @@ let estadoAccionHistorial = null;
 let registroPendienteEliminar = null;
 let filaPendienteEliminar = null;
 let modalesHistorialCableados = false;
+
+let modalEditarActividad = null;
+let comentarioEditarHistorial = null;
+let botonGuardarEditarHistorial = null;
+let botonCancelarEditarHistorial = null;
+let botonCerrarEditarHistorial = null;
+let errorEditarHistorial = null;
+let estrellasEditarHistorial = null;
+let botonesEstrellaEdicion = [];
+let estrellasEdicionInicializadas = false;
+let registroPendienteEditar = null;
+let calificacionEdicion = 0;
+let guardandoEdicionHistorial = false;
 
 function tokenHistorial() {
   try {
@@ -273,6 +287,16 @@ function crearFilaHistorial(registro) {
     if (eliminado) {
       acciones.appendChild(crearTextoHistorial('historial-eliminada-label', 'Eliminada', 'span'));
     }
+    if (id && !eliminado) {
+      const botonEditar = document.createElement('button');
+      botonEditar.type = 'button';
+      botonEditar.className = 'historial-editar-boton';
+      botonEditar.textContent = 'Editar';
+      botonEditar.addEventListener('click', () => {
+        abrirModalEditarHistorial(registro, ficha);
+      });
+      acciones.appendChild(botonEditar);
+    }
     if (id) {
       const boton = document.createElement('button');
       boton.type = 'button';
@@ -434,6 +458,10 @@ function cerrarModalesEliminarActividad() {
 
 function manejarTeclaHistorial(evento) {
   if (!evento || evento.key !== 'Escape') return;
+  if (modalEditarActividad && !modalEditarActividad.classList.contains('hidden')) {
+    cerrarModalEditarHistorial();
+    return;
+  }
   const abierto =
     (modalEliminarActividad && !modalEliminarActividad.classList.contains('hidden')) ||
     (modalConfirmarEliminarActividad &&
@@ -531,10 +559,157 @@ async function restaurarActividad(registro, boton) {
   }
 }
 
+function normalizarCalificacionHistorial(valor) {
+  const numero = Number(valor);
+  return Number.isInteger(numero) && numero >= 1 && numero <= 5 ? numero : 0;
+}
+
+function pintarEstrellasEdicion() {
+  botonesEstrellaEdicion.forEach((boton, indice) => {
+    const activa = indice + 1 <= calificacionEdicion;
+    if (activa) boton.classList.add('activa');
+    else boton.classList.remove('activa');
+    boton.setAttribute('aria-pressed', String(activa));
+  });
+}
+
+function inicializarEstrellasEdicion() {
+  if (estrellasEdicionInicializadas || !estrellasEditarHistorial) return;
+  estrellasEdicionInicializadas = true;
+  estrellasEditarHistorial.innerHTML = '';
+  botonesEstrellaEdicion = [];
+  for (let valor = 1; valor <= 5; valor += 1) {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'estrella';
+    boton.setAttribute('data-valor', String(valor));
+    boton.setAttribute('aria-label', `Evaluación ${valor} de 5`);
+    boton.setAttribute('aria-pressed', 'false');
+    const icono = document.createElement('img');
+    icono.className = 'estrella-icono';
+    icono.src = '../imagenes/IlustracionWindsurf.png';
+    icono.alt = '';
+    boton.appendChild(icono);
+    boton.addEventListener('click', () => {
+      calificacionEdicion = calificacionEdicion === valor ? 0 : valor;
+      pintarEstrellasEdicion();
+    });
+    botonesEstrellaEdicion.push(boton);
+    estrellasEditarHistorial.appendChild(boton);
+  }
+}
+
+function mostrarErrorEditarHistorial(mensaje) {
+  if (errorEditarHistorial) errorEditarHistorial.textContent = mensaje || '';
+}
+
+function abrirModalEditarHistorial(registro, ficha) {
+  if (!modalEditarActividad || !registro) return;
+  registroPendienteEditar = registro;
+  mostrarErrorEditarHistorial('');
+  calificacionEdicion = normalizarCalificacionHistorial(registro.calificacion);
+  inicializarEstrellasEdicion();
+  pintarEstrellasEdicion();
+  if (comentarioEditarHistorial) {
+    comentarioEditarHistorial.value =
+      typeof registro.comentarios === 'string' ? registro.comentarios : '';
+  }
+  modalEditarActividad.classList.remove('hidden');
+  if (comentarioEditarHistorial && typeof comentarioEditarHistorial.focus === 'function') {
+    comentarioEditarHistorial.focus();
+  }
+}
+
+function cerrarModalEditarHistorial() {
+  if (modalEditarActividad) modalEditarActividad.classList.add('hidden');
+  registroPendienteEditar = null;
+  calificacionEdicion = 0;
+  guardandoEdicionHistorial = false;
+  mostrarErrorEditarHistorial('');
+  if (botonGuardarEditarHistorial) botonGuardarEditarHistorial.disabled = false;
+}
+
+async function guardarEdicionHistorial() {
+  if (guardandoEdicionHistorial) return false;
+  const registro = registroPendienteEditar;
+  if (!registro) {
+    cerrarModalEditarHistorial();
+    return false;
+  }
+  const id = idRegistroHistorial(registro);
+  if (!id) {
+    mostrarErrorEditarHistorial('No se pudo guardar: falta el identificador.');
+    return false;
+  }
+  const comentarios = comentarioEditarHistorial
+    ? String(comentarioEditarHistorial.value || '').trim()
+    : '';
+  if (comentarios.length > MAX_COMENTARIO_HISTORIAL) {
+    mostrarErrorEditarHistorial(
+      `El comentario no puede superar los ${MAX_COMENTARIO_HISTORIAL} caracteres.`
+    );
+    return false;
+  }
+  const calificacion = calificacionEdicion >= 1 ? calificacionEdicion : null;
+  const url = `${ROOT_URL}/api/activity-logs/${encodeURIComponent(id)}`;
+  guardandoEdicionHistorial = true;
+  mostrarErrorEditarHistorial('');
+  if (botonGuardarEditarHistorial) botonGuardarEditarHistorial.disabled = true;
+  try {
+    const respuesta = await fetch(url, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${tokenHistorial()}`,
+      },
+      body: JSON.stringify({ calificacion, comentarios }),
+    });
+    if (!respuesta.ok) {
+      const mensaje = await leerErrorRespuestaHistorial(respuesta);
+      console.error(
+        `[historial] PATCH ${url} status=${respuesta.status}${mensaje ? `: ${mensaje}` : ''}`
+      );
+      mostrarErrorEditarHistorial(mensaje || 'No se pudo guardar. Intentá de nuevo.');
+      return false;
+    }
+    let datos = null;
+    try {
+      datos = await respuesta.json();
+    } catch (err) {
+      datos = null;
+    }
+    registro.comentarios =
+      datos && typeof datos.comentarios === 'string' ? datos.comentarios : comentarios;
+    registro.calificacion =
+      datos && Object.prototype.hasOwnProperty.call(datos, 'calificacion')
+        ? datos.calificacion
+        : calificacion;
+    guardandoEdicionHistorial = false;
+    cerrarModalEditarHistorial();
+    await cargarHistorial();
+    return true;
+  } catch (err) {
+    const detalle = err && err.message ? err.message : String(err);
+    console.error(`[historial] PATCH ${url} falló: ${detalle}`);
+    mostrarErrorEditarHistorial('No se pudo guardar. Intentá de nuevo.');
+    return false;
+  } finally {
+    guardandoEdicionHistorial = false;
+    if (botonGuardarEditarHistorial) botonGuardarEditarHistorial.disabled = false;
+  }
+}
+
 function inicializarModalesHistorial() {
   if (modalesHistorialCableados) return;
   modalEliminarActividad = document.getElementById('modalEliminarActividad');
   modalConfirmarEliminarActividad = document.getElementById('modalConfirmarEliminarActividad');
+  modalEditarActividad = document.getElementById('modalEditarActividad');
+  comentarioEditarHistorial = document.getElementById('comentarioEditarHistorial');
+  botonGuardarEditarHistorial = document.getElementById('guardarEditarActividad');
+  botonCancelarEditarHistorial = document.getElementById('cancelarEditarActividad');
+  botonCerrarEditarHistorial = document.getElementById('cerrarModalEditarActividad');
+  errorEditarHistorial = document.getElementById('errorEditarActividad');
+  estrellasEditarHistorial = document.getElementById('estrellasEditarHistorial');
   if (!modalEliminarActividad || !modalConfirmarEliminarActividad) return;
   estadoAccionHistorial = document.getElementById('estadoAccionHistorial');
   modalesHistorialCableados = true;
@@ -550,6 +725,20 @@ function inicializarModalesHistorial() {
   if (eliminar) eliminar.addEventListener('click', confirmarEliminarActividad);
   if (cancelar2) cancelar2.addEventListener('click', cerrarModalesEliminarActividad);
   if (cerrar2) cerrar2.addEventListener('click', cerrarModalesEliminarActividad);
+  if (botonGuardarEditarHistorial) {
+    botonGuardarEditarHistorial.addEventListener('click', guardarEdicionHistorial);
+  }
+  if (botonCancelarEditarHistorial) {
+    botonCancelarEditarHistorial.addEventListener('click', cerrarModalEditarHistorial);
+  }
+  if (botonCerrarEditarHistorial) {
+    botonCerrarEditarHistorial.addEventListener('click', cerrarModalEditarHistorial);
+  }
+  if (modalEditarActividad) {
+    modalEditarActividad.addEventListener('click', (evento) => {
+      if (evento && evento.target === modalEditarActividad) cerrarModalEditarHistorial();
+    });
+  }
   document.addEventListener('keydown', manejarTeclaHistorial);
 }
 

@@ -9,6 +9,8 @@ const EXPORTS = `;globalThis.__test = {
   normalizarRegistros, ordenarHistorial, formatearFechaHistorial,
   renderizarHistorial, crearFilaHistorial, cargarHistorial,
   confirmarEliminarActividad, restaurarActividad, inicializarModalesHistorial,
+  abrirModalEditarHistorial, guardarEdicionHistorial, cerrarModalEditarHistorial,
+  normalizarCalificacionHistorial,
   TEXTO_VACIO_HISTORIAL,
 };`;
 
@@ -137,9 +139,17 @@ function crearContextoHistorial(opciones = {}) {
     eliminarActividad: crearNodo({ textContent: 'Eliminar' }),
     cancelarConfirmarEliminarActividad: crearNodo({ textContent: 'Cancelar' }),
     cerrarModalConfirmarEliminarActividad: crearNodo({ textContent: '×' }),
+    modalEditarActividad: crearNodo({ className: 'modal hidden' }),
+    comentarioEditarHistorial: crearNodo({ tagName: 'TEXTAREA', value: '' }),
+    guardarEditarActividad: crearNodo({ tagName: 'BUTTON', textContent: 'Guardar' }),
+    cancelarEditarActividad: crearNodo({ tagName: 'BUTTON', textContent: 'Cancelar' }),
+    cerrarModalEditarActividad: crearNodo({ tagName: 'BUTTON', textContent: '×' }),
+    estrellasEditarHistorial: crearNodo({ tagName: 'DIV' }),
+    errorEditarActividad: crearNodo({ tagName: 'P', textContent: '' }),
   };
   nodos.modalEliminarActividad.classList.add('hidden');
   nodos.modalConfirmarEliminarActividad.classList.add('hidden');
+  nodos.modalEditarActividad.classList.add('hidden');
 
   const documentHandlers = {};
   const document = {
@@ -462,6 +472,133 @@ async function tests() {
     assert.match(
       css,
       /\.historial-pagina \.historial-lista\s*\{[^}]*gap:\s*16px;/
+    );
+  });
+
+  console.log('# historial.js — editar calificación y comentario');
+
+  test('cada ficha activa tiene Editar a la izquierda de Eliminar', () => {
+    const t = crearContextoHistorial();
+    const ficha = t.ctxTest.crearFilaHistorial(REGISTRO);
+    const acciones = buscarPorClase(ficha, 'historial-acciones');
+    const botones = acciones.hijos.map((hijo) => hijo.className);
+    assert.ok(botones.includes('historial-editar-boton'));
+    assert.ok(botones.includes('historial-eliminar-boton'));
+    assert.ok(
+      botones.indexOf('historial-editar-boton') <
+        botones.indexOf('historial-eliminar-boton'),
+      'Editar va antes que Eliminar'
+    );
+    const eliminada = t.ctxTest.crearFilaHistorial({
+      ...REGISTRO,
+      eliminado: true,
+    });
+    assert.equal(buscarPorClase(eliminada, 'historial-editar-boton'), null);
+  });
+
+  test('historial.html declara el modal de edición con estrellas y comentario', () => {
+    const html = fs.readFileSync(
+      path.join(__dirname, '..', 'pages', 'historial.html'),
+      'utf8'
+    );
+    for (const fragmento of [
+      'id="modalEditarActividad"',
+      'id="estrellasEditarHistorial"',
+      'id="comentarioEditarHistorial"',
+      'id="guardarEditarActividad"',
+      'id="cancelarEditarActividad"',
+      'id="cerrarModalEditarActividad"',
+      'id="errorEditarActividad"',
+    ]) {
+      assert.ok(html.includes(fragmento), `falta ${fragmento}`);
+    }
+  });
+
+  await testAsync('Editar precarga las estrellas y el comentario, y guarda por PATCH', async () => {
+    let patch = null;
+    const registro = { ...REGISTRO, calificacion: 3, comentarios: 'Buen día' };
+    const t = crearContextoHistorial({
+      fetch: async (url, init) => {
+        if (init && init.method === 'PATCH') {
+          patch = { url, init };
+          const cambios = JSON.parse(init.body);
+          return respuestaOk({ ...registro, ...cambios });
+        }
+        return respuestaOk({ registros: [{ ...registro }] });
+      },
+    });
+    await t.ctxTest.cargarHistorial();
+    const ficha = t.nodos.listaHistorial.hijos[0];
+
+    buscarPorClase(ficha, 'historial-editar-boton').disparar('click');
+    assert.equal(t.nodos.modalEditarActividad.classList.contains('hidden'), false);
+    assert.equal(t.nodos.comentarioEditarHistorial.value, 'Buen día');
+    const estrellas = t.nodos.estrellasEditarHistorial.hijos;
+    assert.equal(estrellas.length, 5);
+    assert.equal(estrellas[2].classList.contains('activa'), true, 'la 3ra está activa');
+    assert.equal(estrellas[3].classList.contains('activa'), false);
+
+    estrellas[3].disparar('click');
+    assert.equal(estrellas[3].classList.contains('activa'), true);
+    estrellas[3].disparar('click');
+    assert.equal(estrellas[3].classList.contains('activa'), false);
+    estrellas[3].disparar('click');
+
+    t.nodos.comentarioEditarHistorial.value = '  Excelente sesión  ';
+    const contarGets = () =>
+      t.fetchLog.filter(
+        (log) => !log.init || !log.init.method || log.init.method === 'GET'
+      ).length;
+    const getsAntes = contarGets();
+    t.nodos.guardarEditarActividad.disparar('click');
+    await esperar(
+      () => patch && t.nodos.modalEditarActividad.classList.contains('hidden')
+    );
+
+    assert.equal(patch.url, 'http://back.test/api/activity-logs/a1');
+    assert.equal(patch.init.method, 'PATCH');
+    assert.equal(patch.init.headers.Authorization, 'Bearer tok-hist');
+    assert.deepEqual(JSON.parse(patch.init.body), {
+      calificacion: 4,
+      comentarios: 'Excelente sesión',
+    });
+    await esperar(() => contarGets() > getsAntes);
+  });
+
+  await testAsync('si el PATCH falla, el modal de edición queda abierto con el error', async () => {
+    const t = crearContextoHistorial({
+      fetch: async (url, init) => {
+        if (init && init.method === 'PATCH') {
+          return { ok: false, status: 500, json: async () => ({ error: 'boom' }) };
+        }
+        return respuestaOk({ registros: [REGISTRO] });
+      },
+    });
+    await t.ctxTest.cargarHistorial();
+    const ficha = t.nodos.listaHistorial.hijos[0];
+    buscarPorClase(ficha, 'historial-editar-boton').disparar('click');
+    t.nodos.guardarEditarActividad.disparar('click');
+
+    await esperar(() => t.nodos.errorEditarActividad.textContent.includes('boom'));
+    assert.equal(t.nodos.modalEditarActividad.classList.contains('hidden'), false);
+  });
+
+  await testAsync('Cancelar y Escape cierran el modal de edición sin guardar', async () => {
+    const t = crearContextoConRegistros([REGISTRO]);
+    await t.ctxTest.cargarHistorial();
+    const ficha = t.nodos.listaHistorial.hijos[0];
+    const editar = buscarPorClase(ficha, 'historial-editar-boton');
+
+    editar.disparar('click');
+    t.nodos.cancelarEditarActividad.disparar('click');
+    assert.equal(t.nodos.modalEditarActividad.classList.contains('hidden'), true);
+
+    editar.disparar('click');
+    t.dispararDocumento('keydown', { key: 'Escape' });
+    assert.equal(t.nodos.modalEditarActividad.classList.contains('hidden'), true);
+    assert.equal(
+      t.fetchLog.filter((l) => l.init && l.init.method === 'PATCH').length,
+      0
     );
   });
 }

@@ -78,6 +78,22 @@
         </div>
     </div>
 
+    <div id="modalEditarActividad" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tituloModalEditarActividad">
+        <div class="modal-content modal-confirmacion modal-editar-historial">
+            <button id="cerrarModalEditarActividad" type="button" class="modal-cerrar" aria-label="Cerrar">×</button>
+            <h2 id="tituloModalEditarActividad" class="modal-titulo">Editar sesión</h2>
+            <span class="historial-editor-etiqueta">Evaluación</span>
+            <div id="estrellasEditarHistorial" class="modal-estrellas historial-editor-estrellas" role="group" aria-label="Evaluación de la sesión"></div>
+            <label class="historial-editor-etiqueta" for="comentarioEditarHistorial">Comentario</label>
+            <textarea id="comentarioEditarHistorial" class="modal-comentarios-campo historial-editor-comentario" rows="4" maxlength="2000" placeholder="Contá cómo fue la sesión"></textarea>
+            <div id="errorEditarActividad" class="historial-editor-error" role="alert"></div>
+            <div class="modal-buttons">
+                <button id="cancelarEditarActividad" type="button" class="modal-btn cancelar">Cancelar</button>
+                <button id="guardarEditarActividad" type="button" class="modal-btn confirmar">Guardar</button>
+            </div>
+        </div>
+    </div>
+
     <script src="../JS/config.js"></script>
     <script src="../JS/historial.js"></script>
     <script src="../JS/sesionExpirada.js"></script>
