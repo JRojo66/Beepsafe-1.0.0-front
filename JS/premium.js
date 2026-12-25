@@ -42,6 +42,55 @@ const CAMPOS_CUENTA = {
   phone: "cuentaTelefono",
 };
 
+const CLAVE_ICONO_SEXO = "beepsafe_icono_sexo";
+let iconoSexoInicial = "";
+
+function normalizarIconoSexoCuenta(valor) {
+  const normalizado = String(valor || "").trim().toLowerCase();
+  if (normalizado === "masculino" || normalizado === "m") return "masculino";
+  if (normalizado === "femenino" || normalizado === "f") return "femenino";
+  return "";
+}
+
+function leerIconoSexoCuenta() {
+  const masculino = document.getElementById("iconoMasculino");
+  const femenino = document.getElementById("iconoFemenino");
+  if (masculino && masculino.checked) return "masculino";
+  if (femenino && femenino.checked) return "femenino";
+  return "";
+}
+
+// Los dos checkboxes del ícono son excluyentes: marcar uno desmarca el otro.
+function alternarIconoSexoCuenta(cambiado) {
+  const masculino = document.getElementById("iconoMasculino");
+  const femenino = document.getElementById("iconoFemenino");
+  if (!masculino || !femenino) return;
+  if (cambiado === masculino && masculino.checked) femenino.checked = false;
+  if (cambiado === femenino && femenino.checked) masculino.checked = false;
+}
+
+function precargarIconoSexoCuenta(fuente) {
+  const valor = normalizarIconoSexoCuenta(fuente && fuente.iconoSexo);
+  const masculino = document.getElementById("iconoMasculino");
+  const femenino = document.getElementById("iconoFemenino");
+  if (masculino) masculino.checked = valor === "masculino";
+  if (femenino) femenino.checked = valor === "femenino";
+  iconoSexoInicial = valor;
+}
+
+function guardarIconoSexoLocalStorage(valor, email) {
+  try {
+    const emailLimpio = String(email || "").trim();
+    if (!emailLimpio) return;
+    const clave = `${CLAVE_ICONO_SEXO}:${emailLimpio}`;
+    const normalizado = normalizarIconoSexoCuenta(valor);
+    if (normalizado) localStorage.setItem(clave, normalizado);
+    else localStorage.removeItem(clave);
+  } catch (err) {
+    // Si localStorage está bloqueado, el backend igual guardó la preferencia.
+  }
+}
+
 function tokenPremium() {
   try {
     return localStorage.getItem("token") || "";
@@ -358,6 +407,12 @@ function inicializarPremium() {
   if (pasar) pasar.addEventListener("click", abrirPagoPremium);
   if (transferi) transferi.addEventListener("click", registrarPagoPremium);
   if (formDatos) formDatos.addEventListener("submit", guardarDatosCuenta);
+  const iconoMasculino = document.getElementById("iconoMasculino");
+  const iconoFemenino = document.getElementById("iconoFemenino");
+  for (const checkbox of [iconoMasculino, iconoFemenino]) {
+    if (!checkbox) continue;
+    checkbox.addEventListener("change", () => alternarIconoSexoCuenta(checkbox));
+  }
   if (formPassword) {
     formPassword.addEventListener("submit", cambiarPasswordPremium);
   }
@@ -450,6 +505,7 @@ async function cargarDatosCuentaPremium() {
     const datos = await respuesta.json();
     const perfil = datos && datos.userJWT ? datos.userJWT : datos;
     precargarDatosCuenta({ userJWT: perfil }, false);
+    precargarIconoSexoCuenta(perfil);
     precargarDatosCuenta(planPremiumActual, true);
     return datos;
   } catch (err) {
@@ -474,6 +530,10 @@ async function guardarDatosCuenta(evento) {
     if (valor !== (datosCuentaIniciales[campo] || "")) {
       cambios[campo] = valor;
     }
+  }
+  const iconoSexoActual = leerIconoSexoCuenta();
+  if (iconoSexoActual !== iconoSexoInicial) {
+    cambios.iconoSexo = iconoSexoActual;
   }
   if (Object.keys(cambios).length === 0) {
     mensajeCuentaPremium("mensajeDatosCuenta", "No hay cambios para guardar.");
@@ -528,6 +588,18 @@ async function guardarDatosCuenta(evento) {
     for (const [campo, id] of Object.entries(CAMPOS_CUENTA)) {
       const nodo = document.getElementById(id);
       if (nodo) datosCuentaIniciales[campo] = String(nodo.value || "").trim();
+    }
+    if (Object.prototype.hasOwnProperty.call(cambios, "iconoSexo")) {
+      const iconoGuardado =
+        datos && Object.prototype.hasOwnProperty.call(datos, "iconoSexo")
+          ? normalizarIconoSexoCuenta(datos.iconoSexo)
+          : iconoSexoActual;
+      precargarIconoSexoCuenta({ iconoSexo: iconoGuardado });
+      const emailCuenta =
+        (datos && datos.email) ||
+        (document.getElementById("cuentaEmail") || {}).value ||
+        "";
+      guardarIconoSexoLocalStorage(iconoGuardado, emailCuenta);
     }
     mensajeCuentaPremium("mensajeDatosCuenta", "Datos actualizados.");
     try {

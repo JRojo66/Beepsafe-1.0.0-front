@@ -90,6 +90,23 @@ form.addEventListener("submit", function (event) {
         // ✅ Guardar token JWT en localStorage
         localStorage.setItem("token", data.token);
 
+        // Semilla de la preferencia de ícono para Inicio en este navegador.
+        const usuarioLogueado = data && data.userLogged ? data.userLogged : null;
+        if (
+          usuarioLogueado &&
+          usuarioLogueado.email &&
+          usuarioLogueado.iconoSexo
+        ) {
+          try {
+            localStorage.setItem(
+              `beepsafe_icono_sexo:${String(usuarioLogueado.email).trim()}`,
+              String(usuarioLogueado.iconoSexo).trim().toLowerCase()
+            );
+          } catch (err) {
+            // Sin localStorage la preferencia igual viaja en el JWT.
+          }
+        }
+
         // ✅ Limpiar intentos fallidos si existían
         // localStorage.removeItem(`intentosFallidos_${email}`);
 

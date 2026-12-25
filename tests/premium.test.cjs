@@ -15,6 +15,7 @@ const EXPORTS = `;globalThis.__test = {
   inicializarModalEliminarUsuario, inicializarModalEliminarGrupo,
   inicializarSeccionesAdminPremium, alternarUsuariosAdmin, alternarGruposAdmin,
   cargarGruposAdminPremium, buscarGruposAdminPremium, confirmarEliminarGrupo,
+  alternarIconoSexoCuenta, normalizarIconoSexoCuenta,
 };`;
 
 let pasados = 0;
@@ -122,6 +123,8 @@ function crearContexto(opciones = {}) {
     cuentaApellido: crearNodo({ tagName: 'INPUT', value: '' }),
     cuentaEmail: crearNodo({ tagName: 'INPUT', value: '' }),
     cuentaTelefono: crearNodo({ tagName: 'INPUT', value: '' }),
+    iconoMasculino: crearNodo({ tagName: 'INPUT', type: 'checkbox', checked: false }),
+    iconoFemenino: crearNodo({ tagName: 'INPUT', type: 'checkbox', checked: false }),
     formDatosCuenta: crearNodo({ tagName: 'FORM' }),
     botonGuardarDatos: crearNodo({ tagName: 'BUTTON' }),
     mensajeDatosCuenta: crearNodo(),
@@ -178,6 +181,7 @@ function crearContexto(opciones = {}) {
     abiertas: [],
   };
   const fetchLog = [];
+  const store = new Map([['token', opciones.token ?? 'tok-plan']]);
   const fetchImpl =
     opciones.fetch ||
     (async () => {
@@ -188,8 +192,13 @@ function crearContexto(opciones = {}) {
     window,
     document,
     localStorage: {
-      getItem: (clave) =>
-        clave === 'token' ? opciones.token ?? 'tok-plan' : null,
+      getItem: (clave) => (store.has(clave) ? store.get(clave) : null),
+      setItem: (clave, valor) => {
+        store.set(clave, String(valor));
+      },
+      removeItem: (clave) => {
+        store.delete(clave);
+      },
     },
     fetch: async (url, init) => {
       fetchLog.push({ url: String(url), init });
@@ -209,6 +218,7 @@ function crearContexto(opciones = {}) {
     nodos,
     window,
     fetchLog,
+    store,
     documentListeners,
     dispararDocumento,
   };
@@ -386,6 +396,65 @@ await testAsync('el formulario de datos precarga y guarda solo los cambios', asy
   assert.equal(patch.init.headers.Authorization, 'Bearer tok-plan');
   assert.deepEqual(JSON.parse(patch.init.body), { name: 'Ana Nueva' });
   assert.equal(t.nodos.mensajeDatosCuenta.textContent, 'Datos actualizados.');
+});
+
+test('Mi Cuenta incluye la pregunta del ícono con dos checkboxes', () => {
+  const html = fs.readFileSync(
+    path.join(__dirname, '..', 'pages', 'premium.html'),
+    'utf8'
+  );
+  assert.ok(html.includes('¿Cómo querés que se vea tu ícono?'));
+  assert.ok(html.includes('id="iconoMasculino"'));
+  assert.ok(html.includes('id="iconoFemenino"'));
+  assert.ok(html.includes('Masculino'));
+  assert.ok(html.includes('Femenino'));
+});
+
+await testAsync('cambiar el ícono en Mi Cuenta hace PATCH con iconoSexo y actualiza localStorage', async () => {
+  let patch = null;
+  const t = crearContexto({
+    fetch: async (url, init) => {
+      if (
+        url.endsWith('/api/users/me') &&
+        (!init || !init.method || init.method === 'GET')
+      ) {
+        return respuestaOk({
+          name: 'Ana',
+          email: 'ana@test.com',
+          phone: '+5491151227864',
+          iconoSexo: 'masculino',
+        });
+      }
+      if (url.endsWith('/api/users/me') && init.method === 'PATCH') {
+        patch = { url, init };
+        const cambios = JSON.parse(init.body);
+        return respuestaOk({
+          name: 'Ana',
+          email: 'ana@test.com',
+          phone: '+5491151227864',
+          iconoSexo: cambios.iconoSexo,
+        });
+      }
+      throw new Error(`URL inesperada: ${url}`);
+    },
+  });
+
+  await t.ctxTest.cargarDatosCuentaPremium();
+  assert.equal(t.nodos.iconoMasculino.checked, true);
+  assert.equal(t.nodos.iconoFemenino.checked, false);
+
+  t.nodos.iconoFemenino.checked = true;
+  t.ctxTest.alternarIconoSexoCuenta(t.nodos.iconoFemenino);
+  assert.equal(t.nodos.iconoMasculino.checked, false, 'son excluyentes');
+
+  await t.ctxTest.guardarDatosCuenta({ preventDefault() {} });
+
+  assert.ok(patch);
+  assert.equal(patch.url, 'http://back.test/api/users/me');
+  assert.equal(patch.init.method, 'PATCH');
+  assert.deepEqual(JSON.parse(patch.init.body), { iconoSexo: 'femenino' });
+  assert.equal(t.nodos.mensajeDatosCuenta.textContent, 'Datos actualizados.');
+  assert.equal(t.store.get('beepsafe_icono_sexo:ana@test.com'), 'femenino');
 });
 
 await testAsync('un 409 al guardar datos muestra el error inline', async () => {

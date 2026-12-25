@@ -68,11 +68,34 @@ const form = document.getElementById("registroForm");
 const checkboxTerminos = document.getElementById("aceptaTerminos");
 const checkboxPrivacidad = document.getElementById("aceptaPrivacidad");
 const botonRegistrar = document.getElementById("botonRegistrar");
+const checkboxIconoMasculino = document.getElementById("iconoMasculino");
+const checkboxIconoFemenino = document.getElementById("iconoFemenino");
 
 const CLAVE_BORRADOR_REGISTRO = "beepsafe_borrador_registro";
 const DURACION_BORRADOR_REGISTRO_MS = 10 * 60 * 1000;
 const CAMPOS_BORRADOR_TEXTO = ["name", "email", "phone"];
-const CAMPOS_BORRADOR_CHECKBOX = ["aceptaTerminos", "aceptaPrivacidad"];
+const CAMPOS_BORRADOR_CHECKBOX = [
+  "aceptaTerminos",
+  "aceptaPrivacidad",
+  "iconoMasculino",
+  "iconoFemenino",
+];
+
+// Los dos checkboxes del ícono son excluyentes: marcar uno desmarca el otro.
+function alternarIconoSexo(cambiado) {
+  if (!checkboxIconoMasculino || !checkboxIconoFemenino) return;
+  if (cambiado === checkboxIconoMasculino && checkboxIconoMasculino.checked) {
+    checkboxIconoFemenino.checked = false;
+  }
+  if (cambiado === checkboxIconoFemenino && checkboxIconoFemenino.checked) {
+    checkboxIconoMasculino.checked = false;
+  }
+}
+
+for (const checkbox of [checkboxIconoMasculino, checkboxIconoFemenino]) {
+  if (!checkbox) continue;
+  checkbox.addEventListener("change", () => alternarIconoSexo(checkbox));
+}
 
 function obtenerLocalStorageRegistro() {
   try {
@@ -170,6 +193,14 @@ function restaurarBorradorRegistro() {
       campo.checked = Boolean(borrador[id]);
     }
   }
+  if (
+    checkboxIconoMasculino &&
+    checkboxIconoFemenino &&
+    checkboxIconoMasculino.checked &&
+    checkboxIconoFemenino.checked
+  ) {
+    checkboxIconoFemenino.checked = false;
+  }
   return true;
 }
 
@@ -219,6 +250,10 @@ form.addEventListener("submit", function (event) {
   const privacidadAceptada = Boolean(
     checkboxPrivacidad && checkboxPrivacidad.checked
   );
+  const iconoSexo =
+    (checkboxIconoMasculino && checkboxIconoMasculino.checked && "masculino") ||
+    (checkboxIconoFemenino && checkboxIconoFemenino.checked && "femenino") ||
+    "";
 
   let isValid = true;
 
@@ -298,6 +333,7 @@ form.addEventListener("submit", function (event) {
         phone: phone,
         password: password,
         aceptaTerminos: true,
+        ...(iconoSexo ? { iconoSexo: iconoSexo } : {}),
       }),
     })
       .then((response) => {

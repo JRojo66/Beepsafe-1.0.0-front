@@ -112,6 +112,16 @@ function crearContexto(opciones = {}) {
       type: 'checkbox',
       checked: false,
     }),
+    iconoMasculino: crearNodo({
+      tagName: 'INPUT',
+      type: 'checkbox',
+      checked: false,
+    }),
+    iconoFemenino: crearNodo({
+      tagName: 'INPUT',
+      type: 'checkbox',
+      checked: false,
+    }),
     botonRegistrar: crearNodo({
       tagName: 'BUTTON',
       disabled: true,
@@ -449,6 +459,62 @@ await testAsync('el registro exitoso limpia el borrador de localStorage', async 
 
   assert.equal(t.localStorage.getItem(clave), null);
   assert.equal(t.window.location.href, 'cuentaCreadaExitosamente.html');
+});
+
+test('crearCuenta.html muestra la pregunta del ícono con dos checkboxes', () => {
+  const html = fs.readFileSync(RUTA_HTML, 'utf8');
+  assert.ok(html.includes('¿Cómo querés que se vea tu ícono?'));
+  assert.ok(html.includes('id="iconoMasculino"'));
+  assert.ok(html.includes('id="iconoFemenino"'));
+  assert.ok(html.includes('Masculino'));
+  assert.ok(html.includes('Femenino'));
+  const css = fs.readFileSync(RUTA_CSS, 'utf8');
+  assert.match(css, /\.icono-sexo-opciones\s*\{/);
+});
+
+await testAsync('los checkboxes del ícono son excluyentes y viajan en el registro', async () => {
+  let post = null;
+  const t = crearContexto({
+    fetch: async (url, init) => {
+      post = { url, init };
+      return respuestaOk({ payload: 'ok' });
+    },
+  });
+  completarFormulario(t);
+  await cambiarCheckbox(t.nodos.aceptaTerminos, true);
+  await cambiarCheckbox(t.nodos.aceptaPrivacidad, true);
+
+  await cambiarCheckbox(t.nodos.iconoMasculino, true);
+  assert.equal(t.nodos.iconoMasculino.checked, true);
+  assert.equal(t.nodos.iconoFemenino.checked, false);
+
+  await cambiarCheckbox(t.nodos.iconoFemenino, true);
+  assert.equal(t.nodos.iconoFemenino.checked, true);
+  assert.equal(t.nodos.iconoMasculino.checked, false);
+
+  await t.nodos.registroForm.disparar('submit', eventoSubmit());
+
+  const body = JSON.parse(post.init.body);
+  assert.equal(body.iconoSexo, 'femenino');
+  assert.equal(t.window.location.href, 'cuentaCreadaExitosamente.html');
+});
+
+await testAsync('el borrador guarda y restaura la elección del ícono', async () => {
+  const t = crearContexto();
+  await cambiarCheckbox(t.nodos.iconoMasculino, true);
+  t.nodos.name.value = 'Ana';
+  await t.nodos.name.disparar('input');
+  const guardado = JSON.parse(t.localStorage.getItem('beepsafe_borrador_registro'));
+  assert.equal(guardado.iconoMasculino, true);
+  assert.equal(guardado.iconoFemenino, false);
+
+  const t2 = crearContexto({
+    localStorageInicial: {
+      beepsafe_borrador_registro: t.localStorage.getItem('beepsafe_borrador_registro'),
+    },
+  });
+  assert.equal(t2.nodos.iconoMasculino.checked, true);
+  assert.equal(t2.nodos.iconoFemenino.checked, false);
 });
 }
 

@@ -19,6 +19,8 @@ const CLAVE_SESION_EN_CURSO = 'beepsafe_sesion_en_curso';
 const CLAVE_SELECCION = 'beepsafe_seleccion';
 // Cola de sesiones cuyo stop no llegó al backend (se reintenta al volver/recargar)
 const CLAVE_STOPS_PENDIENTES = 'beepsafe_stops_pendientes';
+// Preferencia del usuario para el ícono de sus deportes: 'masculino' | 'femenino'
+const CLAVE_ICONO_SEXO = 'beepsafe_icono_sexo';
 
 // Valores por defecto del stepper de Tiempo: 0 días, 3 horas, 0 minutos
 // (= 180 minutos, la duración histórica por defecto de la pantalla)
@@ -90,71 +92,72 @@ const VALORES_AVISO_RESPALDO = {
   hora: '19:00',
 };
 
-// Mapa actividad -> imagen de imagenes/. Las claves están normalizadas:
-// minúsculas, sin acentos y sin espacios extra.
-const IMAGEN_POR_ACTIVIDAD = {
-  windsurf: 'deportes/windsurf.jpg',
-  wingfoil: 'deportes/wingfoil.png',
-  wing: 'deportes/wingfoil.png',
-  foil: 'deportes/wingfoil.png',
-  windfoil: 'deportes/windfoil.png',
-  kitefoil: 'deportes/kitefoil.png',
-  kite: 'deportes/kite.png',
-  kitesurf: 'deportes/kite.png',
-  kiteboard: 'deportes/kite.png',
-  sup: 'deportes/sup.png',
-  paddle: 'deportes/sup.png',
-  paddleboard: 'deportes/sup.png',
-  surf: 'deportes/surf.png',
-  surfista: 'deportes/surf.png',
-  bodyboard: 'deportes/bodyboard.png',
-  kayak: 'deportes/kayak.png',
-  canoa: 'deportes/canoa.png',
-  canotaje: 'deportes/canoa.png',
-  remo: 'deportes/remo.png',
-  vela: 'deportes/vela.png',
-  velero: 'deportes/vela.png',
-  navegacion: 'deportes/vela.png',
-  jetski: 'deportes/jetski.png',
-  motoacuatica: 'deportes/jetski.png',
-  buceo: 'deportes/buceo.png',
-  snorkel: 'deportes/snorkel.png',
-  aguasabiertas: 'deportes/aguasabiertas.png',
-  natacion: 'deportes/aguasabiertas.png',
-  triatlon: 'deportes/triatlon.png',
-  trail: 'deportes/trail.png',
-  trailrunning: 'deportes/trail.png',
-  running: 'deportes/running.png',
-  atletismo: 'deportes/running.png',
-  mtb: 'deportes/mtb.png',
-  mountainbike: 'deportes/mtb.png',
-  bici: 'deportes/mtb.png',
-  ciclismo: 'deportes/ciclismo.png',
-  escalada: 'deportes/escalada.png',
-  montanismo: 'deportes/montanismo.png',
-  trekking: 'deportes/trekking.png',
-  senderismo: 'deportes/trekking.png',
-  esqui: 'deportes/esqui.png',
-  snowboard: 'deportes/snowboard.png',
-  patinaje: 'deportes/patinaje.png',
-  skate: 'deportes/skate.png',
-  parapente: 'deportes/parapente.png',
-  paracaidismo: 'deportes/paracaidismo.png',
-  aladelta: 'deportes/aladelta.png',
-  rafting: 'deportes/rafting.png',
-  pesca: 'deportes/pesca.png',
+// Iconos de deportes con variante por sexo (`_m` / `_f`). Las claves están
+// normalizadas: minúsculas, sin acentos y sin espacios. Cada deporte declara
+// solo las variantes que existen: si falta la variante pedida se usa la que
+// haya; si el deporte no tiene ningún ícono se usa el genérico.
+const ICONOS_POR_DEPORTE = {
+  windsurf: { m: 'deportes/windsurf_m.jpg' },
+  windfoil: { m: 'deportes/windfoil_fondo_m.jpeg' },
+  kite: { m: 'deportes/kitesurf_m.jpeg' },
+  kitesurf: { m: 'deportes/kitesurf_m.jpeg' },
+  kiteboard: { m: 'deportes/kitesurf_m.jpeg' },
+  kitefoil: { m: 'deportes/kitesurf_m.jpeg' },
+  sup: { f: 'deportes/SUP_f.png' },
+  paddle: { f: 'deportes/SUP_f.png' },
+  paddleboard: { f: 'deportes/SUP_f.png' },
+  surf: { m: 'deportes/Surf_m.png' },
+  surfista: { m: 'deportes/Surf_m.png' },
+  bodyboard: { m: 'deportes/bodyboard_m.jpeg' },
+  vela: { m: 'deportes/Vela_m.jpeg' },
+  velero: { m: 'deportes/Vela_m.jpeg' },
+  navegacion: { m: 'deportes/Vela_m.jpeg' },
+  jetski: { m: 'deportes/Jetski_m.png' },
+  motoacuatica: { m: 'deportes/Jetski_m.png' },
+  wakeboard: { m: 'deportes/wakeboard_m.jpeg' },
+  buceo: { m: 'deportes/buceo_m.jpeg', f: 'deportes/buceo_f.jpeg' },
+  snorkel: { m: 'deportes/snorkeling_m.jpeg' },
+  snorkeling: { m: 'deportes/snorkeling_m.jpeg' },
+  aguasabiertas: { m: 'deportes/natacion_aguas_abiertas_m.jpeg' },
+  natacion: { m: 'deportes/natacion_aguas_abiertas_m.jpeg' },
+  triatlon: { m: 'deportes/triatlon_m.jpeg' },
+  trail: { m: 'deportes/carrera_montaña_m.jpeg' },
+  trailrunning: { m: 'deportes/carrera_montaña_m.jpeg' },
+  carrera: { m: 'deportes/carrera_montaña_m.jpeg' },
+  carreramontana: { m: 'deportes/carrera_montaña_m.jpeg' },
+  running: { m: 'deportes/running_m.jpeg' },
+  atletismo: { m: 'deportes/running_m.jpeg' },
+  maraton: { m: 'deportes/running_m.jpeg' },
+  mtb: { m: 'deportes/mountain_bike_m.jpeg' },
+  mountainbike: { m: 'deportes/mountain_bike_m.jpeg' },
+  bici: { m: 'deportes/mountain_bike_m.jpeg' },
+  ciclismo: { m: 'deportes/ciclismo_m.png', f: 'deportes/ciclismo_f.png' },
+  escalada: { m: 'deportes/escalada_m.png', f: 'deportes/escalada_f.png' },
+  montanismo: { m: 'deportes/montanismo_m.png', f: 'deportes/montanismo_f.png' },
+  trekking: { m: 'deportes/trekking_m.png', f: 'deportes/trekking_f.png' },
+  senderismo: { m: 'deportes/trekking_m.png', f: 'deportes/trekking_f.png' },
+  esqui: { m: 'deportes/esqui_m.png', f: 'deportes/esqui_f.png' },
+  ski: { m: 'deportes/esqui_m.png', f: 'deportes/esqui_f.png' },
+  snowboard: { m: 'deportes/snowboard_m.png', f: 'deportes/snowboard_f.png' },
+  patinaje: { m: 'deportes/patinaje_m.png', f: 'deportes/patinaje_f.png' },
+  skate: { m: 'deportes/skate_m.png', f: 'deportes/skate_f.png' },
+  parapente: { m: 'deportes/parapente_m.png', f: 'deportes/parapente_f.png' },
+  paracaidismo: { m: 'deportes/paracaidismo_m.png', f: 'deportes/paracaidismo_f.png' },
+  aladelta: { m: 'deportes/ala_delta_m.png', f: 'deportes/ala_delta_f.png' },
+  ala: { m: 'deportes/ala_delta_m.png', f: 'deportes/ala_delta_f.png' },
+  rafting: { m: 'deportes/rafting_m.png', f: 'deportes/rafting_f.png' },
+  pesca: { m: 'deportes/pesca_m.jpeg' },
 };
-const IMAGENES_POR_DEFECTO = [
-  'deportes/windsurf.jpg',
-  'deportes/surf.png',
-  'deportes/kayak.png',
-  'deportes/kite.png',
-];
+const ICONO_GENERICO = 'deportes/generico_m.jpeg';
+const IMAGENES_POR_DEFECTO = [ICONO_GENERICO];
 const RUTA_IMAGENES = '../imagenes/';
 
 // Estado de la UI de los desplegables: valores elegidos (la fuente de verdad
 // de los disparadores custom; ya no hay <select> nativos)
 let valorActividad = '';
+// Sexo elegido para el ícono de los deportes ('m' | 'f' | ''): vacío = sin
+// preferencia (se usa la variante que exista para cada deporte)
+let sexoIconoPreferido = '';
 // Selección múltiple y ordenada de equipos de la actividad elegida
 let equiposSeleccionados = [];
 let tiempoDias = DIAS_DEFECTO;
@@ -327,27 +330,45 @@ function mensajeDeError(err) {
   return String(err);
 }
 
-// Devuelve la imagen de una actividad: coincidencia exacta normalizada,
-// luego por palabra (exacta o por prefijo) y, entre las candidatas, gana la
-// clave más larga. La palabra exacta tiene prioridad sobre el prefijo: así
-// "Surf & Windsurf" elige windsurf (no el primer token "surf"), pero
-// "Surf de olas" sigue eligiendo surf. "Windsurfing" matchea "windsurf"
-// por prefijo. Sin coincidencia usa una imagen por defecto elegida de forma
-// estable con el nombre (mismo nombre -> misma imagen).
-function imagenParaActividad(nombre) {
+// Devuelve la imagen de una actividad según el sexo elegido por el usuario
+// ('masculino' | 'femenino'). La coincidencia es igual que antes: exacta,
+// luego por palabra (exacta o por prefijo), y entre las candidatas gana la
+// clave más larga. Si el deporte tiene la variante pedida se usa esa; si
+// falta, se usa la variante que exista (hasta que se genere); si el deporte
+// no tiene ícono, se usa el genérico.
+function normalizarSexoIcono(valor) {
+  const normalizado = normalizarNombre(valor);
+  if (normalizado === 'm' || normalizado === 'masculino' || normalizado === 'hombre') {
+    return 'm';
+  }
+  if (normalizado === 'f' || normalizado === 'femenino' || normalizado === 'mujer') {
+    return 'f';
+  }
+  return '';
+}
+
+function iconoParaDeporte(clave, sexo) {
+  const variantes = ICONOS_POR_DEPORTE[clave];
+  if (!variantes) return ICONO_GENERICO;
+  const preferido = normalizarSexoIcono(sexo);
+  if (preferido && variantes[preferido]) return variantes[preferido];
+  return variantes.m || variantes.f || ICONO_GENERICO;
+}
+
+function imagenParaActividad(nombre, sexo = sexoIconoPreferido) {
   const normalizado = normalizarNombre(nombre);
-  if (!normalizado) return IMAGENES_POR_DEFECTO[0];
-  if (Object.prototype.hasOwnProperty.call(IMAGEN_POR_ACTIVIDAD, normalizado)) {
-    return IMAGEN_POR_ACTIVIDAD[normalizado];
+  if (!normalizado) return ICONO_GENERICO;
+  if (Object.prototype.hasOwnProperty.call(ICONOS_POR_DEPORTE, normalizado)) {
+    return iconoParaDeporte(normalizado, sexo);
   }
   const tokens = normalizado.split(/[^a-z0-9]+/).filter(Boolean);
   const exactas = [];
   const porPrefijo = [];
   for (const token of tokens) {
-    if (Object.prototype.hasOwnProperty.call(IMAGEN_POR_ACTIVIDAD, token)) {
+    if (Object.prototype.hasOwnProperty.call(ICONOS_POR_DEPORTE, token)) {
       exactas.push(token);
     }
-    for (const clave of Object.keys(IMAGEN_POR_ACTIVIDAD)) {
+    for (const clave of Object.keys(ICONOS_POR_DEPORTE)) {
       if (clave.startsWith(token) || token.startsWith(clave)) {
         porPrefijo.push(clave);
       }
@@ -357,16 +378,9 @@ function imagenParaActividad(nombre) {
     lista.slice().sort((a, b) => b.length - a.length)[0];
   const mejor = exactas.length > 0 ? masLarga(exactas) : masLarga(porPrefijo);
   if (mejor) {
-    return IMAGEN_POR_ACTIVIDAD[mejor];
+    return iconoParaDeporte(mejor, sexo);
   }
-  // Hash FNV-1a del nombre -> índice estable entre las imágenes por defecto
-  let hash = 2166136261;
-  for (let i = 0; i < normalizado.length; i++) {
-    hash ^= normalizado.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  const indice = Math.abs(hash) % IMAGENES_POR_DEFECTO.length;
-  return IMAGENES_POR_DEFECTO[indice];
+  return ICONO_GENERICO;
 }
 
 // Segundos -> HH:MM:SS; con 24 h o más agrega el prefijo de días: "1d 03:00:00"
@@ -798,7 +812,8 @@ function manejarPasoTiempo(campo, delta) {
 }
 
 function actualizarIconoActividad() {
-  const archivo = imagenParaActividad(valorActividad);
+  if (!iconoActividad) return;
+  const archivo = imagenParaActividad(valorActividad, sexoIconoPreferido);
   iconoActividad.src = `${RUTA_IMAGENES}${archivo}`;
   iconoActividad.alt = `Imagen de ${valorActividad || 'actividad'}`;
 }
@@ -961,6 +976,24 @@ async function cargarPlanIniciarDetener() {
 // o la clave simple cuando la carga fue degradada sin email (REL-106)
 function claveConUsuario(base) {
   return emailSesion ? `${base}:${emailSesion}` : base;
+}
+
+// Preferencia de ícono guardada por este usuario ('m' | 'f' | ''). Si no hay
+// clave namespaceada, cae a la clave simple (mismo criterio que las otras
+// claves de selección).
+function leerSexoIconoGuardado() {
+  try {
+    const crudo =
+      localStorage.getItem(claveConUsuario(CLAVE_ICONO_SEXO)) ||
+      localStorage.getItem(CLAVE_ICONO_SEXO) ||
+      '';
+    return normalizarSexoIcono(crudo);
+  } catch (err) {
+    console.error(
+      `[iniciarDetener] no se pudo leer ${CLAVE_ICONO_SEXO}: ${mensajeDeError(err)}`
+    );
+    return '';
+  }
 }
 
 // Lee una clave cruda sin lanzar: un localStorage bloqueado se loguea en vez de
@@ -2995,6 +3028,13 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (typeof nombreVisible === 'string' && nombreVisible) {
     nombreUsuarioAvisos = nombreVisible;
   }
+
+  sexoIconoPreferido =
+    leerSexoIconoGuardado() ||
+    normalizarSexoIcono(
+      usuarioJWT && (usuarioJWT.iconoSexo || usuarioJWT.sexoIcono)
+    );
+  actualizarIconoActividad();
 
   // Antes de cargar el resto: terminar stops que quedaron pendientes de otra
   // visita (per-user, ya resuelto el email de la sesión).
