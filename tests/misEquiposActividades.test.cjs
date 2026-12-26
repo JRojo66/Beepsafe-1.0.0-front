@@ -17,7 +17,7 @@ const EXPORTS = `;globalThis.__test = {
   showConfirm, eliminarEquipoConConfirmacion, eliminarActividadConConfirmacion,
   abrirVisorFotoEquipo, cerrarVisorFotoEquipo, conectarBotonFotoEquipo,
   crearHTMLFotoEquipo, conectarToggleEquipo, mostrarErrorPlanFoto,
-  esErrorFotoPlan,
+  esErrorFotoPlan, formatearNombreActividad, mismoNombreActividad,
 };`;
 
 let pasados = 0;
@@ -423,6 +423,20 @@ test('la página usa el restyle Figma de Mis equipos', () => {
   assert.ok(!js.includes('🗑'), 'sin emojis en los botones de eliminar');
   assert.ok(!js.includes('📷'), 'sin emojis en cargar foto');
   assert.ok(js.includes('>Eliminar</button>'));
+  assert.ok(js.includes('formatearNombreActividad(activity.name)'));
+  const encabezadoActividad = reglaCss(
+    css,
+    '.mis-equipos-pagina .accordion-header > span:nth-child(2)'
+  );
+  assert.doesNotMatch(encabezadoActividad, /text-transform:\s*uppercase/);
+});
+
+test('formatearNombreActividad deja inicial mayúscula y el resto minúsculas', () => {
+  const t = crearContexto();
+  assert.equal(t.ctxTest.formatearNombreActividad('KITESURF'), 'Kitesurf');
+  assert.equal(t.ctxTest.formatearNombreActividad('  stand   up paddle '), 'Stand up paddle');
+  assert.equal(t.ctxTest.formatearNombreActividad(''), 'Sin actividad');
+  assert.equal(t.ctxTest.mismoNombreActividad('Kitesurf', 'kitesurf'), true);
 });
 
 test('el overlay del visor reutiliza el markup y clases de Actividad Grupos', () => {

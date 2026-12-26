@@ -452,7 +452,8 @@ async function tests() {
       for (const hijo of nodo.hijos || []) recorrer(hijo);
     })(ficha);
 
-    assert.ok(textos.includes('SURF'));
+    assert.ok(textos.includes('Surf'));
+    assert.ok(!textos.includes('SURF'), 'no va todo en mayúsculas');
     assert.ok(textos.includes('Ana'));
     assert.ok(textos.some((texto) => texto.includes('18 de mayo')), 'fecha larga');
     assert.ok(textos.some((texto) => texto.includes('–')), 'rango horario');
@@ -461,6 +462,26 @@ async function tests() {
     assert.ok(textos.includes('Equipo'));
     assert.ok(textos.includes('Tabla'));
     assert.equal(buscarPorClase(ficha, 'breakVioleta'), null, 'ya no usa el separador violeta');
+  });
+
+  test('la actividad se muestra con inicial mayúscula y el resto en minúsculas', () => {
+    const t = crearContextoHistorial();
+    const ficha = t.ctxTest.crearFilaHistorial({
+      ...REGISTRO,
+      actividad: 'KITESURF',
+    });
+    const textos = [];
+    (function recorrer(nodo) {
+      if (!nodo) return;
+      if (typeof nodo.textContent === 'string' && nodo.textContent) textos.push(nodo.textContent);
+      for (const hijo of nodo.hijos || []) recorrer(hijo);
+    })(ficha);
+    assert.ok(textos.includes('Kitesurf'));
+    assert.ok(!textos.includes('KITESURF'));
+    const css = fs.readFileSync(path.join(__dirname, '..', 'styles', 'styles.css'), 'utf8');
+    const regla = css.match(/\.historial-ficha-actividad\s*\{([\s\S]*?)\}/);
+    assert.ok(regla);
+    assert.doesNotMatch(regla[1], /text-transform:\s*uppercase/);
   });
 
   test('el CSS de la ficha usa radio 15px y 16px de separación entre fichas', () => {

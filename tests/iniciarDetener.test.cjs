@@ -3905,7 +3905,7 @@ test('el historial ordena por más reciente y muestra el estado vacío', () => {
     if (typeof nodo.textContent === 'string' && nodo.textContent) textos.push(nodo.textContent);
     for (const hijo of nodo.hijos || []) recorrer(hijo);
   })(t.nodos.listaHistorial.hijos[0]);
-  assert.ok(textos.includes('WINDSURF'), 'la primera fila es la más nueva');
+  assert.ok(textos.includes('Windsurf'), 'la primera fila es la más nueva');
   assert.ok(textos.includes('Ana'), 'la fila muestra el usuario');
 
   t.ctxTest.renderizarHistorial([]);

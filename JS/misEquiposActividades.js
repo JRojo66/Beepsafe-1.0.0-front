@@ -12,6 +12,29 @@
 //   });
 import { showToast } from "./utils.js";
 
+// Muestra la actividad con inicial mayúscula y el resto en minúsculas
+function formatearNombreActividad(valor) {
+  const texto = String(valor == null ? "" : valor)
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!texto) return "Sin actividad";
+  const minusculas = texto.toLowerCase();
+  return minusculas.charAt(0).toUpperCase() + minusculas.slice(1);
+}
+
+function mismoNombreActividad(a, b) {
+  return (
+    String(a == null ? "" : a)
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase() ===
+    String(b == null ? "" : b)
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase()
+  );
+}
+
 let visorFotoEquipo = null;
 let imagenVisorFotoEquipo = null;
 let botonCerrarVisorFoto = null;
@@ -330,7 +353,7 @@ async function fetchUserActivities(
       accordion.innerHTML = `
                 <div class="accordion-header">
                     <span class="toggle-icon"><i class="fas fa-chevron-down"></i></span>
-                    <span>${activity.name}</span>
+                    <span>${formatearNombreActividad(activity.name)}</span>
                     <button class="delete-btn" data-id="${
                       activity._id
                     }" title="Eliminar actividad">Eliminar</button>
@@ -505,7 +528,9 @@ async function fetchUserActivities(
         });
 
       // Restaurar estado previo del acordeón y formulario
-      const prev = previousState.find((p) => p.activityName === activity.name);
+      const prev = previousState.find((p) =>
+        mismoNombreActividad(p.activityName, activity.name)
+      );
       if (prev?.isOpen) {
         accordion.classList.add("open");
       }

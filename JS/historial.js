@@ -222,7 +222,7 @@ function crearFilaHistorial(registro) {
   ficha.appendChild(
     crearTextoHistorial(
       'historial-ficha-actividad',
-      registro.actividad ? String(registro.actividad).toUpperCase() : 'Sin actividad',
+      formatearNombreActividad(registro.actividad),
       'h2'
     )
   );
@@ -562,6 +562,16 @@ async function restaurarActividad(registro, boton) {
 function normalizarCalificacionHistorial(valor) {
   const numero = Number(valor);
   return Number.isInteger(numero) && numero >= 1 && numero <= 5 ? numero : 0;
+}
+
+// Muestra la actividad con inicial mayúscula y el resto en minúsculas
+function formatearNombreActividad(valor) {
+  const texto = String(valor == null ? '' : valor)
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!texto) return 'Sin actividad';
+  const minusculas = texto.toLowerCase();
+  return minusculas.charAt(0).toUpperCase() + minusculas.slice(1);
 }
 
 function pintarEstrellasEdicion() {

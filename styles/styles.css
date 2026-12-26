@@ -6392,7 +6392,6 @@ button[type="submit"].boton-deshabilitado:hover {
   font-weight: 700;
   line-height: 1.2;
   text-align: left;
-  text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 
@@ -6703,7 +6702,6 @@ button[type="submit"].boton-deshabilitado:hover {
 .mis-equipos-pagina .accordion-header > span:nth-child(2) {
   flex: 1 1 auto;
   min-width: 0;
-  text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 
