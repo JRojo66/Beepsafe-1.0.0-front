@@ -388,6 +388,43 @@ test('Agregar equipo queda centrado, full width y con borde sólido', () => {
   assert.ok(!css.includes('.actividades-wrapper .toggle-add-equipment'));
 });
 
+test('la página usa el restyle Figma de Mis equipos', () => {
+  const html = fs.readFileSync(
+    path.join(__dirname, '..', 'pages', 'misEquiposActividades.html'),
+    'utf8'
+  );
+  const css = fs.readFileSync(
+    path.join(__dirname, '..', 'styles', 'styles.css'),
+    'utf8'
+  );
+  const js = fs.readFileSync(
+    path.join(__dirname, '..', 'JS', 'misEquiposActividades.js'),
+    'utf8'
+  );
+
+  assert.ok(html.includes('class="configuracion mis-equipos-pagina"'));
+  assert.ok(html.includes('class="equipos-cabecera"'));
+  assert.ok(html.includes('class="equipos-volver"'));
+  assert.ok(html.includes('<h1 class="equipos-titulo">Mis equipos</h1>'));
+  assert.ok(html.includes('class="equipos-bajada"'));
+  assert.ok(html.includes('class="accordion-header-activity fila-ancho-completo"'));
+
+  const ficha = reglaCss(css, '.mis-equipos-pagina .equipment-item');
+  assert.match(ficha, /border-radius:\s*15px;/);
+  assert.match(ficha, /background-color:\s*var\(--color-fondo\);/);
+  assert.match(
+    css,
+    /\.mis-equipos-pagina \.equipos-titulo\s*\{[^}]*font-size:\s*24px;/
+  );
+  assert.match(
+    css,
+    /\.mis-equipos-pagina \.equipos-bajada\s*\{[^}]*text-align:\s*center;/
+  );
+  assert.ok(!js.includes('🗑'), 'sin emojis en los botones de eliminar');
+  assert.ok(!js.includes('📷'), 'sin emojis en cargar foto');
+  assert.ok(js.includes('>Eliminar</button>'));
+});
+
 test('el overlay del visor reutiliza el markup y clases de Actividad Grupos', () => {
   const t = crearContexto();
   const html = fs.readFileSync(

@@ -6560,3 +6560,479 @@ button[type="submit"].boton-deshabilitado:hover {
 .modal-editar-historial .modal-buttons {
   margin-top: 14px;
 }
+
+/* ================================================================
+   Mis equipos / Actividades — restyle estilo Figma (prefijo equipos-).
+   Página púrpura #300965 con cabecera volver + icono + "Mis equipos";
+   cada actividad es un acordeón navy #0c243c y cada equipo una ficha
+   navy con nombre arriba, foto a la izquierda y detalle a la derecha.
+   Reglas scopeadas a .mis-equipos-pagina para no tocar los legados.
+   ================================================================ */
+.configuracion.mis-equipos-pagina {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding-bottom: 32px;
+  background-color: var(--color-fondo2);
+}
+
+.mis-equipos-pagina .equipos-cabecera {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 18px 20px 0;
+}
+
+.mis-equipos-pagina .equipos-volver {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 0 -10px;
+  padding: 0;
+  border-radius: 50%;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.mis-equipos-pagina .equipos-volver svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mis-equipos-pagina .equipos-volver:hover,
+.mis-equipos-pagina .equipos-volver:focus-visible {
+  background-color: rgba(255, 255, 255, 0.14);
+  outline: none;
+}
+
+.mis-equipos-pagina .equipos-cabecera-icono {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.mis-equipos-pagina .equipos-titulo {
+  margin: 0;
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.mis-equipos-pagina .equipos-bajada {
+  max-width: 330px;
+  margin: 14px auto 0;
+  padding: 0 16px;
+  color: #ffffff;
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.mis-equipos-pagina .spinner {
+  margin: 14px auto 0;
+}
+
+.mis-equipos-pagina .actividades-wrapper {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+  padding: 18px 8% 0;
+}
+
+.mis-equipos-pagina #accordion-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.mis-equipos-pagina #accordion-container > p {
+  margin: 8px 0;
+  color: #ffffff;
+  font-size: 15px;
+  text-align: center;
+}
+
+.mis-equipos-pagina .accordion {
+  margin: 0;
+  border: none;
+  border-radius: 15px;
+  background-color: transparent;
+  overflow: visible;
+}
+
+.mis-equipos-pagina .accordion-header {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 15px;
+  background-color: var(--color-fondo);
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.mis-equipos-pagina .accordion-header .toggle-icon {
+  flex: none;
+  color: var(--color-principal);
+  font-size: 16px;
+}
+
+.mis-equipos-pagina .accordion-header > span:nth-child(2) {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.mis-equipos-pagina .delete-btn {
+  flex: none;
+  float: none;
+  margin: 0 0 0 auto;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 95, 86, 0.85);
+  border-radius: 999px;
+  background-color: transparent;
+  color: #ff8a8a;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.mis-equipos-pagina .delete-btn:hover,
+.mis-equipos-pagina .delete-btn:focus-visible {
+  background-color: rgba(244, 67, 54, 0.2);
+  outline: none;
+}
+
+.mis-equipos-pagina .accordion-body {
+  box-sizing: border-box;
+  display: none;
+  width: 100%;
+  padding: 12px 0 0;
+  background-color: transparent;
+}
+
+.mis-equipos-pagina .accordion.open .accordion-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mis-equipos-pagina .equipment-item {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 18px 16px 16px;
+  border-radius: 15px;
+  background-color: var(--color-fondo);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.mis-equipos-pagina .equipment-text {
+  display: contents;
+  color: #ffffff;
+}
+
+.mis-equipos-pagina .equipment-text strong {
+  order: 1;
+  flex: 1 1 100%;
+  margin: 0;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.mis-equipos-pagina .equipment-text span {
+  order: 3;
+  flex: 1 1 150px;
+  min-width: 0;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.mis-equipos-pagina .equipment-text span:not(:empty)::before {
+  content: "Detalle: ";
+  font-weight: 700;
+}
+
+.mis-equipos-pagina .equipment-photo-boton {
+  order: 2;
+  flex: 0 0 116px;
+  width: 116px;
+  height: 92px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: transparent;
+  line-height: 0;
+  cursor: zoom-in;
+}
+
+.mis-equipos-pagina .equipment-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.mis-equipos-pagina .equipment-photo-boton:focus-visible {
+  outline: 2px solid var(--color-principal);
+  outline-offset: 2px;
+}
+
+.mis-equipos-pagina .delete-equipment-btn {
+  order: 4;
+  flex: 0 0 100%;
+  width: auto;
+  margin: 4px 0 0;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 95, 86, 0.85);
+  border-radius: 999px;
+  background-color: transparent;
+  color: #ff8a8a;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.mis-equipos-pagina .delete-equipment-btn:hover,
+.mis-equipos-pagina .delete-equipment-btn:focus-visible {
+  background-color: rgba(244, 67, 54, 0.2);
+  outline: none;
+}
+
+.mis-equipos-pagina .toggle-add-equipment {
+  min-height: 52px;
+  height: auto;
+  margin: 12px 0 0;
+  padding: 12px 16px;
+  border: 1px solid rgba(144, 255, 239, 0.65);
+  border-radius: 15px;
+  background-color: transparent;
+  color: var(--color-principal);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.mis-equipos-pagina .accordion > .toggle-add-equipment:last-child {
+  border-radius: 15px;
+}
+
+.mis-equipos-pagina .add-equipment-form {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 15px;
+  background-color: var(--color-fondo);
+}
+
+.mis-equipos-pagina .add-equipment-form .input-name,
+.mis-equipos-pagina .add-equipment-form .input-desc {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border: 1px solid rgba(144, 255, 239, 0.65);
+  border-radius: 12px;
+  background-color: var(--color-fondo);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.mis-equipos-pagina .upload-buttons {
+  box-sizing: border-box;
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  height: auto;
+  margin: 0 0 10px;
+  padding: 0;
+}
+
+.mis-equipos-pagina .upload-btn {
+  flex: 1 1 0;
+  width: auto;
+  height: auto;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background-color: transparent;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.mis-equipos-pagina .upload-btn:hover,
+.mis-equipos-pagina .upload-btn:focus-visible {
+  background-color: rgba(144, 255, 239, 0.12);
+  outline: none;
+}
+
+.mis-equipos-pagina .add-equipment-btn {
+  display: block;
+  width: 100%;
+  margin: 6px 0 0;
+  padding: 12px 16px;
+  border: 1px solid var(--color-principal);
+  border-radius: 999px;
+  background-color: var(--color-principal);
+  color: var(--color-fondo);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mis-equipos-pagina .add-equipment-btn:hover,
+.mis-equipos-pagina .add-equipment-btn:focus-visible {
+  border-color: var(--color-principal-hover);
+  background-color: var(--color-principal-hover);
+  outline: none;
+}
+
+.mis-equipos-pagina .equipment-error {
+  margin: 8px 0;
+  color: #ff9b93;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.mis-equipos-pagina .equipment-error-link {
+  color: var(--color-principal);
+  font-weight: 700;
+}
+
+.mis-equipos-pagina .accordion-header-activity {
+  height: auto;
+  min-height: 56px;
+  margin: 0;
+  padding: 14px 18px;
+  justify-content: center;
+  border: 1px solid var(--color-principal);
+  border-radius: 15px;
+  background-color: var(--color-fondo);
+  color: var(--color-principal);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.mis-equipos-pagina #actividadFormContainer {
+  margin-top: 0;
+}
+
+.mis-equipos-pagina .hijoDeActividadFormContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 15px;
+  background-color: var(--color-fondo);
+}
+
+.mis-equipos-pagina .add-activity-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+.mis-equipos-pagina .input-activity {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(144, 255, 239, 0.65);
+  border-radius: 12px;
+  background-color: var(--color-fondo);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.mis-equipos-pagina .add-activity-form .botonActividad {
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--color-principal);
+  border-radius: 999px;
+  background-color: var(--color-principal);
+  color: var(--color-fondo);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mis-equipos-pagina .add-activity-form .botonActividad:hover,
+.mis-equipos-pagina .add-activity-form .botonActividad:focus-visible {
+  border-color: var(--color-principal-hover);
+  background-color: var(--color-principal-hover);
+  outline: none;
+}
+
+.mis-equipos-pagina #actividadError {
+  color: #ff9b93;
+  font-size: 13px;
+  text-align: left;
+}

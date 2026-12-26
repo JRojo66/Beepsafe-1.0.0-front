@@ -333,7 +333,7 @@ async function fetchUserActivities(
                     <span>${activity.name}</span>
                     <button class="delete-btn" data-id="${
                       activity._id
-                    }" title="Eliminar actividad">🗑️</button>
+                    }" title="Eliminar actividad">Eliminar</button>
                 </div>
             <div class="accordion-body">
               ${activity.equipment
@@ -349,7 +349,7 @@ async function fetchUserActivities(
                         activity.name
                       }" data-eq-name="${
                     eq.name
-                  }" title="Eliminar equipo">🗑️</button>
+                  }" title="Eliminar equipo">Eliminar</button>
                   </div>`
                 )
                 .join("")}
@@ -358,8 +358,8 @@ async function fetchUserActivities(
                     <input type="text" placeholder="Descripción" class="input-desc" />
                     <!--<input type="text" placeholder="URL foto" class="input-photo" />-->
                   <div class="upload-buttons">
-                    <button class="upload-btn camera-btn">📷 Cámara</button>
-                    <button class="upload-btn gallery-btn">🖼️ Galería</button>
+                    <button class="upload-btn camera-btn">Cámara</button>
+                    <button class="upload-btn gallery-btn">Galería</button>
                     <input type="file" accept="image/*" capture="environment" class="camera-input hidden" />
                     <input type="file" accept="image/*" class="gallery-input hidden" />
                   </div>                    

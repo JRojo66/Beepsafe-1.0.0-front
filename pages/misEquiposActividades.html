@@ -17,7 +17,7 @@
     "
     />
 
-    <title>Mis Equipos/Actividades</title>
+    <title>Mis equipos</title>
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
@@ -26,29 +26,22 @@
   </head>
 
   <body>
-    <div class="configuracion">
-      <!-- Flecha volver, icono mis amigos, titulo Mis equipos -->
-      <a href="../pages/perfil.html" class="perfil">
-        <div class="containerPerfil">
-          <img src="../imagenes/volver.PNG" alt="Volver" />
-          <img
-            src="../imagenes/misEquipos.PNG"
-            alt="mensajes"
-            class="encabezado"
-          />
-          <div class="opciones">Mis actividades y equipos</div>
-        </div>
-      </a>
-
-      <!-- Fin flecha volver, icono mis amigos, titulo Mis equipos -->
-      <!-- Bajada encabezado -->
-      <p class="encabezadoBajada">
-        Acá podés registrar tus actividades y equipos según según su categoría e
+    <div class="configuracion mis-equipos-pagina">
+      <div class="equipos-cabecera">
+        <a href="../pages/perfil.html" class="equipos-volver" aria-label="Volver a Mi perfil">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M19 12H5"></path>
+            <path d="M11 18l-6-6 6-6"></path>
+          </svg>
+        </a>
+        <img src="../imagenes/misEquipos.PNG" alt="" class="equipos-cabecera-icono" aria-hidden="true" />
+        <h1 class="equipos-titulo">Mis equipos</h1>
+      </div>
+      <p class="equipos-bajada">
+        Acá podés registrar tus actividades y equipos según su categoría e
         incluso agregar una foto. Es importante que quede detallado el equipo
         por razones de identificación en caso de búsqueda.
       </p>
-      <!-- Fin bajada encabezado -->
-      <br />
       <div id="spinner" class="spinner hidden"></div>
       <div class="actividades-wrapper">
           <div id="accordion-container"></div>
