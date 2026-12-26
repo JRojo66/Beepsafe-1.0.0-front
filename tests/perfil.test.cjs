@@ -85,18 +85,46 @@ test('el nav inferior es una píldora blanca con la mitad activa turquesa', () =
   assert.ok(html.includes('class="miPerfilb"'));
   assert.ok(html.includes('class="nav-icono"'));
   assert.ok(html.includes('aria-current="page"'));
-  const nav = reglaCss('.perfil-pagina .contenedor-padre3');
-  assert.match(nav, /position:\s*fixed;/);
-  assert.match(nav, /bottom:\s*24px;/);
-  assert.match(nav, /height:\s*56px;/);
-  assert.match(nav, /border-radius:\s*28px;/);
-  assert.match(nav, /background-color:\s*#ffffff;/);
   assert.match(
     css,
-    /\.perfil-pagina \.contenedor-padre3 \.miPerfilb\s*\{[^}]*background-color:\s*var\(--color-principal\);/
+    /\.contenedor-padre2,\s*\.contenedor-padre3\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*24px;[^}]*height:\s*56px;[^}]*border-radius:\s*28px;[^}]*background-color:\s*#ffffff;/
   );
-  const icono = reglaCss('.perfil-pagina .contenedor-padre3 .nav-icono');
-  assert.match(icono, /stroke:\s*var\(--color-fondo\);/);
+  assert.match(
+    css,
+    /\.contenedor-padre3 \.miPerfilb\s*\{[^}]*background-color:\s*var\(--color-principal\);/
+  );
+  assert.match(
+    css,
+    /\.contenedor-padre3 \.nav-icono\s*\{[^}]*stroke:\s*var\(--color-fondo\);/
+  );
+});
+
+test('Inicio y Mi Cuenta comparten exactamente el mismo nav Figma que Perfil', () => {
+  const inicio = fs.readFileSync(
+    path.join(__dirname, '..', 'pages', 'iniciarDetener.html'),
+    'utf8'
+  );
+  const cuenta = fs.readFileSync(
+    path.join(__dirname, '..', 'pages', 'premium.html'),
+    'utf8'
+  );
+  for (const archivo of [inicio, cuenta]) {
+    assert.ok(archivo.includes('class="contenedor-padre2"'));
+    assert.ok(archivo.includes('class="nav-icono"'));
+    assert.ok(archivo.includes('class="botonInicio"'));
+    assert.ok(archivo.includes('class="botonPerfil"'));
+    assert.ok(archivo.includes('>Mi perfil<'));
+    assert.ok(!archivo.includes('imagenHome'));
+    assert.ok(!archivo.includes('imagenPerfil'));
+  }
+  assert.match(
+    css,
+    /\.contenedor-padre2 \.inicio,\s*\.contenedor-padre2 \.miPerfil,\s*\.contenedor-padre3 \.iniciob,\s*\.contenedor-padre3 \.miPerfilb\s*\{/
+  );
+  assert.match(
+    css,
+    /\.contenedor-padre2 \.inicio,\s*\.contenedor-padre3 \.miPerfilb\s*\{[^}]*background-color:\s*var\(--color-principal\);/
+  );
 });
 
 test('perfil.js pinta el nombre con textContent y sin innerHTML', () => {

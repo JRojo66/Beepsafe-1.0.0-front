@@ -7176,8 +7176,12 @@ button[type="submit"].boton-deshabilitado:hover {
   display: none;
 }
 
-/* Nav inferior: píldora blanca, mitad activa turquesa */
-.perfil-pagina .contenedor-padre3 {
+/* Nav inferior compartida (Inicio, Mi perfil y Mi Cuenta) — Figma:
+   píldora blanca de 56px, mitad activa turquesa #90ffef, iconos SVG y
+   etiquetas navy. Aplica a .contenedor-padre2 (Inicio / Mi Cuenta) y
+   .contenedor-padre3 (Mi perfil); va al final para pisar los legados. */
+.contenedor-padre2,
+.contenedor-padre3 {
   position: fixed;
   left: 50%;
   bottom: 24px;
@@ -7194,7 +7198,8 @@ button[type="submit"].boton-deshabilitado:hover {
   z-index: 20;
 }
 
-.perfil-pagina .contenedor-padre3 .flex-container2 {
+.contenedor-padre2 .flex-container2,
+.contenedor-padre3 .flex-container2 {
   display: flex;
   align-items: stretch;
   width: 100%;
@@ -7206,16 +7211,20 @@ button[type="submit"].boton-deshabilitado:hover {
   overflow: hidden;
 }
 
-.perfil-pagina .contenedor-padre3 .enlaceDiv {
+.contenedor-padre2 .enlaceDiv,
+.contenedor-padre3 .enlaceDiv {
   display: block;
   flex: 1 1 50%;
   width: auto;
+  margin: 0;
   color: inherit;
   text-decoration: none;
 }
 
-.perfil-pagina .contenedor-padre3 .iniciob,
-.perfil-pagina .contenedor-padre3 .miPerfilb {
+.contenedor-padre2 .inicio,
+.contenedor-padre2 .miPerfil,
+.contenedor-padre3 .iniciob,
+.contenedor-padre3 .miPerfilb {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -7228,13 +7237,20 @@ button[type="submit"].boton-deshabilitado:hover {
   background-color: transparent;
 }
 
-.perfil-pagina .contenedor-padre3 .miPerfilb {
+.contenedor-padre2 .inicio,
+.contenedor-padre3 .miPerfilb {
   flex: 1 1 50%;
   width: auto;
   background-color: var(--color-principal);
 }
 
-.perfil-pagina .contenedor-padre3 .nav-icono {
+.contenedor-padre2 .miPerfil,
+.contenedor-padre3 .iniciob {
+  width: 100%;
+}
+
+.contenedor-padre2 .nav-icono,
+.contenedor-padre3 .nav-icono {
   width: 22px;
   height: 22px;
   fill: none;
@@ -7244,8 +7260,10 @@ button[type="submit"].boton-deshabilitado:hover {
   stroke-linejoin: round;
 }
 
-.perfil-pagina .contenedor-padre3 .botonIniciob,
-.perfil-pagina .contenedor-padre3 .botonPerfilb {
+.contenedor-padre2 .botonInicio,
+.contenedor-padre2 .botonPerfil,
+.contenedor-padre3 .botonIniciob,
+.contenedor-padre3 .botonPerfilb {
   display: block;
   margin: 0;
   padding: 0;
