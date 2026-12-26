@@ -20,19 +20,19 @@
     <title>Perfil</title>
     <link rel="stylesheet" href="../styles/styles.css">
 </head>
-<body>
+<body class="perfil-pagina">
     <div class="contenedor">
-        <div class = "caja2">
-            <img class="logoActividad" src="../imagenes/windsurf_fondo_azul.jpg" alt="logo">
+        <div class="caja2">
+            <img class="perfil-ilustracion" src="../imagenes/IlustracionWindsurf.png" alt="">
         </div>
-        <div class = "caja1">
+        <div class="caja1">
             <p id="nombre" class="saludoPerfil"><strong></strong></p>
         </div>
     </div>
-    
+
     <div class="container-centra">
-        <div class="container-desplegable" >
-            <a href="../pages/misContactos.html"class="perfil">
+        <div class="container-desplegable">
+            <a href="../pages/misContactos.html" class="perfil">
                 <div class="containerPerfil">
                     <img src="../imagenes/misContactos.PNG" alt="Mis contactos">
                     <div class="opciones">Mis contactos</div>
@@ -40,7 +40,7 @@
                 </div>
             </a>
             <div class="break"></div>
-            <a href="../pages/misGrupos.html"class="perfil">
+            <a href="../pages/misGrupos.html" class="perfil">
                 <div class="containerPerfil">
                     <img src="../imagenes/amigos.PNG" alt="Mis Grupos">
                     <div class="opciones">Mis grupos</div>
@@ -56,17 +56,17 @@
                 </div>
             </a>
             <div class="break"></div>
-            <a href="../pages/misEquiposActividades.html"class="perfil">
+            <a href="../pages/misEquiposActividades.html" class="perfil">
                 <div class="containerPerfil">
                     <img src="../imagenes/misEquipos.PNG" alt="Mis equipos">
-                    <div class="opciones">Mis equipos/Actividades</div>
+                    <div class="opciones">Mis equipos</div>
                     <div>></div>
                 </div>
             </a>
             <div class="break"></div>
             <a href="../pages/historial.html" class="perfil">
                 <div class="containerPerfil">
-                    <img src="../imagenes/historial.PNG" alt="Home">
+                    <img src="../imagenes/historial.PNG" alt="Historial">
                     <div class="opciones">Mi Historial</div>
                     <div>></div>
                 </div>
@@ -92,13 +92,20 @@
                 <div class="flex-container2">
                     <a href="../pages/iniciarDetener.html" class="enlaceDiv">
                         <div class="iniciob">
-                            <img class="imagenHome" src="../imagenes/homeFondoBlanco.jpg" alt="Home">
+                            <svg class="nav-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M4 10.5 12 4l8 6.5"></path>
+                                <path d="M6 9.5V20h12V9.5"></path>
+                                <path d="M10 20v-5h4v5"></path>
+                            </svg>
                             <span class="botonIniciob">Inicio</span>
                         </div>
                     </a>
                     <div class="miPerfilb">
-                        <img class="imagenPerfilb" src="../imagenes/perfilFondoVerde.jpg" alt="Perfil">
-                        <a class="botonPerfilb" href="./perfil.html">Mi Perfil</a>
+                        <svg class="nav-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <circle cx="12" cy="8" r="4"></circle>
+                            <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"></path>
+                        </svg>
+                        <a class="botonPerfilb" href="./perfil.html" aria-current="page">Mi perfil</a>
                     </div>
                 </div>
             </div>

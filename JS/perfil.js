@@ -27,7 +27,12 @@ window.addEventListener('DOMContentLoaded', async () => {
   
       const data = await response.json();
       const nombreElemento = document.getElementById('nombre');
-      nombreElemento.innerHTML = `<strong>${data.userJWT.name.toUpperCase()}</strong>`;
+      if (nombreElemento) {
+        const nombre = data && data.userJWT && data.userJWT.name
+          ? String(data.userJWT.name).toUpperCase()
+          : '';
+        nombreElemento.textContent = nombre;
+      }
       // Se puede usar data.userJWT para personalizar la vista
     } catch (err) {
       console.warn('No autenticado, redirigiendo...');
