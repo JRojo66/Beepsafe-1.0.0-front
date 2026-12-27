@@ -30,11 +30,16 @@ test('el login muestra el botón de Google y arma el OAuth con state=login', () 
   const js = leerJs('iniciarSesion.js');
 
   assert.ok(html.includes('id="googleLoginBtn"'));
-  assert.ok(html.includes('Iniciar sesión con Google'));
+  assert.ok(html.includes('Iniciar sesión con'));
   assert.ok(html.includes('class="google-login-btn"'));
   assert.ok(html.includes('class="auth-separador"'));
-  assert.ok(html.includes('class="google-logo"'), 'logo de Google en SVG');
-  assert.match(CSS, /\.auth-pagina \.google-login-btn \.google-logo\s*\{/);
+  assert.ok(html.includes('class="google-wordmark"'), 'palabra Google con el logo');
+  assert.ok(html.includes('src="../imagenes/google-logo.svg"'));
+  assert.ok(!html.includes('class="google-logo"'), 'sin la G a la izquierda');
+  assert.ok(
+    fs.existsSync(path.join(__dirname, '..', 'imagenes', 'google-logo.svg'))
+  );
+  assert.match(CSS, /\.auth-pagina \.google-login-btn \.google-wordmark\s*\{/);
   assert.match(
     CSS,
     /\.auth-pagina \.google-login-btn\s*\{[^}]*background-color:\s*var\(--color-fondo\);[^}]*color:\s*#ffffff;/

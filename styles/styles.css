@@ -8392,11 +8392,11 @@ body.auth-registro {
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.auth-pagina .google-login-btn .google-logo {
+.auth-pagina .google-login-btn .google-wordmark {
   display: block;
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: auto;
+  height: 19px;
 }
 
 .auth-pagina .google-login-btn:hover,
