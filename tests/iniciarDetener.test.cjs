@@ -774,13 +774,26 @@ test('imagenParaActividad: wingfoil usa su propio icono wingfoil_m', () => {
   );
 });
 
+test('imagenParaActividad: kayak, remo y canotaje tienen sus iconos', () => {
+  const t = crearContexto();
+  assert.equal(t.ctxTest.imagenParaActividad('Kayak'), 'deportes/kayak_m.jpeg');
+  assert.equal(t.ctxTest.imagenParaActividad('Remo'), 'deportes/remo_m.jpeg');
+  assert.equal(t.ctxTest.imagenParaActividad('Canotaje'), 'deportes/canotaje_m.jpeg');
+  assert.equal(t.ctxTest.imagenParaActividad('Canoa'), 'deportes/canotaje_m.jpeg');
+  assert.equal(
+    t.ctxTest.imagenParaActividad('Kayak', 'femenino'),
+    'deportes/kayak_m.jpeg',
+    'sin _f cae a la _m'
+  );
+});
+
 test('imagenParaActividad: deporte sin ícono usa el genérico', () => {
   const t = crearContexto();
-  assert.equal(t.ctxTest.imagenParaActividad('Kayak'), t.ctxTest.ICONO_GENERICO);
-  assert.equal(t.ctxTest.imagenParaActividad('Canotaje'), t.ctxTest.ICONO_GENERICO);
+  assert.equal(t.ctxTest.imagenParaActividad('Golf'), t.ctxTest.ICONO_GENERICO);
+  assert.equal(t.ctxTest.imagenParaActividad('Tenis'), t.ctxTest.ICONO_GENERICO);
   assert.equal(
-    t.ctxTest.imagenParaActividad('Kayak'),
-    t.ctxTest.imagenParaActividad('Kayak'),
+    t.ctxTest.imagenParaActividad('Golf'),
+    t.ctxTest.imagenParaActividad('Golf'),
     'mismo nombre -> misma imagen (no cambia en cada carga)'
   );
   assert.equal(t.ctxTest.imagenParaActividad('Gym crossfit'), t.ctxTest.ICONO_GENERICO);

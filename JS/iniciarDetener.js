@@ -151,6 +151,10 @@ const ICONOS_POR_DEPORTE = {
   aladelta: { m: 'deportes/ala_delta_m.png', f: 'deportes/ala_delta_f.png' },
   ala: { m: 'deportes/ala_delta_m.png', f: 'deportes/ala_delta_f.png' },
   rafting: { m: 'deportes/rafting_m.png', f: 'deportes/rafting_f.png' },
+  kayak: { m: 'deportes/kayak_m.jpeg' },
+  remo: { m: 'deportes/remo_m.jpeg' },
+  canotaje: { m: 'deportes/canotaje_m.jpeg' },
+  canoa: { m: 'deportes/canotaje_m.jpeg' },
   pesca: { m: 'deportes/pesca_m.jpeg' },
 };
 const ICONO_GENERICO = 'deportes/generico_m.jpeg';
