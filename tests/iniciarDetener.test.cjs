@@ -724,7 +724,7 @@ test('imagenParaActividad: variante por sexo con fallback a la que exista', () =
   const t = crearContexto();
   assert.equal(
     t.ctxTest.imagenParaActividad('Ciclismo', 'masculino'),
-    'deportes/ciclismo_m.png'
+    'deportes/ciclismo_m.jpeg'
   );
   assert.equal(
     t.ctxTest.imagenParaActividad('Ciclismo', 'femenino'),
@@ -742,7 +742,7 @@ test('imagenParaActividad: variante por sexo con fallback a la que exista', () =
   );
   assert.equal(
     t.ctxTest.imagenParaActividad('Ciclismo'),
-    'deportes/ciclismo_m.png',
+    'deportes/ciclismo_m.jpeg',
     'sin sexo elegido usa la variante disponible'
   );
   assert.equal(t.ctxTest.normalizarSexoIcono('Femenino'), 'f');
