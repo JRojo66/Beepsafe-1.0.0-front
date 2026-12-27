@@ -7277,3 +7277,490 @@ button[type="submit"].boton-deshabilitado:hover {
   text-align: center;
   text-decoration: none;
 }
+
+/* ================================================================
+   Mis contactos — estética Figma (frame "13. Página/Mi perfil/Mis contactos").
+   Página púrpura #300965; cabecera volver + icono + "Mis contactos";
+   contactos como tarjetas navy #0c243c (radio 15px) con nombre y
+   teléfono, y controles (buscador, formulario, paginado) coherentes.
+   ================================================================ */
+.configuracion.mis-contactos-pagina {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding-bottom: 32px;
+  background-color: var(--color-fondo2);
+}
+
+.mis-contactos-pagina .contactos-cabecera {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 18px 20px 0;
+}
+
+.mis-contactos-pagina .contactos-volver {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 0 -10px;
+  padding: 0;
+  border-radius: 50%;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.mis-contactos-pagina .contactos-volver svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mis-contactos-pagina .contactos-volver:hover,
+.mis-contactos-pagina .contactos-volver:focus-visible {
+  background-color: rgba(255, 255, 255, 0.14);
+  outline: none;
+}
+
+.mis-contactos-pagina .contactos-cabecera-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  color: #ffffff;
+}
+
+.mis-contactos-pagina .contactos-cabecera-icono svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mis-contactos-pagina .contactos-titulo {
+  margin: 0;
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.mis-contactos-pagina .contactos-bajada {
+  max-width: 330px;
+  margin: 14px auto 0;
+  padding: 0 16px;
+  color: #ffffff;
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.mis-contactos-pagina #limiteContactosPlan {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 344px;
+  margin: 12px auto 0;
+  padding: 0;
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.mis-contactos-pagina #limiteContactosPlan a {
+  display: inline;
+  color: var(--color-principal);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.mis-contactos-pagina .accordion-header-activity {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: calc(100% - 36px);
+  max-width: 344px;
+  height: auto;
+  min-height: 56px;
+  margin: 12px auto 0;
+  padding: 14px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 15px;
+  background-color: rgba(12, 36, 60, 0.4);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mis-contactos-pagina .accordion-header-activity .toggle-icon {
+  flex: none;
+  color: var(--color-principal);
+  font-size: 14px;
+}
+
+.mis-contactos-pagina .contactos-lista {
+  box-sizing: border-box;
+  width: calc(100% - 36px);
+  max-width: 344px;
+  margin: 12px auto 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.mis-contactos-pagina .contactos-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.mis-contactos-pagina .contactos-buscador {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 0 14px;
+  border-radius: 15px;
+  background-color: var(--color-fondo);
+}
+
+.mis-contactos-pagina .contactos-buscador i {
+  flex: none;
+  color: var(--color-principal);
+  font-size: 14px;
+}
+
+.mis-contactos-pagina .contactos-buscador input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 46px;
+  padding: 0;
+  border: none;
+  outline: none;
+  background-color: transparent;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.mis-contactos-pagina .contactos-buscador input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.mis-contactos-pagina .contacto-row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 16px 16px 16px 24px;
+  border-radius: 15px;
+  background-color: var(--color-fondo);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.mis-contactos-pagina .contacto-datos {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+.mis-contactos-pagina .contacto-nombre {
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.mis-contactos-pagina .contacto-telefono {
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 14px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.mis-contactos-pagina .contacto-eliminar-btn {
+  flex: none;
+  min-width: 40px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 95, 86, 0.85);
+  border-radius: 999px;
+  background-color: transparent;
+  color: #ff8a8a;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.mis-contactos-pagina .contacto-eliminar-btn:hover,
+.mis-contactos-pagina .contacto-eliminar-btn:focus-visible {
+  background-color: rgba(244, 67, 54, 0.2);
+  outline: none;
+}
+
+.mis-contactos-pagina .btn-agregar {
+  flex: none;
+  min-width: 92px;
+  padding: 10px 16px;
+  border: 1px solid var(--color-principal);
+  border-radius: 999px;
+  background-color: var(--color-principal);
+  color: var(--color-fondo);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mis-contactos-pagina .btn-agregar:hover,
+.mis-contactos-pagina .btn-agregar:focus-visible {
+  border-color: var(--color-principal-hover);
+  background-color: var(--color-principal-hover);
+  outline: none;
+}
+
+.mis-contactos-pagina #google-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 10px 16px;
+  border: 1px solid var(--color-principal);
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--color-principal);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mis-contactos-pagina #google-refresh-btn:hover,
+.mis-contactos-pagina #google-refresh-btn:focus-visible {
+  background-color: rgba(144, 255, 239, 0.15);
+  outline: none;
+}
+
+.mis-contactos-pagina .contactos-paginador {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.mis-contactos-pagina .contactos-pagina-btn {
+  min-width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid rgba(144, 255, 239, 0.65);
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--color-principal);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.mis-contactos-pagina .contactos-pagina-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.mis-contactos-pagina .contactos-pagina-btn:not(:disabled):hover,
+.mis-contactos-pagina .contactos-pagina-btn:not(:disabled):focus-visible {
+  background-color: rgba(144, 255, 239, 0.15);
+  outline: none;
+}
+
+.mis-contactos-pagina .contactos-pagina-input {
+  box-sizing: border-box;
+  width: 42px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  background-color: var(--color-fondo);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Formulario de contacto manual */
+.mis-contactos-pagina #form-agregar-contacto {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 16px;
+  border-radius: 15px;
+  background-color: var(--color-fondo);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.mis-contactos-pagina #form-agregar-contacto .input-activity {
+  box-sizing: border-box;
+  width: 100%;
+  height: 46px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid rgba(144, 255, 239, 0.65);
+  border-radius: 12px;
+  background-color: var(--color-fondo2);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: normal;
+}
+
+.mis-contactos-pagina #form-agregar-contacto .input-activity::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+}
+
+.mis-contactos-pagina #form-agregar-contacto .phone-input-container {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  background-color: transparent;
+  border-radius: 0;
+}
+
+.mis-contactos-pagina #form-agregar-contacto .phone-prefix {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 12px;
+  background-color: var(--color-fondo2);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.mis-contactos-pagina #form-agregar-contacto .phone-input-container .input-activity {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mis-contactos-pagina #form-agregar-contacto .buttons-container {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  margin: 2px 0 0;
+}
+
+.mis-contactos-pagina #form-agregar-contacto .btn-guardar-contacto,
+.mis-contactos-pagina #form-agregar-contacto .btn-cancelar-contacto {
+  flex: 1 1 0;
+  width: auto;
+  height: 46px !important;
+  margin: 0 !important;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 14px !important;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mis-contactos-pagina #form-agregar-contacto .btn-guardar-contacto {
+  border: 1px solid var(--color-principal) !important;
+  background-color: var(--color-principal) !important;
+  color: var(--color-fondo) !important;
+}
+
+.mis-contactos-pagina #form-agregar-contacto .btn-cancelar-contacto {
+  border: 1px solid var(--color-principal) !important;
+  background-color: transparent !important;
+  color: var(--color-principal) !important;
+}
+
+.mis-contactos-pagina #form-agregar-contacto .btn-guardar-contacto:hover,
+.mis-contactos-pagina #form-agregar-contacto .btn-guardar-contacto:focus-visible {
+  border-color: var(--color-principal-hover) !important;
+  background-color: var(--color-principal-hover) !important;
+  color: var(--color-fondo) !important;
+  outline: none;
+}
+
+.mis-contactos-pagina #form-agregar-contacto .btn-cancelar-contacto:hover,
+.mis-contactos-pagina #form-agregar-contacto .btn-cancelar-contacto:focus-visible {
+  background-color: rgba(144, 255, 239, 0.15) !important;
+  color: var(--color-principal) !important;
+  outline: none;
+}
+
+/* Modales de la página con el estilo navy compartido */
+.modal-confirmacion #confirm-yes {
+  border: 1px solid var(--color-principal);
+  background-color: var(--color-principal);
+  color: var(--color-fondo);
+}
+
+.modal-confirmacion #confirm-no {
+  border: 1px solid var(--color-principal);
+  background-color: transparent;
+  color: var(--color-principal);
+}
+
+.modal-confirmacion #confirm-yes:hover {
+  border-color: var(--color-principal-hover);
+  background-color: var(--color-principal-hover);
+}
+
+.modal-confirmacion #confirm-no:hover {
+  background-color: rgba(144, 255, 239, 0.15);
+}
+
+.modal-confirmacion .modal-checkbox-label {
+  margin-top: 12px;
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.modal-confirmacion .modal-checkbox-label input {
+  accent-color: var(--color-principal);
+}

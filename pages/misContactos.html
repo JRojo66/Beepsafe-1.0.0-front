@@ -15,22 +15,32 @@
       object-src 'none';
     "
     />
-    <title>Mis Contactos</title>
+    <title>Mis contactos</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
-    <link rel="stylesheet" href="../styles/styles.css?v=20261226b">
+    <link rel="stylesheet" href="../styles/styles.css?v=20261226c">
 </head>
 <body>
 
     <div class="configuracion mis-contactos-pagina">
-        <a href="../pages/perfil.html" class="perfil">
-            <div class="containerPerfil">
-                <img src="../imagenes/volver.PNG" alt="Volver">
-                <img src="../imagenes/amigosSinFondoBlanco.png" alt="mensajes" class="encabezado">
-                <div class="opciones">Mis contactos</div>
-            </div>
-        </a>
-        <p class="encabezadoBajada">Estos son los contactos a quienes enviaras tus mensajes y que podrán ver que estás realizando una actividad</p>
-        <div class="break"></div>
+        <div class="contactos-cabecera">
+            <a href="../pages/perfil.html" class="contactos-volver" aria-label="Volver a Mi perfil">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M19 12H5"></path>
+                    <path d="M11 18l-6-6 6-6"></path>
+                </svg>
+            </a>
+            <span class="contactos-cabecera-icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"></path>
+                </svg>
+            </span>
+            <h1 class="contactos-titulo">Mis contactos</h1>
+        </div>
+        <p class="contactos-bajada">
+            Estos son los contactos a quienes enviarás tus mensajes y que
+            podrán ver que estás realizando una actividad.
+        </p>
 
         <p id="limiteContactosPlan" class="msj-estado mensajes-estado" role="status" aria-live="polite"></p>
 
@@ -48,68 +58,60 @@
         </div>
         <div id="mis-contactos-manuales-list" class="contactos-lista hidden">
             <form id="form-agregar-contacto" class="add-activity-form">
-                <!-- Nombre -->
-                <input 
-                    type="text" 
-                    id="nombre-contacto" 
+                <input
+                    type="text"
+                    id="nombre-contacto"
                     class="input-activity"
-                    required 
+                    required
                     placeholder="Nombre del contacto"
                 >
-
-                <!-- Teléfono -->
                 <div class="phone-input-container">
                     <span class="phone-prefix">+549</span>
-                    <input 
-                        type="tel" 
-                        id="telefono-contacto" 
+                    <input
+                        type="tel"
+                        id="telefono-contacto"
                         class="input-activity"
-                        required 
+                        required
                         placeholder="11 1234 5678"
                     >
                 </div>
-
-                <!-- Botones -->
                 <div class="buttons-container">
                     <button type="submit" id="cancelar-agregar-contacto" class="btn-cancelar-contacto">Cancelar</button>
                     <button type="submit" id="guardar-contacto" class="btn-guardar-contacto">Agregar</button>
-
                 </div>
             </form>
         </div>
 
         <!-- Contactos de Google -->
-        <div  id="toggleGoogleContactos" class="accordion-header-activity">
+        <div id="toggleGoogleContactos" class="accordion-header-activity">
             <span class="toggle-icon"><i class="fas fa-chevron-down"></i></span>
             <span>Importar contactos desde Google</span>
         </div>
         <div id="google-contacts-list" class="contactos-lista hidden"></div>
     </div>
-</div>
 
 <!-- Toast Container -->
 <div id="toast-container"></div>
 <!-- Confirm Modal -->
-<div id="confirm-modal" class="modal hidden">
-    <div class="modal-content">
-    <p id="confirm-message">¿Estás seguro?</p>
-    <div class="modal-buttons">
-        <button id="confirm-yes">Sí</button>
-        <button id="confirm-no">No</button>
-    </div>
+<div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content modal-confirmacion">
+        <p id="confirm-message" class="modal-texto">¿Estás seguro?</p>
+        <div class="modal-buttons">
+            <button id="confirm-no" type="button" class="modal-btn cancelar">No</button>
+            <button id="confirm-yes" type="button" class="modal-btn confirmar">Sí</button>
+        </div>
     </div>
 </div>
 <!-- Info Modal -->
-<div id="info-modal" class="modal hidden">
-  <div class="modal-content">
-    <p id="info-message">...</p>
-    <!-- 🆕 Casilla de "No volver a mostrar" -->
+<div id="info-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-content modal-confirmacion">
+    <p id="info-message" class="modal-texto">...</p>
     <label class="modal-checkbox-label">
       <input type="checkbox" id="info-dont-show-again" />
       No volver a mostrar este mensaje
     </label>
     <div class="modal-buttons">
-      <button id="info-ok" class="btn-confirm">OK</button>
+      <button id="info-ok" type="button" class="modal-btn confirmar">OK</button>
     </div>
   </div>
 </div>

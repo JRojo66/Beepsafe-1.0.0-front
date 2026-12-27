@@ -20,61 +20,30 @@ function renderizarMisContactos(contactos) {
 
 async function renderizarCabeceraMisContactos(contactos) {
   const containerMC = document.getElementById("mis-contactos-list");
-  if (containerMC.querySelector(".contactos-header")) return; // Si la cabecera está renderizada, terminar. contactos-header es la clase con la que están creadas las columnas de la cabecera
+  if (!containerMC) return;
+  if (containerMC.querySelector(".contactos-buscador")) return;
 
   const searchWrapper = document.createElement("div");
-  searchWrapper.style.margin = "0 auto 0.5em auto";
-  searchWrapper.style.display = "flex";
-  searchWrapper.style.alignItems = "center";
-  searchWrapper.style.gap = "0.5em";
-  searchWrapper.style.maxWidth = "440px";
+  searchWrapper.className = "contactos-buscador";
 
   const searchIcon = document.createElement("i");
   searchIcon.className = "fas fa-search";
-  searchIcon.style.color = "white";
+  searchIcon.setAttribute("aria-hidden", "true");
 
   const searchInput = document.createElement("input");
   searchInput.type = "text";
   searchInput.placeholder = "Buscar contacto...";
-  searchInput.style.flex = "1";
-  searchInput.style.padding = "0.3em 0.5em";
-  searchInput.style.borderRadius = "0.3em";
-  searchInput.style.border = "1px solid #ccc";
-  searchInput.style.width = "100%";
-  searchInput.style.boxSizing = "border-box";
+  searchInput.setAttribute("aria-label", "Buscar contacto");
+  searchInput.className = "contactos-buscador-input";
 
   searchWrapper.appendChild(searchIcon);
   searchWrapper.appendChild(searchInput);
   containerMC.appendChild(searchWrapper);
 
-  const header = document.createElement("div");
-  header.classList.add("contactos-header");
-  header.style.display = "flex";
-  header.style.fontWeight = "bold";
-  header.style.color = "white";
-  header.style.gap = "1em";
-  header.style.marginBottom = "0.5em";
-  header.style.flexWrap = "wrap";
-
-  const columnas = ["Nombre", "Eliminar"];
-
-  columnas.forEach((title, i) => {
-    const col = document.createElement("div");
-    col.textContent = title;
-    col.style.flex = i === 0 ? "2" : "1";
-    col.style.textAlign = "center";
-    col.style.minWidth = "0";
-    col.style.overflow = "hidden";
-    col.style.textOverflow = "ellipsis";
-    header.appendChild(col);
-  });
-
-  containerMC.appendChild(header);
-
-  if (!containerMC.querySelector("#mis-contactos-body")) {
-    // ***
+  if (!document.getElementById("mis-contactos-body")) {
     const body = document.createElement("div");
     body.id = "mis-contactos-body";
+    body.className = "contactos-cuerpo";
     containerMC.appendChild(body);
   }
 
@@ -94,36 +63,31 @@ async function renderizarCabeceraMisContactos(contactos) {
 
 function renderizarFilasMisContactos() {
   const containerMC = document.getElementById("mis-contactos-list");
-  //const body = document.getElementById("mis-contacts-body");
+  if (!containerMC) return;
   const rows = containerMC.querySelectorAll(".contacto-row");
   rows.forEach((row) => row.remove()); // Borra filas renderizadas
 
+  const body = document.getElementById("mis-contactos-body") || containerMC;
   const desde = (paginaActualMisContactos - 1) * PAGE_SIZE_MIS_CONTACTOS;
   const hasta = paginaActualMisContactos * PAGE_SIZE_MIS_CONTACTOS;
   const visibles = contactosMisContactosCompleta.slice(desde, hasta);
 
   visibles.forEach((c) => {
     const row = document.createElement("div");
-    row.classList.add("contacto-row");
-    row.style.display = "flex";
-    row.style.alignItems = "center";
-    row.style.marginBottom = "0.5em";
-    row.style.gap = "1em";
-    row.style.color = "white";
+    row.className = "contacto-row";
 
     const nombreColMC = document.createElement("div");
-    nombreColMC.style.flex = "2";
+    nombreColMC.className = "contacto-datos";
 
     // Línea del nombre
     const nombreSpan = document.createElement("div");
+    nombreSpan.className = "contacto-nombre";
     nombreSpan.textContent = c.nombre;
-    nombreSpan.style.fontWeight = "bold";
 
     // Línea del teléfono
     const telefonoSpan = document.createElement("div");
+    telefonoSpan.className = "contacto-telefono";
     telefonoSpan.textContent = c.telefono || "(sin teléfono)";
-    telefonoSpan.style.fontSize = "0.9em";
-    telefonoSpan.style.opacity = "0.8";
 
     // Insertar ambas líneas en la columna
     nombreColMC.appendChild(nombreSpan);
@@ -131,20 +95,13 @@ function renderizarFilasMisContactos() {
 
     row.appendChild(nombreColMC);
 
-    // 🗑️ Botón para eliminar contacto
+    // Botón para eliminar contacto
     const btnEliminar = document.createElement("button");
-    btnEliminar.innerHTML = `<i class="fas fa-trash-alt"></i>`;
+    btnEliminar.type = "button";
+    btnEliminar.className = "contacto-eliminar-btn";
     btnEliminar.title = "Eliminar contacto";
-    btnEliminar.style.background = "none";
-    btnEliminar.style.border = "none";
-    btnEliminar.style.color = "white";
-    btnEliminar.style.cursor = "pointer";
-    btnEliminar.style.fontSize = "1.2em";
-
-    const eliminarCol = document.createElement("div");
-    eliminarCol.style.flex = "1";
-    eliminarCol.style.textAlign = "center";
-    eliminarCol.appendChild(btnEliminar);
+    btnEliminar.setAttribute("aria-label", `Eliminar contacto ${c.nombre}`);
+    btnEliminar.innerHTML = `<i class="fas fa-trash-alt" aria-hidden="true"></i>`;
 
     btnEliminar.addEventListener("click", async () => {
       const confirmar = await showConfirm(`¿Eliminar a ${c.nombre}?`);
@@ -175,11 +132,11 @@ function renderizarFilasMisContactos() {
         });
         const { contactos } = await res.json();
 
-        // 🔁 Refrescar lista de contactos de Google
+        // Refrescar lista de contactos de Google
         if (typeof refrescarContactosGoogle === "function") {
           await refrescarContactosGoogle(); // <- importante usar await para que se actualice a tiempo
         }
-        // 🔁 Restaurar en contactosGoogleCargados
+        // Restaurar en contactosGoogleCargados
         renderizarMisContactos(contactos, "mis-contactos-list");
       } catch (err) {
         console.error("Error al eliminar contacto:", err);
@@ -187,18 +144,18 @@ function renderizarFilasMisContactos() {
       }
     });
 
-    row.appendChild(eliminarCol);
-
-    containerMC.appendChild(row);
-
-    renderizarControlesPaginadoMisContactos();
+    row.appendChild(btnEliminar);
+    body.appendChild(row);
   });
+
+  renderizarControlesPaginadoMisContactos();
 }
 
 function renderizarControlesPaginadoMisContactos() {
   const container =
-    document.getElementById("mis-contacts-body") ||
+    document.getElementById("mis-contactos-body") ||
     document.getElementById("mis-contactos-list");
+  if (!container) return;
   let paginador = document.getElementById("paginador-mis-contactos");
   if (paginador) paginador.remove(); // borra si ya existe
 
@@ -209,36 +166,31 @@ function renderizarControlesPaginadoMisContactos() {
 
   paginador = document.createElement("div");
   paginador.id = "paginador-mis-contactos";
-  paginador.style.textAlign = "center";
-  paginador.style.marginTop = "1em";
+  paginador.className = "contactos-paginador";
 
-  const crearBoton = (texto, habilitado, accion) => {
+  const crearBoton = (texto, habilitado, accion, etiqueta) => {
     const btn = document.createElement("button");
+    btn.type = "button";
     btn.textContent = texto;
     btn.disabled = !habilitado;
-    btn.style.margin = "0 0.3em";
-    btn.style.padding = "0.3em 0.7em";
-    btn.style.borderRadius = "0.3em";
-    btn.style.border = "none";
-    btn.style.cursor = habilitado ? "pointer" : "default";
-    btn.style.backgroundColor = habilitado ? "#007bff" : "#ccc";
-    btn.style.color = "white";
+    btn.className = "contactos-pagina-btn";
+    if (etiqueta) btn.setAttribute("aria-label", etiqueta);
     if (habilitado) btn.addEventListener("click", accion);
     return btn;
   };
 
   paginador.appendChild(
-    crearBoton("⏮", paginaActualMisContactos > 1, () => {
+    crearBoton("«", paginaActualMisContactos > 1, () => {
       paginaActualMisContactos = 1;
       renderizarFilasMisContactos();
-    })
+    }, "Ir a la primera página")
   );
 
   paginador.appendChild(
-    crearBoton("◀", paginaActualMisContactos > 1, () => {
+    crearBoton("‹", paginaActualMisContactos > 1, () => {
       paginaActualMisContactos--;
       renderizarFilasMisContactos();
-    })
+    }, "Página anterior")
   );
 
   const input = document.createElement("input");
@@ -246,8 +198,8 @@ function renderizarControlesPaginadoMisContactos() {
   input.min = 1;
   input.max = totalPaginas;
   input.value = paginaActualMisContactos;
-  input.style.width = "40px";
-  input.style.textAlign = "center";
+  input.className = "contactos-pagina-input";
+  input.setAttribute("aria-label", "Número de página");
   input.addEventListener("change", () => {
     const nueva = parseInt(input.value);
     if (!isNaN(nueva) && nueva >= 1 && nueva <= totalPaginas) {
@@ -259,25 +211,24 @@ function renderizarControlesPaginadoMisContactos() {
   });
 
   const span = document.createElement("span");
+  span.className = "contactos-pagina-total";
   span.textContent = ` / ${totalPaginas}`;
-  span.style.margin = "0 0.3em";
-  span.style.color = "white";
 
   paginador.appendChild(input);
   paginador.appendChild(span);
 
   paginador.appendChild(
-    crearBoton("▶", paginaActualMisContactos < totalPaginas, () => {
+    crearBoton("›", paginaActualMisContactos < totalPaginas, () => {
       paginaActualMisContactos++;
       renderizarFilasMisContactos();
-    })
+    }, "Página siguiente")
   );
 
   paginador.appendChild(
-    crearBoton("⏭", paginaActualMisContactos < totalPaginas, () => {
+    crearBoton("»", paginaActualMisContactos < totalPaginas, () => {
       paginaActualMisContactos = totalPaginas;
       renderizarFilasMisContactos();
-    })
+    }, "Ir a la última página")
   );
 
   container.appendChild(paginador);

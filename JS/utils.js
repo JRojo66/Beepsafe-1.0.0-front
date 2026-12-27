@@ -81,34 +81,10 @@ export function showConfirmOkOnly(message = "Confirmá") {
 export function renderizarCabeceraContactos(containerId, columnas) {
   const container = document.getElementById(containerId);
   if (!container) return;
-  if (container.querySelector(".contactos-header")) return;
-
-  const header = document.createElement("div");
-  header.classList.add("contactos-header");
-  header.style.display = "flex";
-  header.style.fontWeight = "bold";
-  header.style.color = "white";
-  header.style.gap = "1em";
-  header.style.marginBottom = "0.5em";
-  header.style.flexWrap = "wrap";
-
-  columnas.forEach((title, i) => {
-    const col = document.createElement("div");
-    col.textContent = title;
-    col.style.flex = i === 0 ? "2" : "1";
-    col.style.textAlign = "center";
-    col.style.minWidth = "0";
-    col.style.overflow = "hidden";
-    col.style.textOverflow = "ellipsis";
-    header.appendChild(col);
-  });
-
-  container.appendChild(header);
-
-  // Crea el body con convención "<containerId>-body"
   if (!container.querySelector(`#${containerId}-body`)) {
     const body = document.createElement("div");
     body.id = `${containerId}-body`;
+    body.className = "contactos-cuerpo";
     container.appendChild(body);
   }
 }
@@ -120,47 +96,33 @@ export function renderizarFilasContactos(containerId, contactos, onAccionClick) 
 
   contactos.forEach((c) => {
     const row = document.createElement("div");
-    row.classList.add("contacto-row");
-    row.style.display = "flex";
-    row.style.alignItems = "center";
-    row.style.marginBottom = "0.5em";
-    row.style.gap = "1em";
-    row.style.color = "white";
+    row.className = "contacto-row";
 
     // Nombre + teléfono
     const nombreCol = document.createElement("div");
-    nombreCol.style.flex = "2";
+    nombreCol.className = "contacto-datos";
     const nombreSpan = document.createElement("div");
+    nombreSpan.className = "contacto-nombre";
     nombreSpan.textContent = c.nombre;
-    nombreSpan.style.fontWeight = "bold";
     const telSpan = document.createElement("div");
+    telSpan.className = "contacto-telefono";
     telSpan.textContent = c.telefono || "(sin teléfono)";
-    telSpan.style.fontSize = "0.9em";
-    telSpan.style.opacity = "0.8";
     nombreCol.appendChild(nombreSpan);
     nombreCol.appendChild(telSpan);
 
     // Botón Agregar
-    const accionCol = document.createElement("div");
-    accionCol.style.flex = "1";
-    accionCol.style.textAlign = "center";
     const btn = document.createElement("button");
+    btn.type = "button";
     btn.textContent = "Agregar";
-    btn.classList.add("btn-agregar");
-    btn.style.minWidth = "90px";
-    btn.style.padding = "0.4em 1em";
-    btn.style.textAlign = "center";
-    btn.style.display = "inline-block";
+    btn.className = "btn-agregar contacto-agregar-btn";
     btn.addEventListener("click", () => {
       if (typeof onAccionClick === "function") {
         onAccionClick(c);
       }
     });
-    accionCol.appendChild(btn);
 
     row.appendChild(nombreCol);
-    row.appendChild(accionCol);
-
+    row.appendChild(btn);
     body.appendChild(row);
   });
 }
@@ -169,23 +131,11 @@ export function renderizarBuscadorYBotonRefrescar({ container, onBuscar }) {
   if (!container.querySelector("#google-refresh-btn")) {
     // Botón Refrescar
     const refreshBtn = document.createElement("button");
+    refreshBtn.type = "button";
     refreshBtn.id = "google-refresh-btn";
-    refreshBtn.innerHTML = `<i class="fas fa-sync-alt"></i> Refrescar`;
+    refreshBtn.className = "contactos-refrescar-btn";
+    refreshBtn.innerHTML = `<i class="fas fa-sync-alt" aria-hidden="true"></i> Refrescar`;
     refreshBtn.title = "Volver a importar contactos desde Google";
-    Object.assign(refreshBtn.style, {
-      padding: "0.4em 0.6em",
-      border: "none",
-      borderRadius: "0.3em",
-      backgroundColor: getComputedStyle(document.documentElement)
-        .getPropertyValue("--color-fondo")
-        .trim(),
-      color: "white",
-      cursor: "pointer",
-      marginBottom: "0.5em",
-      display: "flex",
-      alignItems: "center",
-      gap: "0.4em",
-    });
     refreshBtn.addEventListener("click", () => {
       try {
         const clientId = `${GOOGLE_CLIENT_ID}`;
@@ -194,6 +144,7 @@ export function renderizarBuscadorYBotonRefrescar({ container, onBuscar }) {
         const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=${clientId}&redirect_uri=${redirectUri}&scope=${encodeURIComponent(
           scope
         )}&access_type=online&prompt=consent`;
+
         localStorage.setItem("abrirGoogleContactsAlVolver", "true");
         window.location.href = authUrl;
       } catch (err) {
@@ -206,30 +157,18 @@ export function renderizarBuscadorYBotonRefrescar({ container, onBuscar }) {
     // Buscador
     const searchWrapper = document.createElement("div");
     searchWrapper.id = "google-search-wrapper";
-    Object.assign(searchWrapper.style, {
-      margin: "0 auto 0.5em auto",
-      display: "flex",
-      alignItems: "center",
-      gap: "0.5em",
-      maxWidth: "440px",
-    });
+    searchWrapper.className = "contactos-buscador";
 
     const searchIcon = document.createElement("i");
     searchIcon.className = "fas fa-search";
-    searchIcon.style.color = "white";
+    searchIcon.setAttribute("aria-hidden", "true");
 
     const searchInput = document.createElement("input");
     searchInput.id = "google-search-input";
     searchInput.type = "text";
     searchInput.placeholder = "Buscar contacto...";
-    Object.assign(searchInput.style, {
-      flex: "1",
-      padding: "0.3em 0.5em",
-      borderRadius: "0.3em",
-      border: "1px solid #ccc",
-      width: "100%",
-      boxSizing: "border-box",
-    });
+    searchInput.setAttribute("aria-label", "Buscar contacto");
+    searchInput.className = "contactos-buscador-input";
 
     searchInput.addEventListener("input", () => {
       const termino = searchInput.value.trim().toLowerCase();
@@ -269,35 +208,33 @@ export function renderizarContactosConPaginado({
 
   paginador = document.createElement("div");
   paginador.id = `paginador-${containerId}`;
-  paginador.style.textAlign = "center";
-  paginador.style.marginTop = "1em";
-  paginador.style.color = "white";
+  paginador.className = "contactos-paginador";
 
-  const crearBoton = (texto, habilitado, accion) => {
+  const crearBoton = (texto, habilitado, accion, etiqueta) => {
     const btn = document.createElement("button");
+    btn.type = "button";
     btn.textContent = texto;
     btn.disabled = !habilitado;
-    btn.style.margin = "0 0.3em";
-    btn.style.padding = "0.3em 0.7em";
-    btn.style.borderRadius = "0.3em";
-    btn.style.border = "none";
-    btn.style.cursor = habilitado ? "pointer" : "default";
-    btn.style.backgroundColor = habilitado ? "#007bff" : "#ccc";
-    btn.style.color = "white";
+    btn.className = "contactos-pagina-btn";
+    if (etiqueta) btn.setAttribute("aria-label", etiqueta);
     if (habilitado) btn.addEventListener("click", accion);
     return btn;
   };
 
-  paginador.appendChild(crearBoton("⏮", paginaActual > 1, () => onPaginaChange(1)));
-  paginador.appendChild(crearBoton("◀", paginaActual > 1, () => onPaginaChange(paginaActual - 1)));
+  paginador.appendChild(
+    crearBoton("«", paginaActual > 1, () => onPaginaChange(1), "Ir a la primera página")
+  );
+  paginador.appendChild(
+    crearBoton("‹", paginaActual > 1, () => onPaginaChange(paginaActual - 1), "Página anterior")
+  );
 
   const input = document.createElement("input");
   input.type = "number";
   input.min = 1;
   input.max = totalPaginas;
   input.value = paginaActual;
-  input.style.width = "40px";
-  input.style.textAlign = "center";
+  input.className = "contactos-pagina-input";
+  input.setAttribute("aria-label", "Número de página");
   input.addEventListener("change", () => {
     const nueva = parseInt(input.value);
     if (!isNaN(nueva) && nueva >= 1 && nueva <= totalPaginas) {
@@ -308,13 +245,17 @@ export function renderizarContactosConPaginado({
   });
 
   const span = document.createElement("span");
+  span.className = "contactos-pagina-total";
   span.textContent = ` / ${totalPaginas}`;
-  span.style.margin = "0 0.3em";
 
   paginador.appendChild(input);
   paginador.appendChild(span);
-  paginador.appendChild(crearBoton("▶", paginaActual < totalPaginas, () => onPaginaChange(paginaActual + 1)));
-  paginador.appendChild(crearBoton("⏭", paginaActual < totalPaginas, () => onPaginaChange(totalPaginas)));
+  paginador.appendChild(
+    crearBoton("›", paginaActual < totalPaginas, () => onPaginaChange(paginaActual + 1), "Página siguiente")
+  );
+  paginador.appendChild(
+    crearBoton("»", paginaActual < totalPaginas, () => onPaginaChange(totalPaginas), "Ir a la última página")
+  );
 
   body.appendChild(paginador);
 }
