@@ -117,18 +117,24 @@ test('el CSS de acceso tiene el layout Figma y los estilos de resultado', () => 
   assert.match(icono, /color:\s*var\(--color-principal\);/);
 });
 
-test('el registro es compacto para que Crear Cuenta entre en una pantalla', () => {
+test('el registro entra en una pantalla y se distribuye en el alto', () => {
   assert.match(CSS, /\.auth-pagina \.error-message:empty\s*\{[^}]*display:\s*none;/);
   const campo = reglaCss('.auth-registro .campo');
-  assert.match(campo, /margin:\s*0 0 10px;/);
+  assert.match(campo, /margin:\s*0;/);
   const logo = reglaCss('.auth-registro .logo2');
-  assert.match(logo, /width:\s*72px;/);
+  assert.match(logo, /width:\s*80px;/);
   assert.match(
     CSS,
-    /\.auth-registro \.campo input\[type="password"\]\s*\{[^}]*height:\s*36px;/
+    /\.auth-registro \.campo input\[type="password"\]\s*\{[^}]*height:\s*38px;/
   );
   const boton = reglaCss('.auth-registro button[type="submit"]');
-  assert.match(boton, /min-height:\s*52px;/);
+  assert.match(boton, /min-height:\s*54px;/);
+  const form = reglaCss('.auth-registro form');
+  assert.match(form, /display:\s*flex;/);
+  assert.match(form, /flex:\s*1 1 auto;/);
+  const formulario = reglaCss('.auth-registro .formulario');
+  assert.match(formulario, /flex:\s*1 1 auto;/);
+  assert.match(formulario, /justify-content:\s*space-evenly;/);
 });
 
 console.log(`\n${pasados}/${total} tests OK`);
