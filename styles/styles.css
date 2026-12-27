@@ -7943,3 +7943,321 @@ button[type="submit"].boton-deshabilitado:hover {
   opacity: 0.6;
   cursor: default;
 }
+
+/* ================================================================
+   Acceso — login, registro y recuperar contraseña (estética Figma:
+   navy #0c243c, logo centrado, campos con línea inferior turquesa,
+   botón pill turquesa y enlaces turquesa).
+   ================================================================ */
+body.auth-pagina {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0 0 48px;
+  background-color: var(--color-fondo);
+  text-align: center;
+}
+
+.auth-pagina .logo2 {
+  width: 92px;
+  height: auto;
+  margin: 54px auto 32px;
+}
+
+.auth-pagina .spinner {
+  margin: 0 auto 14px;
+}
+
+.auth-pagina form {
+  width: 100%;
+}
+
+.auth-pagina .formulario {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(100% - 48px, 320px);
+  min-height: 0;
+  margin: 0 auto;
+  padding: 0;
+  text-align: left;
+}
+
+.auth-pagina .titulo-formulario {
+  margin: 0 0 24px;
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.auth-pagina .campo {
+  position: relative;
+  margin: 0 0 24px;
+}
+
+.auth-pagina .campo input[type="text"],
+.auth-pagina .campo input[type="email"],
+.auth-pagina .campo input[type="tel"],
+.auth-pagina .campo input[type="password"] {
+  box-sizing: border-box;
+  width: 100%;
+  height: 42px;
+  margin: 0;
+  padding: 0 34px 0 0;
+  border: none;
+  border-bottom: 1px solid var(--color-principal);
+  border-radius: 0;
+  background-color: transparent;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.auth-pagina .campo input::placeholder {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 18px;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.auth-pagina .campo input:focus {
+  outline: none;
+  border-bottom-color: var(--color-principal);
+}
+
+.auth-pagina .campo .ojo {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.auth-pagina .error-message {
+  margin-top: 6px;
+  color: #ff9b93;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.auth-pagina button[type="submit"].hidden-submit {
+  display: none !important;
+}
+
+.auth-pagina button[type="submit"],
+.auth-pagina .iniciarSesion2 {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 60px;
+  margin: 16px 0 0;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 20px;
+  background-color: var(--color-principal);
+  color: var(--color-fondo);
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.auth-pagina button[type="submit"]:hover,
+.auth-pagina button[type="submit"]:focus-visible,
+.auth-pagina .iniciarSesion2:hover,
+.auth-pagina .iniciarSesion2:focus-visible {
+  background-color: var(--color-principal-hover);
+  outline: none;
+}
+
+.auth-pagina .iniciarsesion,
+.auth-pagina #resetPasswordLink {
+  display: block;
+  width: auto;
+  margin: 18px auto 0;
+  padding: 0;
+  color: var(--color-principal);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: underline;
+}
+
+.auth-pagina .iniciarsesion:hover,
+.auth-pagina #resetPasswordLink:hover {
+  color: var(--color-principal-hover);
+}
+
+/* Registro: checkboxes y pregunta del ícono */
+.auth-pagina .checkbox-campo {
+  margin: 4px 0 6px;
+}
+
+.auth-pagina .checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  margin: 10px 0;
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.auth-pagina .checkbox-label span {
+  min-width: 0;
+  text-align: left;
+}
+
+.auth-pagina .checkbox-label a {
+  display: inline;
+  margin: 0;
+  color: var(--color-principal);
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.auth-pagina .checkbox-input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--color-principal);
+  cursor: pointer;
+}
+
+.auth-pagina .icono-sexo-campo {
+  margin: 4px 0 10px;
+  padding: 0;
+  border: 0;
+  text-align: left;
+}
+
+.auth-pagina .icono-sexo-leyenda {
+  margin: 0 0 8px;
+  padding: 0;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.auth-pagina .icono-sexo-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+
+.auth-pagina .icono-sexo-opciones .checkbox-label {
+  width: auto;
+  margin: 0;
+}
+
+/* Resultado de cuenta creada y páginas de error */
+body.cuenta-creada-body {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 100vh;
+  margin: 0;
+  padding: 54px 20px 48px;
+  background-color: var(--color-fondo);
+  color: #ffffff;
+}
+
+.cuenta-creada-body .logo2 {
+  width: 92px;
+  height: auto;
+  margin: 0 0 28px;
+}
+
+.cuenta-creada-body .success-container,
+.cuenta-creada-body .error-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 344px;
+  padding: 28px 22px 24px;
+  border-radius: 20px;
+  background-color: var(--color-fondo2);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+  text-align: center;
+}
+
+.cuenta-creada-body .success-icon,
+.cuenta-creada-body .error-icon {
+  display: block;
+  margin: 0 0 14px;
+  font-size: 42px;
+}
+
+.cuenta-creada-body .success-icon {
+  color: var(--color-principal);
+}
+
+.cuenta-creada-body .error-icon {
+  color: #ff8a8a;
+}
+
+.cuenta-creada-body .success-title,
+.cuenta-creada-body .error-title {
+  margin: 0 0 10px;
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.cuenta-creada-body .success-message,
+.cuenta-creada-body .error-message {
+  margin: 0 0 22px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.cuenta-creada-body .login-link {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 18px;
+  border-radius: 20px;
+  background-color: var(--color-principal);
+  color: var(--color-fondo);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.cuenta-creada-body .login-link:hover,
+.cuenta-creada-body .login-link:focus-visible {
+  background-color: var(--color-principal-hover);
+  outline: none;
+}

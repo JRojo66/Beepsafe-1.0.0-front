@@ -1,3 +1,5 @@
+import { showToast, showConfirmOkOnly } from "./utils.js";
+
 // Mostrar/ocultar contraseña
 function togglePassword(id, icon) {
   const input = document.getElementById(id);

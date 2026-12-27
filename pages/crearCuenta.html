@@ -21,9 +21,9 @@
     <!-- Para el ojito de mostrar/ocultar -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../styles/styles.css?v=20261227b">
+    <link rel="stylesheet" href="../styles/styles.css?v=20261227c">
 </head>
-<body>
+<body class="auth-pagina auth-registro">
     <img class="logo2" src="../imagenes/logo beepsafe fondo azul oscuro.png" alt="logo">
     <form id="registroForm"><!-- action="/procesar_formulario" method="post" -->
       <div class="formulario">
@@ -32,11 +32,11 @@
           <div id="nameError" class="error-message"></div>
         </div>
         <div class="campo">
-          <input type="email" id="email" name="email" placeholder="email">
+          <input type="email" id="email" name="email" placeholder="Correo electrónico">
           <div id="emailError" class="error-message"></div>
         </div>
         <div class="campo">
-          <input type="text" id="phone" name="phone" placeholder="Telefono p.e. 1134567890" inputmode="numeric" required>
+          <input type="text" id="phone" name="phone" placeholder="Teléfono, p. ej. 1134567890" inputmode="numeric" required>
           <div id="phoneError" class="error-message"></div>
         </div>
         <div class="campo password-container">
