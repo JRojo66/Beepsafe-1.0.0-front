@@ -98,13 +98,12 @@ const VALORES_AVISO_RESPALDO = {
 // haya; si el deporte no tiene ningún ícono se usa el genérico.
 const ICONOS_POR_DEPORTE = {
   windsurf: { m: 'deportes/windsurf_m.jpg' },
-  // Wingfoil ya tiene su propio asset (wingfoil_m). Windfoil/wing/foil usan
-  // el mismo ícono hasta que haya imágenes propias por deporte.
-  windfoil: { m: 'deportes/wingfoil_m.jpeg' },
+  // Windfoil y wingfoil son deportes distintos, cada uno con su imagen.
+  windfoil: { m: 'deportes/windfoil_fondo_m.jpeg' },
   wingfoil: { m: 'deportes/wingfoil_m.jpeg' },
   wing: { m: 'deportes/wingfoil_m.jpeg' },
-  foil: { m: 'deportes/wingfoil_m.jpeg' },
-  hydrofoil: { m: 'deportes/wingfoil_m.jpeg' },
+  foil: { m: 'deportes/windfoil_fondo_m.jpeg' },
+  hydrofoil: { m: 'deportes/windfoil_fondo_m.jpeg' },
   kite: { m: 'deportes/kitesurf_m.jpeg' },
   kitesurf: { m: 'deportes/kitesurf_m.jpeg' },
   kiteboard: { m: 'deportes/kitesurf_m.jpeg' },

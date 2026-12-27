@@ -769,7 +769,8 @@ test('imagenParaActividad: wingfoil usa su propio icono wingfoil_m', () => {
   );
   assert.equal(
     t.ctxTest.imagenParaActividad('Windfoil'),
-    'deportes/wingfoil_m.jpeg'
+    'deportes/windfoil_fondo_m.jpeg',
+    'windfoil es otro deporte y conserva su imagen'
   );
 });
 
