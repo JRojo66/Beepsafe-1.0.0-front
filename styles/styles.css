@@ -8375,7 +8375,7 @@ body.auth-registro {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
   min-height: 52px;
   margin: 14px 0 0;
@@ -8385,8 +8385,8 @@ body.auth-registro {
   background-color: var(--color-fondo);
   color: #ffffff;
   font-family: inherit;
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1.2;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -8396,7 +8396,7 @@ body.auth-registro {
   display: block;
   flex: none;
   width: auto;
-  height: 19px;
+  height: 26px;
 }
 
 .auth-pagina .google-login-btn:hover,
