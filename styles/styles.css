@@ -119,7 +119,7 @@ html {
 body {
   text-align: center;
   background-color: var(--color-fondo);
-  font-family: -apple-system, BlinkMacSystemFont, Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
 
 p {
@@ -908,8 +908,9 @@ a {
 
 .triggerDesplegable,
 .filaValor {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
-    Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Inter", Roboto, "Segoe UI", Helvetica, Arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
 }
 
 /* cabecera: solo el tÃƒÂ­tulo, con la flecha a la derecha; nunca el valor */
@@ -3276,7 +3277,7 @@ color: white;
 }
 
 #form-agregar-contacto .input-activity::placeholder {
-  font-family: -apple-system, BlinkMacSystemFont, Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   color: #dcdcdc;
   font-size: 14px;
   font-weight: normal;
@@ -3362,7 +3363,7 @@ color: white;
     color: white;
     padding: 0 10px;
     font-size: 13.33px;
-    font-family: -apple-system, BlinkMacSystemFont, Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
     border-right: 1px solid #ccc;
     height: 100%;
     display: flex;

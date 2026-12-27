@@ -112,5 +112,19 @@ test('el render de contactos de Google (utils) usa las mismas clases', () => {
   assert.ok(!utils.includes('btn.style.backgroundColor'));
 });
 
+test('la tipografía usa la fuente de Figma (SF Pro Display) con Inter de fallback', () => {
+  assert.match(
+    css,
+    /font-family:\s*-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter",/
+  );
+  assert.ok(html.includes('family=Inter'));
+  const historial = fs.readFileSync(
+    path.join(__dirname, '..', 'pages', 'historial.html'),
+    'utf8'
+  );
+  assert.ok(historial.includes('family=Inter'));
+  assert.ok(!historial.includes('family=Roboto'));
+});
+
 console.log(`\n${pasados}/${total} tests OK`);
 if (pasados !== total) process.exitCode = 1;
