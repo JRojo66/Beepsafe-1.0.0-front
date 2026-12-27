@@ -1,6 +1,11 @@
 const urlParams = new URLSearchParams(window.location.search);
 const unblockTime = parseInt(urlParams.get("unblockTime"), 10);
 const errorDisplay = document.getElementById("errorMessageDisplay");
+const errorParam = urlParams.get("error");
+
+if (errorParam && errorDisplay && !unblockTime) {
+  errorDisplay.textContent = errorParam;
+}
 
 if (unblockTime && Date.now() < unblockTime) {
   const tiempoRestante = unblockTime - Date.now();

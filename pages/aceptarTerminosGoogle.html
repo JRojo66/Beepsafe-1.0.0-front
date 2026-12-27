@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+      default-src 'self';
+      script-src 'self';
+      style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com;
+      font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com;
+      img-src 'self';
+      connect-src 'self' http://localhost:8080 https://beepsafe-1-0-0-back.onrender.com https://beepsafe-10-0-back-production.up.railway.app;
+      object-src 'none';
+    "
+    />
+
+    <title>Aceptar términos y condiciones</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../styles/styles.css?v=20261227f" />
+  </head>
+  <body class="auth-pagina auth-google">
+    <img
+      class="logo2"
+      src="../imagenes/logo beepsafe fondo azul oscuro.png"
+      alt="logo"
+    />
+
+    <form id="formAceptarGoogle">
+      <div class="formulario auth-google-formulario">
+        <h1 class="titulo-formulario">Términos y Condiciones</h1>
+        <p class="auth-google-texto">
+          Para continuar con <strong id="googleEmail"></strong> tenés que aceptar
+          los Términos y Condiciones y la Política de Privacidad de BeepSafe.
+        </p>
+
+        <div id="campoTelefonoGoogle" class="campo" hidden>
+          <input
+            type="text"
+            id="googlePhone"
+            name="phone"
+            placeholder="Teléfono, p. ej. 1134567890"
+            inputmode="numeric"
+            autocomplete="tel"
+          />
+          <div id="googlePhoneError" class="error-message"></div>
+        </div>
+
+        <div class="checkbox-campo">
+          <label class="checkbox-label" for="googleAceptaTerminos">
+            <input
+              type="checkbox"
+              id="googleAceptaTerminos"
+              class="checkbox-input"
+              aria-label="Acepto los Términos y Condiciones"
+            />
+            <span
+              >Acepto los
+              <a href="../pages/terminos.html" target="_blank" rel="noopener"
+                >Términos y Condiciones</a
+              ></span
+            >
+          </label>
+          <label class="checkbox-label" for="googleAceptaPrivacidad">
+            <input
+              type="checkbox"
+              id="googleAceptaPrivacidad"
+              class="checkbox-input"
+              aria-label="Acepto la Política de Privacidad"
+            />
+            <span
+              >Acepto la
+              <a href="../pages/privacidad.html" target="_blank" rel="noopener"
+                >Política de Privacidad</a
+              ></span
+            >
+          </label>
+          <div id="googleTerminosError" class="error-message"></div>
+        </div>
+
+        <button
+          id="botonAceptarGoogle"
+          type="submit"
+          class="boton-deshabilitado"
+          disabled
+        >
+          Aceptar y continuar
+        </button>
+        <p id="googleAceptarError" class="error-message" role="alert"></p>
+        <p class="auth-google-volver">
+          <a href="../pages/iniciarSesion.html">Volver a iniciar sesión</a>
+        </p>
+      </div>
+    </form>
+
+    <script src="../JS/config.js"></script>
+    <script type="module" src="../JS/aceptarTerminosGoogle.js"></script>
+  </body>
+</html>

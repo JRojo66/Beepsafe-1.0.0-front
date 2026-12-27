@@ -8350,3 +8350,134 @@ body.auth-registro {
   padding: 10px 18px;
   font-size: 21px;
 }
+
+/* Login con Google y pantalla de aceptación de términos */
+.auth-pagina .auth-separador {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 0;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.auth-pagina .auth-separador::before,
+.auth-pagina .auth-separador::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.22);
+}
+
+.auth-pagina .google-login-btn {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  margin: 14px 0 0;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 20px;
+  background-color: #ffffff;
+  color: var(--color-fondo);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.auth-pagina .google-login-btn i {
+  font-size: 18px;
+}
+
+.auth-pagina .google-login-btn:hover,
+.auth-pagina .google-login-btn:focus-visible {
+  background-color: #f1f1f1;
+  outline: none;
+}
+
+body.auth-google {
+  padding-bottom: 32px;
+}
+
+.auth-google .logo2 {
+  width: 80px;
+  margin: 34px auto 18px;
+}
+
+.auth-google .titulo-formulario {
+  margin-bottom: 12px;
+}
+
+.auth-google .auth-google-texto {
+  margin: 0 0 16px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.auth-google .auth-google-texto strong {
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.auth-google .campo {
+  margin: 0 0 14px;
+}
+
+.auth-google .campo[hidden] {
+  display: none;
+}
+
+.auth-google .checkbox-campo {
+  margin: 4px 0 6px;
+}
+
+.auth-google .checkbox-label {
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+.auth-google button[type="submit"] {
+  min-height: 54px;
+  margin-top: 14px;
+  padding: 10px 18px;
+  font-size: 20px;
+}
+
+.auth-google .auth-google-volver {
+  margin: 16px 0 0;
+  font-size: 14px;
+  text-align: center;
+}
+
+.auth-google .auth-google-volver a {
+  display: inline;
+  color: var(--color-principal);
+  text-decoration: underline;
+}
+
+.google-callback-pagina {
+  padding: 0 20px;
+  justify-content: flex-start;
+}
+
+.google-callback-pagina .google-callback-container {
+  margin: 110px auto 20px;
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.google-callback-pagina .google-callback-container h3 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
