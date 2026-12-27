@@ -142,6 +142,32 @@ test('el registro ofrece crear la cuenta con Google debajo de Crear Cuenta', () 
   );
 });
 
+test('la landing tiene Creá una cuenta con Google debajo de Creá una cuenta', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const js = leerJs('googleLanding.js');
+
+  assert.ok(html.includes('id="googleLandingBtn"'));
+  assert.ok(html.includes('Creá una cuenta con'));
+  assert.ok(html.includes('class="google-wordmark"'));
+  assert.ok(html.includes('src="imagenes/google-logo.svg"'));
+  assert.ok(
+    html.indexOf('class="boton"') < html.indexOf('id="googleLandingBtn"'),
+    'el botón de Google va debajo de Creá una cuenta'
+  );
+  assert.ok(html.includes('src="JS/googleLanding.js'));
+  assert.ok(html.includes('src="JS/config.js"'));
+  assert.ok(js.includes('googleLandingBtn'));
+  assert.ok(js.includes('https://accounts.google.com/o/oauth2/v2/auth'));
+  assert.ok(js.includes('openid email profile'));
+  assert.ok(js.includes('state=login'));
+  assert.ok(js.includes('pages/googleCallback.html'));
+  assert.ok(js.includes('GOOGLE_CLIENT_ID'));
+  assert.match(
+    CSS,
+    /\.landing-google-btn \.google-wordmark\s*\{[^}]*height:\s*27px;/
+  );
+});
+
 test('el error de Google se muestra en la página de error de login', () => {
   const js = leerJs('errorIniciarSesion.js');
   assert.ok(js.includes('urlParams.get("error")'));

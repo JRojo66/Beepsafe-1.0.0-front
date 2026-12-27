@@ -8419,6 +8419,45 @@ body.auth-registro {
   outline: none;
 }
 
+/* Botón de Google en la landing */
+.landing-google-btn {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 78%;
+  max-width: 360px;
+  min-height: 56px;
+  margin: 14px auto 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(144, 255, 239, 0.55);
+  border-radius: 20px;
+  background-color: var(--color-fondo);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.landing-google-btn .google-wordmark {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 27px;
+}
+
+.landing-google-btn:hover,
+.landing-google-btn:focus-visible {
+  border-color: var(--color-principal);
+  background-color: rgba(144, 255, 239, 0.12);
+  outline: none;
+}
+
 body.auth-google {
   padding-bottom: 32px;
 }
