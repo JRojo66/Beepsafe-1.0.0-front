@@ -33,6 +33,12 @@ test('el login muestra el botón de Google y arma el OAuth con state=login', () 
   assert.ok(html.includes('Iniciar sesión con Google'));
   assert.ok(html.includes('class="google-login-btn"'));
   assert.ok(html.includes('class="auth-separador"'));
+  assert.ok(html.includes('class="google-logo"'), 'logo de Google en SVG');
+  assert.match(CSS, /\.auth-pagina \.google-login-btn \.google-logo\s*\{/);
+  assert.match(
+    CSS,
+    /\.auth-pagina \.google-login-btn\s*\{[^}]*background-color:\s*var\(--color-fondo\);[^}]*color:\s*#ffffff;/
+  );
 
   assert.ok(js.includes('googleLoginBtn'));
   assert.ok(js.includes('https://accounts.google.com/o/oauth2/v2/auth'));
