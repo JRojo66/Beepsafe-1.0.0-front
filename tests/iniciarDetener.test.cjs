@@ -757,19 +757,19 @@ test('imagenParaActividad: wingfoil usa su propio icono wingfoil_m', () => {
   const t = crearContexto();
   assert.equal(
     t.ctxTest.imagenParaActividad('Wingfoil'),
-    'deportes/wingfoil_m.jpeg'
+    'deportes/wingfoil_m.png'
   );
   assert.equal(
     t.ctxTest.imagenParaActividad('Wing Foil', 'femenino'),
-    'deportes/wingfoil_m.jpeg'
+    'deportes/wingfoil_m.png'
   );
   assert.equal(
     t.ctxTest.imagenParaActividad('wing', 'masculino'),
-    'deportes/wingfoil_m.jpeg'
+    'deportes/wingfoil_m.png'
   );
   assert.equal(
     t.ctxTest.imagenParaActividad('Windfoil'),
-    'deportes/windfoil_fondo_m.jpeg',
+    'deportes/windfoil_m.jpeg',
     'windfoil es otro deporte y conserva su imagen'
   );
 });
