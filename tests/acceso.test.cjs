@@ -117,5 +117,19 @@ test('el CSS de acceso tiene el layout Figma y los estilos de resultado', () => 
   assert.match(icono, /color:\s*var\(--color-principal\);/);
 });
 
+test('el registro es compacto para que Crear Cuenta entre en una pantalla', () => {
+  assert.match(CSS, /\.auth-pagina \.error-message:empty\s*\{[^}]*display:\s*none;/);
+  const campo = reglaCss('.auth-registro .campo');
+  assert.match(campo, /margin:\s*0 0 10px;/);
+  const logo = reglaCss('.auth-registro .logo2');
+  assert.match(logo, /width:\s*72px;/);
+  assert.match(
+    CSS,
+    /\.auth-registro \.campo input\[type="password"\]\s*\{[^}]*height:\s*36px;/
+  );
+  const boton = reglaCss('.auth-registro button[type="submit"]');
+  assert.match(boton, /min-height:\s*52px;/);
+});
+
 console.log(`\n${pasados}/${total} tests OK`);
 if (pasados !== total) process.exitCode = 1;
