@@ -118,6 +118,30 @@ test('el CSS tiene el botón de Google, la pantalla de términos y el callback',
   assert.match(CSS, /\.google-callback-pagina \.google-callback-container\s*\{/);
 });
 
+test('el registro ofrece crear la cuenta con Google debajo de Crear Cuenta', () => {
+  const html = leerPagina('crearCuenta.html');
+  const js = leerJs('crearCuenta.js');
+
+  assert.ok(html.includes('id="googleSignupBtn"'));
+  assert.ok(html.includes('Creá una cuenta con'));
+  assert.ok(html.includes('class="google-wordmark"'));
+  assert.ok(html.includes('src="../imagenes/google-logo.svg"'));
+  assert.ok(
+    html.indexOf('id="botonRegistrar"') < html.indexOf('id="googleSignupBtn"'),
+    'el botón de Google va debajo de Crear Cuenta'
+  );
+  assert.ok(js.includes('googleSignupBtn'));
+  assert.ok(js.includes('https://accounts.google.com/o/oauth2/v2/auth'));
+  assert.ok(js.includes('openid email profile'));
+  assert.ok(js.includes('state=login'));
+  assert.ok(js.includes('pages/googleCallback.html'));
+  assert.ok(js.includes('GOOGLE_CLIENT_ID'));
+  assert.match(
+    CSS,
+    /\.auth-registro \.google-login-btn \.google-wordmark\s*\{[^}]*height:\s*25px;/
+  );
+});
+
 test('el error de Google se muestra en la página de error de login', () => {
   const js = leerJs('errorIniciarSesion.js');
   assert.ok(js.includes('urlParams.get("error")'));

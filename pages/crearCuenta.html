@@ -21,7 +21,7 @@
     <!-- Para el ojito de mostrar/ocultar -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../styles/styles.css?v=20261227i">
+    <link rel="stylesheet" href="../styles/styles.css?v=20261227j">
 </head>
 <body class="auth-pagina auth-registro">
     <img class="logo2" src="../imagenes/logo beepsafe fondo azul oscuro.png" alt="logo">
@@ -74,9 +74,18 @@
           <div id="terminosError" class="error-message"></div>
         </div>
         <button id="botonRegistrar" type="submit" class="boton-deshabilitado" disabled>Crear Cuenta</button>
+        <div class="auth-separador"><span>o</span></div>
+        <button type="button" id="googleSignupBtn" class="google-login-btn">
+          <span>Creá una cuenta con</span>
+          <img
+            class="google-wordmark"
+            src="../imagenes/google-logo.svg"
+            alt="Google"
+          />
+        </button>
       </div>
     </form>
     <script src="../JS/config.js"></script>
-    <script src="../JS/crearCuenta.js"></script>
+    <script src="../JS/crearCuenta.js?v=20261227j"></script>
 </body>
 </html>

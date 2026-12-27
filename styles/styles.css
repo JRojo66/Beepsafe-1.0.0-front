@@ -8351,6 +8351,19 @@ body.auth-registro {
   font-size: 21px;
 }
 
+.auth-registro .auth-separador,
+.auth-registro .google-login-btn {
+  margin: 0;
+}
+
+.auth-registro .google-login-btn {
+  min-height: 52px;
+}
+
+.auth-registro .google-login-btn .google-wordmark {
+  height: 25px;
+}
+
 /* Login con Google y pantalla de aceptación de términos */
 .auth-pagina .auth-separador {
   display: flex;
