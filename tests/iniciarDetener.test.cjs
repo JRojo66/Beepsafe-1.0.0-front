@@ -753,20 +753,23 @@ test('imagenParaActividad: variante por sexo con fallback a la que exista', () =
   assert.equal(t.ctxTest.normalizarSexoIcono(''), '');
 });
 
-test('imagenParaActividad: wingfoil usa la imagen de windfoil disponible', () => {
+test('imagenParaActividad: wingfoil usa su propio icono wingfoil_m', () => {
   const t = crearContexto();
   assert.equal(
     t.ctxTest.imagenParaActividad('Wingfoil'),
-    'deportes/windfoil_fondo_m.jpeg',
-    'sin ícono wingfoil propio cae al de windfoil'
+    'deportes/wingfoil_m.jpeg'
   );
   assert.equal(
     t.ctxTest.imagenParaActividad('Wing Foil', 'femenino'),
-    'deportes/windfoil_fondo_m.jpeg'
+    'deportes/wingfoil_m.jpeg'
   );
   assert.equal(
     t.ctxTest.imagenParaActividad('wing', 'masculino'),
-    'deportes/windfoil_fondo_m.jpeg'
+    'deportes/wingfoil_m.jpeg'
+  );
+  assert.equal(
+    t.ctxTest.imagenParaActividad('Windfoil'),
+    'deportes/wingfoil_m.jpeg'
   );
 });
 
