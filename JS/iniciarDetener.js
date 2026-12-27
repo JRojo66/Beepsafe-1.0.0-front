@@ -99,6 +99,12 @@ const VALORES_AVISO_RESPALDO = {
 const ICONOS_POR_DEPORTE = {
   windsurf: { m: 'deportes/windsurf_m.jpg' },
   windfoil: { m: 'deportes/windfoil_fondo_m.jpeg' },
+  // Wingfoil todavía no tiene ícono propio: usa el de windfoil (foil) hasta
+  // que se agregue wingfoil_m / wingfoil_f a imagenes/deportes/.
+  wingfoil: { m: 'deportes/windfoil_fondo_m.jpeg' },
+  wing: { m: 'deportes/windfoil_fondo_m.jpeg' },
+  foil: { m: 'deportes/windfoil_fondo_m.jpeg' },
+  hydrofoil: { m: 'deportes/windfoil_fondo_m.jpeg' },
   kite: { m: 'deportes/kitesurf_m.jpeg' },
   kitesurf: { m: 'deportes/kitesurf_m.jpeg' },
   kiteboard: { m: 'deportes/kitesurf_m.jpeg' },

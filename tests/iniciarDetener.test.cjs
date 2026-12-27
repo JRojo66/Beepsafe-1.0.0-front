@@ -753,6 +753,23 @@ test('imagenParaActividad: variante por sexo con fallback a la que exista', () =
   assert.equal(t.ctxTest.normalizarSexoIcono(''), '');
 });
 
+test('imagenParaActividad: wingfoil usa la imagen de windfoil disponible', () => {
+  const t = crearContexto();
+  assert.equal(
+    t.ctxTest.imagenParaActividad('Wingfoil'),
+    'deportes/windfoil_fondo_m.jpeg',
+    'sin ícono wingfoil propio cae al de windfoil'
+  );
+  assert.equal(
+    t.ctxTest.imagenParaActividad('Wing Foil', 'femenino'),
+    'deportes/windfoil_fondo_m.jpeg'
+  );
+  assert.equal(
+    t.ctxTest.imagenParaActividad('wing', 'masculino'),
+    'deportes/windfoil_fondo_m.jpeg'
+  );
+});
+
 test('imagenParaActividad: deporte sin ícono usa el genérico', () => {
   const t = crearContexto();
   assert.equal(t.ctxTest.imagenParaActividad('Kayak'), t.ctxTest.ICONO_GENERICO);
