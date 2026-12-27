@@ -122,13 +122,13 @@ test('el registro entra en una pantalla y se distribuye en el alto', () => {
   const campo = reglaCss('.auth-registro .campo');
   assert.match(campo, /margin:\s*0;/);
   const logo = reglaCss('.auth-registro .logo2');
-  assert.match(logo, /width:\s*80px;/);
+  assert.match(logo, /width:\s*64px;/);
   assert.match(
     CSS,
-    /\.auth-registro \.campo input\[type="password"\]\s*\{[^}]*height:\s*38px;/
+    /\.auth-registro \.campo input\[type="password"\]\s*\{[^}]*height:\s*36px;/
   );
   const boton = reglaCss('.auth-registro button[type="submit"]');
-  assert.match(boton, /min-height:\s*54px;/);
+  assert.match(boton, /min-height:\s*52px;/);
   const form = reglaCss('.auth-registro form');
   assert.match(form, /display:\s*flex;/);
   assert.match(form, /flex:\s*1 1 auto;/);
