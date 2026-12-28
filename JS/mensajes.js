@@ -906,7 +906,7 @@ function actualizarSelectDisponibles(tipo, disponibles, bloquear) {
   const placeholder = document.createElement('option');
   placeholder.value = '';
   placeholder.textContent =
-    disponibles.length === 0 ? 'Sin contactos disponibles' : 'Eleg? un contacto';
+    disponibles.length === 0 ? 'Sin contactos disponibles' : 'Elegí un contacto';
   placeholder.disabled = true;
   placeholder.selected = true;
   select.appendChild(placeholder);
@@ -1012,16 +1012,16 @@ async function manejarAltaContacto(evento) {
   }
   const nombre = select ? String(select.value || '').trim() : '';
   if (!nombre) {
-    marcarEstado(estado, 'Eleg? un contacto de Mis contactos.', 'error');
+    marcarEstado(estado, 'Elegí un contacto de Mis contactos.', 'error');
     return;
   }
   const contacto = contactosConocidos.find((item) => item.nombre === nombre);
   if (!contacto) {
-    marcarEstado(estado, 'El contacto elegido ya no est? disponible.', 'error');
+    marcarEstado(estado, 'El contacto elegido ya no está disponible.', 'error');
     return;
   }
   if (contactoAsignado(contacto, tipo)) {
-    marcarEstado(estado, 'Ese contacto ya est? en la lista.', 'aviso');
+    marcarEstado(estado, 'Ese contacto ya está en la lista.', 'aviso');
     return;
   }
   if (boton) boton.disabled = true;
