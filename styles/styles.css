@@ -7610,10 +7610,11 @@ button[type="submit"].boton-deshabilitado:hover {
   height: auto;
   min-height: 56px;
   margin: 12px auto 0;
-  padding: 14px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 14px 16px;
+  border: none;
   border-radius: 15px;
-  background-color: rgba(12, 36, 60, 0.4);
+  background-color: var(--color-fondo);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35);
   color: #ffffff;
   font-family: inherit;
   font-size: 16px;
@@ -7621,10 +7622,26 @@ button[type="submit"].boton-deshabilitado:hover {
   line-height: 1.25;
   text-align: left;
   cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mis-contactos-pagina .accordion-header-activity:hover {
+  background-color: #0f2c48;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+}
+
+.mis-contactos-pagina .accordion-header-activity:focus-visible {
+  outline: 2px solid var(--color-principal);
+  outline-offset: 2px;
 }
 
 .mis-contactos-pagina .accordion-header-activity .toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
+  width: 20px;
+  height: 20px;
   color: var(--color-principal);
   font-size: 14px;
 }
