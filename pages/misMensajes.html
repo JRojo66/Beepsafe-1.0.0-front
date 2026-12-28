@@ -21,97 +21,143 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../styles/styles.css?v=20261227l">
+    <link rel="stylesheet" href="../styles/styles.css?v=20261227m">
 </head>
 <body data-page="lista">
     <div class="configuracion msj-configuracion">
-        <a href="../pages/perfil.html" class="perfil">
-            <div class="containerPerfil">
-                <img src="../imagenes/volver.PNG" alt="Volver">
-                <img src="../imagenes/misMensajes.PNG" alt="mensajes" class="encabezado">
-                <div class="opciones">Mis mensajes</div>
-            </div>
-        </a>
-        <p class="encabezadoBajada">Estos son los mensajes que serán enviados a tus contactos de emergencia. En “Mi Perfil &gt; Automatización” podrás asignar cada uno de estos a cuáles contactos se los querés enviar.</p>
-        <div class="break"></div>
+        <header class="msj-cabecera">
+            <a href="../pages/perfil.html" class="msj-volver" aria-label="Volver a Mi perfil">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M19 12H5"></path>
+                    <path d="M11 18l-6-6 6-6"></path>
+                </svg>
+            </a>
+            <span class="msj-cabecera-icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path>
+                </svg>
+            </span>
+            <h1 class="msj-titulo">Mis mensajes</h1>
+        </header>
+        <p class="msj-bajada">Estos son los mensajes que serán enviados a tus contactos de emergencia. En “Mi Perfil &gt; Automatización” podrás asignar cada uno de estos a cuáles contactos se los querés enviar.</p>
 
         <p class="msj-estado mensajes-estado" id="estadoListaMensajes" role="status" aria-live="polite"></p>
 
         <nav id="listaMensajes" class="msj-lista" aria-label="Tipos de mensaje">
-            <a href="../pages/mensajeDeInicio.html" class="perfilb perfilb-con-previa">
-                <div class="containerPerfil">
-                    <img src="../imagenes/mensajeDeInicio.PNG" alt="">
-                    <div class="msj-fila-textos">
-                        <div class="opciones">Mensaje de inicio</div>
-                        <div class="msj-previa" id="previewInicio">Sin mensaje</div>
-                    </div>
-                    <div>&gt;</div>
-                </div>
+            <a href="../pages/mensajeDeInicio.html" class="msj-fila">
+                <span class="msj-fila-icono" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="M4 5v14"></path>
+                        <path d="M8 12h12"></path>
+                        <path d="m16 8 4 4-4 4"></path>
+                    </svg>
+                </span>
+                <span class="msj-fila-texto">
+                    <span class="msj-fila-label">Mensaje de inicio</span>
+                    <span class="msj-fila-preview" id="previewInicio">Sin mensaje</span>
+                </span>
+                <span class="msj-fila-chevron" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="m9 6 6 6-6 6"></path>
+                    </svg>
+                </span>
             </a>
 
-            <div class="break"></div>
-
-            <a href="../pages/mensajeDeFin.html" class="perfilb perfilb-con-previa">
-                <div class="containerPerfil">
-                    <img src="../imagenes/mensajeDeFin.PNG" alt="">
-                    <div class="msj-fila-textos">
-                        <div class="opciones">Mensaje de fin</div>
-                        <div class="msj-previa" id="previewFin">Sin mensaje</div>
-                    </div>
-                    <div>&gt;</div>
-                </div>
+            <a href="../pages/mensajeDeFin.html" class="msj-fila">
+                <span class="msj-fila-icono" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="M20 5v14"></path>
+                        <path d="M4 12h12"></path>
+                        <path d="m8 8-4 4 4 4"></path>
+                    </svg>
+                </span>
+                <span class="msj-fila-texto">
+                    <span class="msj-fila-label">Mensaje de fin</span>
+                    <span class="msj-fila-preview" id="previewFin">Sin mensaje</span>
+                </span>
+                <span class="msj-fila-chevron" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="m9 6 6 6-6 6"></path>
+                    </svg>
+                </span>
             </a>
 
-            <div class="break"></div>
-
-            <a href="../pages/mensajeDeAlarma.html" class="perfilb perfilb-con-previa">
-                <div class="containerPerfil">
-                    <img src="../imagenes/mensajeDeAlarma.PNG" alt="">
-                    <div class="msj-fila-textos">
-                        <div class="opciones">Mensaje de alarma</div>
-                        <div class="msj-previa" id="previewAlarma">Sin mensaje</div>
-                    </div>
-                    <div>&gt;</div>
-                </div>
+            <a href="../pages/mensajeDeAlarma.html" class="msj-fila">
+                <span class="msj-fila-icono" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <circle cx="12" cy="13" r="8"></circle>
+                        <path d="M5 3 2 6"></path>
+                        <path d="m22 6-3-3"></path>
+                        <path d="m9 13 2 2 4-4"></path>
+                    </svg>
+                </span>
+                <span class="msj-fila-texto">
+                    <span class="msj-fila-label">Mensaje de alarma</span>
+                    <span class="msj-fila-preview" id="previewAlarma">Sin mensaje</span>
+                </span>
+                <span class="msj-fila-chevron" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="m9 6 6 6-6 6"></path>
+                    </svg>
+                </span>
             </a>
 
-            <div class="break"></div>
-
-            <a href="../pages/mensajeDeCancelacion.html" class="perfilb perfilb-con-previa">
-                <div class="containerPerfil">
-                    <img src="../imagenes/mensajeDeAlarma.PNG" alt="">
-                    <div class="msj-fila-textos">
-                        <div class="opciones">Mensaje de cancelación de alarma</div>
-                        <div class="msj-previa" id="previewCancelacion">Sin mensaje</div>
-                    </div>
-                    <div>&gt;</div>
-                </div>
+            <a href="../pages/mensajeDeCancelacion.html" class="msj-fila">
+                <span class="msj-fila-icono" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <circle cx="12" cy="13" r="8"></circle>
+                        <path d="M5 3 2 6"></path>
+                        <path d="m22 6-3-3"></path>
+                        <path d="m10 11 4 4"></path>
+                        <path d="m14 11-4 4"></path>
+                    </svg>
+                </span>
+                <span class="msj-fila-texto">
+                    <span class="msj-fila-label">Mensaje de cancelación de alarma</span>
+                    <span class="msj-fila-preview" id="previewCancelacion">Sin mensaje</span>
+                </span>
+                <span class="msj-fila-chevron" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="m9 6 6 6-6 6"></path>
+                    </svg>
+                </span>
             </a>
 
-            <div class="break"></div>
-
-            <a href="../pages/mensajeDePrueba.html" class="perfilb perfilb-con-previa">
-                <div class="containerPerfil">
-                    <img src="../imagenes/MensajeDePrueba.jpeg" alt="">
-                    <div class="msj-fila-textos">
-                        <div class="opciones">Mensaje de prueba</div>
-                        <div class="msj-previa" id="previewPrueba">Sin mensaje</div>
-                    </div>
-                    <div>&gt;</div>
-                </div>
+            <a href="../pages/mensajeDePrueba.html" class="msj-fila">
+                <span class="msj-fila-icono" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="M9 3h6"></path>
+                        <path d="M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"></path>
+                        <path d="M7.5 15h9"></path>
+                    </svg>
+                </span>
+                <span class="msj-fila-texto">
+                    <span class="msj-fila-label">Mensaje de prueba</span>
+                    <span class="msj-fila-preview" id="previewPrueba">Sin mensaje</span>
+                </span>
+                <span class="msj-fila-chevron" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="m9 6 6 6-6 6"></path>
+                    </svg>
+                </span>
             </a>
 
-            <div class="break"></div>
-
-            <a href="../pages/invitacion.html" class="perfilb perfilb-con-previa">
-                <div class="containerPerfil">
-                    <img src="../imagenes/misMensajes.PNG" alt="">
-                    <div class="msj-fila-textos">
-                        <div class="opciones">Mensaje de invitación</div>
-                        <div class="msj-previa">Editá los mensajes que se envían al invitar a una persona a un grupo.</div>
-                    </div>
-                    <div>&gt;</div>
-                </div>
+            <a href="../pages/invitacion.html" class="msj-fila">
+                <span class="msj-fila-icono" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="M4 6h16v12H4z"></path>
+                        <path d="m4 7 8 6 8-6"></path>
+                    </svg>
+                </span>
+                <span class="msj-fila-texto">
+                    <span class="msj-fila-label">Mensaje de invitación</span>
+                    <span class="msj-fila-preview">Editá los mensajes que se envían al invitar a una persona a un grupo.</span>
+                </span>
+                <span class="msj-fila-chevron" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="m9 6 6 6-6 6"></path>
+                    </svg>
+                </span>
             </a>
         </nav>
     </div>

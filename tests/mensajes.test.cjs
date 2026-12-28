@@ -404,16 +404,16 @@ test('JS/mensajes.js no construye HTML dinámico con innerHTML', () => {
 
 test('las cinco páginas de mensaje cumplen el contrato de HTML', () => {
   const paginas = [
-    ['mensajeDeInicio.html', 'inicio', 'mensajeDeInicio.PNG', 'Mensaje de inicio'],
-    ['mensajeDeFin.html', 'fin', 'mensajeDeFin.PNG', 'Mensaje de fin'],
-    ['mensajeDeAlarma.html', 'alarma', 'mensajeDeAlarma.PNG', 'Mensaje de alarma'],
+    ['mensajeDeInicio.html', 'inicio', 'Mensaje de inicio', 'M4 5v14'],
+    ['mensajeDeFin.html', 'fin', 'Mensaje de fin', 'M20 5v14'],
+    ['mensajeDeAlarma.html', 'alarma', 'Mensaje de alarma', 'm9 13 2 2 4-4'],
     [
       'mensajeDeCancelacion.html',
       'cancelacion',
-      'mensajeDeAlarma.PNG',
       'Mensaje de cancelación de alarma',
+      'm10 11 4 4',
     ],
-    ['mensajeDePrueba.html', 'prueba', 'MensajeDePrueba.jpeg', 'Mensaje de prueba'],
+    ['mensajeDePrueba.html', 'prueba', 'Mensaje de prueba', 'M7.5 15h9'],
   ];
   const ids = [
     'mensaje',
@@ -438,23 +438,28 @@ test('las cinco páginas de mensaje cumplen el contrato de HTML', () => {
     'Kayak Rio Manso',
   ];
 
-  for (const [archivo, tipo, icono, titulo] of paginas) {
+  for (const [archivo, tipo, titulo, trazoIcono] of paginas) {
     const html = fs.readFileSync(path.join(__dirname, '..', 'pages', archivo), 'utf8');
     for (const id of ids) {
       assert.ok(html.includes(`id="${id}"`), `${archivo}: falta #${id}`);
     }
     assert.ok(html.includes(`data-tipo="${tipo}"`), `${archivo}: data-tipo incorrecto`);
     assert.ok(html.includes('data-page="editor"'), `${archivo}: falta data-page="editor"`);
-    assert.ok(html.includes('../imagenes/volver.PNG'), `${archivo}: falta el botón volver`);
     assert.ok(
-      html.includes(`<img src="../imagenes/${icono}" alt="" class="encabezado">`),
-      `${archivo}: falta el icono ${icono} con class="encabezado"`
+      html.includes(
+        '<a href="../pages/misMensajes.html" class="msj-volver" aria-label="Volver a Mis mensajes">'
+      ),
+      `${archivo}: falta el botón volver`
     );
     assert.ok(
-      html.includes(`<div class="opciones">${titulo}</div>`),
-      `${archivo}: falta el título "${titulo}" en class="opciones"`
+      html.includes('<span class="msj-cabecera-icono" aria-hidden="true">') && html.includes(trazoIcono),
+      `${archivo}: falta el icono de la cabecera`
     );
-    assert.ok(html.includes('class="encabezadoBajada"'), `${archivo}: falta encabezadoBajada`);
+    assert.ok(
+      html.includes(`<h1 class="msj-titulo">${titulo}</h1>`),
+      `${archivo}: falta el título "${titulo}" en class="msj-titulo"`
+    );
+    assert.ok(html.includes('class="msj-bajada"'), `${archivo}: falta msj-bajada`);
     assert.ok(
       html.includes('href="../pages/misContactos.html"'),
       `${archivo}: falta el enlace a misContactos.html`
