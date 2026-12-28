@@ -2013,7 +2013,7 @@ test('las cabeceras sticky existen en el markup y el CSS', () => {
     assert.ok(css.includes(clase), `falta ${clase} en el CSS`);
   }
   assert.ok(css.includes('position: sticky'));
-  assert.ok(css.includes('top: 97px'));
+  assert.ok(css.includes('top: 115px'));
   assert.ok(css.includes('prefers-reduced-motion'));
 });
 

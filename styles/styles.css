@@ -1581,6 +1581,69 @@ a {
   transition: box-shadow 0.15s ease;
 }
 
+.actividad-grupos-cabecera-sticky {
+  padding-bottom: 18px;
+}
+
+.actividad-grupos-cabecera {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 18px 20px 0;
+}
+
+.actividad-grupos-volver-header {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 0 -10px;
+  padding: 0;
+  border-radius: 50%;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.actividad-grupos-volver-header:hover,
+.actividad-grupos-volver-header:focus-visible {
+  background-color: rgba(255, 255, 255, 0.14);
+  outline: none;
+}
+
+.actividad-grupos-cabecera-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  color: #ffffff;
+}
+
+.actividad-grupos-cabecera-icono svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.actividad-grupos-bajada {
+  max-width: 330px;
+  margin: 14px auto 0;
+  padding: 0 16px;
+  color: #ffffff;
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: center;
+}
+
 .actividad-grupos-detalle-sticky {
   padding-bottom: 10px;
 }
@@ -1591,7 +1654,7 @@ a {
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 0 7%;
+  padding: 18px 7% 0;
 }
 
 .actividad-grupos-detalle-fila .actividad-grupos-volver {
@@ -1602,10 +1665,18 @@ a {
   width: 44px;
   height: 44px;
   max-width: none;
-  margin: 0;
+  margin: 0 0 0 -10px;
   padding: 0;
+  border: 0;
   border-radius: 50%;
   background-color: transparent;
+  color: #ffffff;
+}
+
+.actividad-grupos-detalle-fila .actividad-grupos-volver:hover,
+.actividad-grupos-detalle-fila .actividad-grupos-volver:focus-visible {
+  background-color: rgba(255, 255, 255, 0.14);
+  outline: none;
 }
 
 .actividad-grupos-detalle-fila .actividad-grupos-titulo {
@@ -1697,13 +1768,27 @@ a {
   height: 35px;
 }
 
+svg.volver-arrow {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .actividad-grupos-titulo {
   box-sizing: border-box;
-  width: 100%;
-  margin: 0 0 10px;
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  margin: 0;
   color: #ffffff;
-  font-size: 20px;
-  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1959,7 +2044,7 @@ a {
 
 .grupo-actividad-seccion-titulo {
   position: sticky;
-  top: 97px; /* 44 row1 + 8 gap + 34 row2 + 10 padding + 1 border */
+  top: 115px; /* 18 + 44 row1 + 8 gap + 34 row2 + 10 padding + 1 border */
   z-index: 14;
   margin: 0 0 8px;
   padding: 6px 0;
