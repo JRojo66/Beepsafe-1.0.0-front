@@ -309,7 +309,7 @@ test('premium.html declara plan, límites, aviso y pago', () => {
   assert.ok(html.includes('id="passwordActual"'));
   assert.ok(html.includes('id="passwordNueva"'));
   assert.ok(html.includes('<title>Mi Cuenta</title>'));
-  assert.ok(html.includes('<div class="opciones">Mi Cuenta</div>'));
+  assert.ok(html.includes('<h1 class="premium-cabecera-titulo">Mi Cuenta</h1>'));
   assert.ok(html.includes('../JS/premium.js'));
 });
 
