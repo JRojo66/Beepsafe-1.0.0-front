@@ -7642,7 +7642,7 @@ button[type="submit"].boton-deshabilitado:hover {
   flex: none;
   width: 20px;
   height: 20px;
-  color: var(--color-principal);
+  color: #ffffff;
   font-size: 14px;
 }
 
