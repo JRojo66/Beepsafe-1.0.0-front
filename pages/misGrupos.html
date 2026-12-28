@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -16,7 +16,7 @@
       object-src 'none';
     "
     />
-    <title>Mis Grupos</title>
+    <title>Mis grupos</title>
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
@@ -24,23 +24,29 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../styles/styles.css?v=20261227n" />
+    <link rel="stylesheet" href="../styles/styles.css?v=20261227o" />
   </head>
   <body>
     <div class="configuracion grp-configuracion">
-      <a href="../pages/perfil.html" class="perfil">
-        <div class="containerPerfil">
-          <img src="../imagenes/volver.PNG" alt="Volver" />
-          <img
-            src="../imagenes/amigosSinFondoBlanco.png"
-            alt="mensajes"
-            class="encabezado"
-          />
-          <div class="opciones">Mis Grupos</div>
-        </div>
-      </a>
-      <p class="encabezadoBajada">
-        Estos son los grupos a quienes enviaras tus mensajes y que podrán ver
+      <header class="grp-cabecera">
+        <a href="../pages/perfil.html" class="grp-volver" aria-label="Volver a Mi perfil">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M19 12H5"></path>
+            <path d="M11 18l-6-6 6-6"></path>
+          </svg>
+        </a>
+        <span class="grp-cabecera-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </span>
+        <h1 class="grp-titulo">Mis grupos</h1>
+      </header>
+      <p class="grp-bajada">
+        Estos son los grupos a quienes enviarás tus mensajes y que podrán ver
         que estás realizando una actividad. Los grupos son agrupaciones de
         contactos.
       </p>

@@ -4981,6 +4981,85 @@ body[data-tipo="cancelacion"] .msj-configuracion .msj-titulo {
   gap: 8px;
 }
 
+.grp-configuracion .grp-cabecera {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 18px 20px 0;
+}
+
+.grp-configuracion .grp-volver {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 0 -10px;
+  padding: 0;
+  border-radius: 50%;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.grp-configuracion .grp-volver svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.grp-configuracion .grp-volver:hover,
+.grp-configuracion .grp-volver:focus-visible {
+  background-color: rgba(255, 255, 255, 0.14);
+  outline: none;
+}
+
+.grp-configuracion .grp-cabecera-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  color: #ffffff;
+}
+
+.grp-configuracion .grp-cabecera-icono svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.grp-configuracion .grp-titulo {
+  min-width: 0;
+  margin: 0;
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.grp-configuracion .grp-bajada {
+  max-width: 330px;
+  margin: 14px auto 0;
+  padding: 0 16px;
+  color: #ffffff;
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: center;
+}
+
 /* Las listas son flex items del shell: sin ancho explÃƒÂ­cito se ajustan
    al contenido. No se toca su display porque lo maneja el JS. */
 .grp-configuracion .grupos-lista {
