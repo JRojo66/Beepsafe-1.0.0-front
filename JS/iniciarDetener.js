@@ -1577,35 +1577,14 @@ function normalizarContactoAviso(contacto) {
     inicio: asignado('inicio'),
     fin: asignado('fin'),
     alarma: asignado('alarma'),
-    prueba: asignado('prueba'),
   };
 }
 
 function contactosParaAviso(tipo) {
   if (tipo !== 'inicio' && tipo !== 'fin' && tipo !== 'alarma') return [];
-  const conNombre = contactosAvisos.filter((contacto) => contacto.nombre.trim() !== '');
-  if (tipo === 'inicio') {
-    return conNombre.filter((contacto) => contacto.inicio === true);
-  }
-  if (tipo === 'alarma') {
-    return conNombre.filter((contacto) => contacto.alarma === true);
-  }
-  // Fin: los configurados para fin, luego los configurados para inicio (el
-  // mismo contacto del aviso de inicio) y al final los contactos guardados
-  // que no estan configurados para ningun mensaje en Mis Mensajes.
-  const asignadosFin = conNombre.filter((contacto) => contacto.fin === true);
-  const asignadosInicio = conNombre.filter(
-    (contacto) => contacto.inicio === true && !asignadosFin.includes(contacto)
+  return contactosAvisos.filter(
+    (contacto) => contacto[tipo] === true && contacto.nombre.trim() !== ''
   );
-  const sinAsignar = conNombre.filter(
-    (contacto) =>
-      !contacto.inicio &&
-      !contacto.fin &&
-      !contacto.alarma &&
-      !contacto.prueba &&
-      soloDigitos(contacto.telefono) !== ''
-  );
-  return [...asignadosFin, ...asignadosInicio, ...sinAsignar];
 }
 
 function contactosCancelacionAlarma() {

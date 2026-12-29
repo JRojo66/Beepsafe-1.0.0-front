@@ -2942,13 +2942,12 @@ await testAsync('DETENER muestra el panel con el texto de fin y sigue cerrando l
   assert.equal(t.ctxTest.tipoAvisoActual, 'fin');
   assert.deepEqual(
     t.nodos.listaAvisos.hijos.map((boton) => boton.textContent),
-    [
-      'Abrir WhatsApp — Beto',
-      'Abrir WhatsApp — Carla',
-      'Abrir WhatsApp — Ana',
-      'Abrir WhatsApp — Contacto2',
-    ],
-    'los de fin, el mismo de inicio y el contacto guardado sin configurar'
+    ['Abrir WhatsApp — Beto', 'Abrir WhatsApp — Carla'],
+    'solo los contactos configurados para fin en Mis Mensajes'
+  );
+  assert.ok(
+    !t.nodos.listaAvisos.hijos.some((boton) => boton.textContent.includes('Contacto2')),
+    'el contacto guardado sin configurar no recibe el aviso de fin'
   );
 
   t.nodos.listaAvisos.hijos[0].disparar('click');
@@ -2959,14 +2958,6 @@ await testAsync('DETENER muestra el panel con el texto de fin y sigue cerrando l
   assert.equal(texto, 'Aviso de BeepSafe para Beto: Marcelo finalizó su sesión de Windsurf. Listo.');
   assert.ok(!texto.includes('Enviado desde BeepSafe'));
   assert.ok(!texto.includes('Tiene previsto'));
-
-  t.nodos.listaAvisos.hijos[3].disparar('click');
-  const hrefContacto2 = t.ventanas[t.ventanas.length - 1][0];
-  assert.ok(hrefContacto2.startsWith('https://wa.me/34567890?text='), hrefContacto2);
-  assert.equal(
-    textoDesdeWa(hrefContacto2),
-    'Aviso de BeepSafe para Contacto2: Marcelo finalizó su sesión de Windsurf. Listo.'
-  );
 
   await esperar(() =>
     t.fetchLog.some((l) => l.url.endsWith('/session/sess-avisos/stop'))
@@ -3122,7 +3113,7 @@ await testAsync('la ubicación se agrega al texto de inicio y nunca al de fin', 
   );
 
   detenerConModal(t);
-  await esperar(() => t.nodos.listaAvisos.hijos.length === 4);
+  await esperar(() => t.nodos.listaAvisos.hijos.length === 2);
   t.nodos.listaAvisos.hijos[0].disparar('click');
   const fin = textoDesdeWa(t.ventanas[t.ventanas.length - 1][0]);
   assert.ok(!fin.includes('Ubicación'), 'el fin no lleva ubicación');
