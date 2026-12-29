@@ -19,6 +19,7 @@ const FUENTE = fs.readFileSync(RUTA_SCRIPT, 'utf8');
 const EXPORTS = `;globalThis.__test = {
   formatearTiempo, tiempoValido, imagenParaActividad, normalizarNombre,
   resumenTiempoCorto, IMAGENES_POR_DEFECTO, ICONOS_POR_DEPORTE, ICONO_GENERICO,
+  ICONO_GENERICO_F,
   normalizarSexoIcono, CLAVE_ICONO_SEXO,
   CLAVE_ULTIMA_SESION, CLAVE_SESION_EN_CURSO, CLAVE_SELECCION,
   guardarSeleccionActual, restaurarSeleccionGuardada,
@@ -700,7 +701,7 @@ test('imagenParaActividad: match exacto y por token', () => {
   const t = crearContexto();
   assert.equal(t.ctxTest.imagenParaActividad('Windsurf'), 'deportes/windsurf_m.jpg');
   assert.equal(t.ctxTest.imagenParaActividad(' windsurf '), 'deportes/windsurf_m.jpg');
-  assert.equal(t.ctxTest.imagenParaActividad('SUP'), 'deportes/SUP_f.png');
+  assert.equal(t.ctxTest.imagenParaActividad('SUP'), 'deportes/stand_up_paddle_m.jpeg');
   assert.equal(t.ctxTest.imagenParaActividad('Surf de olas'), 'deportes/Surf_m.png', 'match por token');
   assert.equal(t.ctxTest.imagenParaActividad('Kitesurf'), 'deportes/kitesurf_m.jpeg');
 });
@@ -717,7 +718,7 @@ test('imagenParaActividad: prefijo y clave más larga ganan', () => {
     'deportes/windsurf_m.jpg',
     'clave más larga gana: "windsurf" (8) sobre "surf" (4)'
   );
-  assert.equal(t.ctxTest.imagenParaActividad('Paddleboard'), 'deportes/SUP_f.png');
+  assert.equal(t.ctxTest.imagenParaActividad('Paddleboard'), 'deportes/stand_up_paddle_m.jpeg');
 });
 
 test('imagenParaActividad: variante por sexo con fallback a la que exista', () => {
@@ -728,17 +729,26 @@ test('imagenParaActividad: variante por sexo con fallback a la que exista', () =
   );
   assert.equal(
     t.ctxTest.imagenParaActividad('Ciclismo', 'femenino'),
-    'deportes/ciclismo_f.png'
+    'deportes/ciclismo_f.webp'
   );
   assert.equal(
     t.ctxTest.imagenParaActividad('SUP', 'masculino'),
-    'deportes/SUP_f.png',
-    'sin _m de SUP usa la _f aunque el sexo sea masculino'
+    'deportes/stand_up_paddle_m.jpeg',
+    'SUP ahora usa su variante _m'
+  );
+  assert.equal(
+    t.ctxTest.imagenParaActividad('SUP', 'femenino'),
+    'deportes/SUP_f.png'
   );
   assert.equal(
     t.ctxTest.imagenParaActividad('Surf', 'femenino'),
-    'deportes/Surf_m.png',
-    'sin _f de Surf usa la _m aunque el sexo sea femenino'
+    'deportes/surf_f.jpeg',
+    'Surf usa su variante _f actualizada'
+  );
+  assert.equal(
+    t.ctxTest.imagenParaActividad('Snorkel', 'femenino'),
+    'deportes/snorkeling_m.jpeg',
+    'sin _f usa la _m aunque el sexo sea femenino'
   );
   assert.equal(
     t.ctxTest.imagenParaActividad('Ciclismo'),
@@ -761,7 +771,7 @@ test('imagenParaActividad: wingfoil usa su propio icono wingfoil_m', () => {
   );
   assert.equal(
     t.ctxTest.imagenParaActividad('Wing Foil', 'femenino'),
-    'deportes/wingfoil_m.png'
+    'deportes/wingfoil_f.png'
   );
   assert.equal(
     t.ctxTest.imagenParaActividad('wing', 'masculino'),
@@ -782,8 +792,8 @@ test('imagenParaActividad: kayak, remo y canotaje tienen sus iconos', () => {
   assert.equal(t.ctxTest.imagenParaActividad('Canoa'), 'deportes/canotaje_m.jpeg');
   assert.equal(
     t.ctxTest.imagenParaActividad('Kayak', 'femenino'),
-    'deportes/kayak_m.jpeg',
-    'sin _f cae a la _m'
+    'deportes/kayak_f.jpeg',
+    'usa su variante _f'
   );
 });
 
@@ -797,6 +807,14 @@ test('imagenParaActividad: deporte sin ícono usa el genérico', () => {
     'mismo nombre -> misma imagen (no cambia en cada carga)'
   );
   assert.equal(t.ctxTest.imagenParaActividad('Gym crossfit'), t.ctxTest.ICONO_GENERICO);
+  assert.equal(
+    t.ctxTest.imagenParaActividad('Golf', 'femenino'),
+    t.ctxTest.ICONO_GENERICO_F
+  );
+  assert.equal(
+    t.ctxTest.imagenParaActividad('Golf', 'masculino'),
+    t.ctxTest.ICONO_GENERICO
+  );
 });
 
 test('imagenParaActividad: cadena vacía -> imagen genérica', () => {
@@ -1231,24 +1249,26 @@ await testAsync('el ícono de Inicio respeta el sexo guardado para el usuario', 
 
   assert.equal(t.nodos.filaValorActividad.textContent, 'Ciclismo');
   assert.ok(
-    t.nodos.iconoActividad.src.endsWith('deportes/ciclismo_f.png'),
+    t.nodos.iconoActividad.src.endsWith('deportes/ciclismo_f.webp'),
     'usa la variante femenina del deporte'
   );
 });
 
 await testAsync('si el deporte no tiene la variante del sexo usa la que exista', async () => {
-  const t = crearContexto({ fetch: fetchNormal() });
+  const t = crearContexto({
+    fetch: fetchNormal({ actividades: [{ name: 'Snorkel' }] }),
+  });
   t.store.set('beepsafe_icono_sexo:marcelo@test.com', 'femenino');
   t.store.set(
     'beepsafe_ultima_sesion',
-    JSON.stringify({ actividad: 'Surf', equipo: '', tiempoSegundos: 30 * 60 })
+    JSON.stringify({ actividad: 'Snorkel', equipo: '', tiempoSegundos: 30 * 60 })
   );
   await t.domListo();
 
-  assert.equal(t.nodos.filaValorActividad.textContent, 'Surf');
+  assert.equal(t.nodos.filaValorActividad.textContent, 'Snorkel');
   assert.ok(
-    t.nodos.iconoActividad.src.endsWith('deportes/Surf_m.png'),
-    'Surf solo tiene _m: la usa aunque el sexo sea femenino'
+    t.nodos.iconoActividad.src.endsWith('deportes/snorkeling_m.jpeg'),
+    'Snorkel solo tiene _m: la usa aunque el sexo sea femenino'
   );
 });
 
@@ -1279,7 +1299,7 @@ await testAsync('el sexo viaja en el JWT cuando no hay preferencia local', async
   );
   await t.domListo();
 
-  assert.ok(t.nodos.iconoActividad.src.endsWith('deportes/ciclismo_f.png'));
+  assert.ok(t.nodos.iconoActividad.src.endsWith('deportes/ciclismo_f.webp'));
 });
 
 await testAsync('restaura tiempo mayor a 24 h derivando días/horas/minutos', async () => {

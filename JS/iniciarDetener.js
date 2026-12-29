@@ -97,68 +97,75 @@ const VALORES_AVISO_RESPALDO = {
 // solo las variantes que existen: si falta la variante pedida se usa la que
 // haya; si el deporte no tiene ningún ícono se usa el genérico.
 const ICONOS_POR_DEPORTE = {
-  windsurf: { m: 'deportes/windsurf_m.jpg' },
+  windsurf: { m: 'deportes/windsurf_m.jpg', f: 'deportes/windsurf_f.jpeg' },
   // Windfoil y wingfoil son deportes distintos, cada uno con su imagen.
   windfoil: { m: 'deportes/windfoil_m.jpeg' },
-  wingfoil: { m: 'deportes/wingfoil_m.png' },
-  wing: { m: 'deportes/wingfoil_m.png' },
+  wingfoil: { m: 'deportes/wingfoil_m.png', f: 'deportes/wingfoil_f.png' },
+  wing: { m: 'deportes/wingfoil_m.png', f: 'deportes/wingfoil_f.png' },
   foil: { m: 'deportes/windfoil_m.jpeg' },
   hydrofoil: { m: 'deportes/windfoil_m.jpeg' },
-  kite: { m: 'deportes/kitesurf_m.jpeg' },
-  kitesurf: { m: 'deportes/kitesurf_m.jpeg' },
-  kiteboard: { m: 'deportes/kitesurf_m.jpeg' },
-  kitefoil: { m: 'deportes/kitesurf_m.jpeg' },
-  sup: { f: 'deportes/SUP_f.png' },
-  paddle: { f: 'deportes/SUP_f.png' },
-  paddleboard: { f: 'deportes/SUP_f.png' },
-  surf: { m: 'deportes/Surf_m.png' },
-  surfista: { m: 'deportes/Surf_m.png' },
-  bodyboard: { m: 'deportes/bodyboard_m.jpeg' },
-  vela: { m: 'deportes/Vela_m.jpeg' },
-  velero: { m: 'deportes/Vela_m.jpeg' },
-  navegacion: { m: 'deportes/Vela_m.jpeg' },
-  jetski: { m: 'deportes/Jetski_m.png' },
-  motoacuatica: { m: 'deportes/Jetski_m.png' },
-  wakeboard: { m: 'deportes/wakeboard_m.jpeg' },
+  kite: { m: 'deportes/kitesurf_m.jpeg', f: 'deportes/kitesurf_f.jpeg' },
+  kitesurf: { m: 'deportes/kitesurf_m.jpeg', f: 'deportes/kitesurf_f.jpeg' },
+  kiteboard: { m: 'deportes/kitesurf_m.jpeg', f: 'deportes/kitesurf_f.jpeg' },
+  kitefoil: { m: 'deportes/kitesurf_m.jpeg', f: 'deportes/kitesurf_f.jpeg' },
+  sup: { m: 'deportes/stand_up_paddle_m.jpeg', f: 'deportes/SUP_f.png' },
+  paddle: { m: 'deportes/stand_up_paddle_m.jpeg', f: 'deportes/SUP_f.png' },
+  paddleboard: { m: 'deportes/stand_up_paddle_m.jpeg', f: 'deportes/SUP_f.png' },
+  surf: { m: 'deportes/Surf_m.png', f: 'deportes/surf_f.jpeg' },
+  surfista: { m: 'deportes/Surf_m.png', f: 'deportes/surf_f.jpeg' },
+  bodyboard: { m: 'deportes/bodyboard_m.jpeg', f: 'deportes/bodyboard_f.jpeg' },
+  vela: { m: 'deportes/Vela_m.jpeg', f: 'deportes/vela_f.jpeg' },
+  velero: { m: 'deportes/Vela_m.jpeg', f: 'deportes/vela_f.jpeg' },
+  navegacion: { m: 'deportes/Vela_m.jpeg', f: 'deportes/vela_f.jpeg' },
+  jetski: { m: 'deportes/Jetski_m.png', f: 'deportes/jetski_f.jpeg' },
+  motoacuatica: { m: 'deportes/Jetski_m.png', f: 'deportes/jetski_f.jpeg' },
+  wakeboard: { m: 'deportes/wakeboard_m.jpeg', f: 'deportes/wakeboard_f.jpeg' },
   buceo: { m: 'deportes/buceo_m.jpeg', f: 'deportes/buceo_f.jpeg' },
   snorkel: { m: 'deportes/snorkeling_m.jpeg' },
   snorkeling: { m: 'deportes/snorkeling_m.jpeg' },
-  aguasabiertas: { m: 'deportes/natacion_aguas_abiertas_m.jpeg' },
-  natacion: { m: 'deportes/natacion_aguas_abiertas_m.jpeg' },
+  aguasabiertas: {
+    m: 'deportes/natacion_aguas_abiertas_m.jpeg',
+    f: 'deportes/natacion_aguas_abiertas_f.jpeg',
+  },
+  natacion: {
+    m: 'deportes/natacion_aguas_abiertas_m.jpeg',
+    f: 'deportes/natacion_aguas_abiertas_f.jpeg',
+  },
   triatlon: { m: 'deportes/triatlon_m.jpeg' },
-  trail: { m: 'deportes/carrera_montana_m.jpeg' },
-  trailrunning: { m: 'deportes/carrera_montana_m.jpeg' },
-  carrera: { m: 'deportes/carrera_montana_m.jpeg' },
-  carreramontana: { m: 'deportes/carrera_montana_m.jpeg' },
-  running: { m: 'deportes/running_m.jpeg' },
-  atletismo: { m: 'deportes/running_m.jpeg' },
-  maraton: { m: 'deportes/running_m.jpeg' },
+  trail: { m: 'deportes/carrera_montana_m.jpeg', f: 'deportes/carrera_montana_f.jpeg' },
+  trailrunning: { m: 'deportes/carrera_montana_m.jpeg', f: 'deportes/carrera_montana_f.jpeg' },
+  carrera: { m: 'deportes/carrera_montana_m.jpeg', f: 'deportes/carrera_montana_f.jpeg' },
+  carreramontana: { m: 'deportes/carrera_montana_m.jpeg', f: 'deportes/carrera_montana_f.jpeg' },
+  running: { m: 'deportes/running_m.jpeg', f: 'deportes/running_f.jpeg' },
+  atletismo: { m: 'deportes/running_m.jpeg', f: 'deportes/running_f.jpeg' },
+  maraton: { m: 'deportes/running_m.jpeg', f: 'deportes/running_f.jpeg' },
   mtb: { m: 'deportes/mountain_bike_m.jpeg' },
   mountainbike: { m: 'deportes/mountain_bike_m.jpeg' },
   bici: { m: 'deportes/mountain_bike_m.jpeg' },
-  ciclismo: { m: 'deportes/ciclismo_m.jpeg', f: 'deportes/ciclismo_f.png' },
-  escalada: { m: 'deportes/escalada_m.jpeg', f: 'deportes/escalada_f.png' },
-  montanismo: { m: 'deportes/montañismo_m.jpeg', f: 'deportes/montanismo_f.png' },
-  trekking: { m: 'deportes/treking_m.jpeg', f: 'deportes/trekking_f.png' },
-  senderismo: { m: 'deportes/treking_m.jpeg', f: 'deportes/trekking_f.png' },
-  esqui: { m: 'deportes/esqui_m.png', f: 'deportes/esqui_f.png' },
-  ski: { m: 'deportes/esqui_m.png', f: 'deportes/esqui_f.png' },
-  snowboard: { m: 'deportes/snowboard_m.jpeg', f: 'deportes/snowboard_f.png' },
-  patinaje: { m: 'deportes/patinaje_m.jpeg', f: 'deportes/patinaje_f.png' },
-  skate: { m: 'deportes/skate_m.jpeg', f: 'deportes/skate_f.png' },
+  ciclismo: { m: 'deportes/ciclismo_m.jpeg', f: 'deportes/ciclismo_f.webp' },
+  escalada: { m: 'deportes/escalada_m.jpeg', f: 'deportes/escalada_f.webp' },
+  montanismo: { m: 'deportes/montañismo_m.jpeg', f: 'deportes/montanismo_f.webp' },
+  trekking: { m: 'deportes/treking_m.jpeg', f: 'deportes/treking_f.webp' },
+  senderismo: { m: 'deportes/treking_m.jpeg', f: 'deportes/treking_f.webp' },
+  esqui: { m: 'deportes/ski_m.jpeg', f: 'deportes/ski_f.jpeg' },
+  ski: { m: 'deportes/ski_m.jpeg', f: 'deportes/ski_f.jpeg' },
+  snowboard: { m: 'deportes/snowboard_m.jpeg', f: 'deportes/snowboard_f.webp' },
+  patinaje: { m: 'deportes/patinaje_m.jpeg', f: 'deportes/patinaje_f.webp' },
+  skate: { m: 'deportes/skate_m.jpeg', f: 'deportes/skate_f.webp' },
   parapente: { m: 'deportes/parapente_m.jpeg', f: 'deportes/parapente_f.png' },
-  paracaidismo: { m: 'deportes/paraidismo_m.jpeg', f: 'deportes/paracaidismo_f.png' },
-  aladelta: { m: 'deportes/aladelta_m.jpeg', f: 'deportes/ala_delta_f.png' },
-  ala: { m: 'deportes/aladelta_m.jpeg', f: 'deportes/ala_delta_f.png' },
-  rafting: { m: 'deportes/rafting_m.jpeg', f: 'deportes/rafting_f.png' },
-  kayak: { m: 'deportes/kayak_m.jpeg' },
-  remo: { m: 'deportes/remo_m.jpeg' },
-  canotaje: { m: 'deportes/canotaje_m.jpeg' },
-  canoa: { m: 'deportes/canotaje_m.jpeg' },
-  pesca: { m: 'deportes/pesca_m.jpeg' },
+  paracaidismo: { m: 'deportes/paraidismo_m.jpeg', f: 'deportes/paracaidismo_f.webp' },
+  aladelta: { m: 'deportes/aladelta_m.jpeg', f: 'deportes/aladelta_f.webp' },
+  ala: { m: 'deportes/aladelta_m.jpeg', f: 'deportes/aladelta_f.webp' },
+  rafting: { m: 'deportes/rafting_m.jpeg', f: 'deportes/rafting_f.webp' },
+  kayak: { m: 'deportes/kayak_m.jpeg', f: 'deportes/kayak_f.jpeg' },
+  remo: { m: 'deportes/remo_m.jpeg', f: 'deportes/remo_f.jpeg' },
+  canotaje: { m: 'deportes/canotaje_m.jpeg', f: 'deportes/canotaje_f.jpeg' },
+  canoa: { m: 'deportes/canotaje_m.jpeg', f: 'deportes/canotaje_f.jpeg' },
+  pesca: { m: 'deportes/pesca_m.jpeg', f: 'deportes/pesca_f.jpeg' },
 };
 const ICONO_GENERICO = 'deportes/generico_m.jpeg';
-const IMAGENES_POR_DEFECTO = [ICONO_GENERICO];
+const ICONO_GENERICO_F = 'deportes/generico_f.jpeg';
+const IMAGENES_POR_DEFECTO = [ICONO_GENERICO, ICONO_GENERICO_F];
 const RUTA_IMAGENES = '../imagenes/';
 
 // Estado de la UI de los desplegables: valores elegidos (la fuente de verdad
@@ -356,17 +363,21 @@ function normalizarSexoIcono(valor) {
   return '';
 }
 
+function iconoGenericoParaSexo(sexo) {
+  return normalizarSexoIcono(sexo) === 'f' ? ICONO_GENERICO_F : ICONO_GENERICO;
+}
+
 function iconoParaDeporte(clave, sexo) {
   const variantes = ICONOS_POR_DEPORTE[clave];
-  if (!variantes) return ICONO_GENERICO;
+  if (!variantes) return iconoGenericoParaSexo(sexo);
   const preferido = normalizarSexoIcono(sexo);
   if (preferido && variantes[preferido]) return variantes[preferido];
-  return variantes.m || variantes.f || ICONO_GENERICO;
+  return variantes.m || variantes.f || iconoGenericoParaSexo(sexo);
 }
 
 function imagenParaActividad(nombre, sexo = sexoIconoPreferido) {
   const normalizado = normalizarNombre(nombre);
-  if (!normalizado) return ICONO_GENERICO;
+  if (!normalizado) return iconoGenericoParaSexo(sexo);
   if (Object.prototype.hasOwnProperty.call(ICONOS_POR_DEPORTE, normalizado)) {
     return iconoParaDeporte(normalizado, sexo);
   }
@@ -389,7 +400,7 @@ function imagenParaActividad(nombre, sexo = sexoIconoPreferido) {
   if (mejor) {
     return iconoParaDeporte(mejor, sexo);
   }
-  return ICONO_GENERICO;
+  return iconoGenericoParaSexo(sexo);
 }
 
 // Segundos -> HH:MM:SS; con 24 h o más agrega el prefijo de días: "1d 03:00:00"
