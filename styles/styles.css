@@ -5081,9 +5081,10 @@ body[data-tipo="cancelacion"] .msj-configuracion .msj-titulo {
   box-sizing: border-box;
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 10px;
   width: calc(100% - 16px);
-  min-height: 44px;
+  min-height: 56px;
   height: auto;
   margin: 8px auto;
   padding: 14px 16px;
@@ -5092,7 +5093,8 @@ body[data-tipo="cancelacion"] .msj-configuracion .msj-titulo {
   background-color: var(--grp-superficie);
   box-shadow: var(--grp-sombra);
   color: var(--grp-texto);
-  font-size: 16px;
+  font-size: 20px;
+  font-weight: 400;
   line-height: 1.25;
   text-align: left;
   cursor: pointer;
@@ -5116,6 +5118,8 @@ body[data-tipo="cancelacion"] .msj-configuracion .msj-titulo {
   flex: none;
   width: 20px;
   height: 20px;
+  color: #ffffff;
+  font-size: 14px;
 }
 
 .grp-configuracion .accordion-header-activity .toggle-icon i {
@@ -5505,7 +5509,6 @@ body[data-tipo="cancelacion"] .msj-configuracion .msj-titulo {
 
 @media (max-width: 360px) {
   .grp-configuracion .accordion-header-activity {
-    font-size: 15px;
     padding: 12px 14px;
   }
 
@@ -6891,23 +6894,40 @@ button[type="submit"].boton-deshabilitado:hover {
   box-sizing: border-box;
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 10px;
-  padding: 16px 18px;
+  padding: 14px 16px;
   border-radius: 15px;
   background-color: var(--color-fondo);
   color: #ffffff;
   font-size: 20px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-weight: 400;
+  line-height: 1.25;
   text-align: left;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mis-equipos-pagina .accordion-header:hover {
+  background-color: #0f2c48;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+}
+
+.mis-equipos-pagina .accordion-header:focus-visible {
+  outline: 2px solid var(--color-principal);
+  outline-offset: 2px;
 }
 
 .mis-equipos-pagina .accordion-header .toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
-  color: var(--color-principal);
-  font-size: 16px;
+  width: 20px;
+  height: 20px;
+  color: #ffffff;
+  font-size: 14px;
 }
 
 .mis-equipos-pagina .accordion-header > span:nth-child(2) {
@@ -7165,18 +7185,50 @@ button[type="submit"].boton-deshabilitado:hover {
 }
 
 .mis-equipos-pagina .accordion-header-activity {
+  justify-content: flex-start;
   height: auto;
   min-height: 56px;
   margin: 0;
-  padding: 14px 18px;
-  justify-content: center;
-  border: 1px solid var(--color-principal);
+  padding: 14px 16px;
+  border: none;
   border-radius: 15px;
   background-color: var(--color-fondo);
-  color: var(--color-principal);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35);
+  color: #ffffff;
   font-family: inherit;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mis-equipos-pagina .accordion-header-activity:hover {
+  background-color: #0f2c48;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+}
+
+.mis-equipos-pagina .accordion-header-activity:focus-visible {
+  outline: 2px solid var(--color-principal);
+  outline-offset: 2px;
+}
+
+.mis-equipos-pagina .accordion-header-activity .toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.mis-equipos-pagina #mostrarFormularioActividad {
+  font-size: 20px;
+  font-weight: 400;
+  text-align: left;
 }
 
 .mis-equipos-pagina #actividadFormContainer {
