@@ -1739,8 +1739,19 @@ function claveContactoAviso(contacto) {
   return `${contacto.nombre.trim()}|${soloDigitos(contacto.telefono)}`;
 }
 
+function actualizarAtencionReloj() {
+  if (!relojActividad || !relojActividad.classList) return;
+  const hayAviso = Boolean(
+    (panelAvisos && !panelAvisos.hidden) ||
+      (avisoAlarmaEnviada && !avisoAlarmaEnviada.hidden)
+  );
+  if (hayAviso) relojActividad.classList.add('relojAtenuado');
+  else relojActividad.classList.remove('relojAtenuado');
+}
+
 function cerrarPanelAvisos() {
   if (panelAvisos) panelAvisos.hidden = true;
+  actualizarAtencionReloj();
 }
 
 // Auto-ocultado sin timer: cuando se abrió al menos una vez el WhatsApp de
@@ -1782,6 +1793,7 @@ function renderizarPanelAvisos(tipo) {
   textoCompartirActual = componerTextoAviso(tipo, contactoCompartir, mensaje);
   tipoAvisoActual = tipo;
   panelAvisos.hidden = false;
+  actualizarAtencionReloj();
   return true;
 }
 
@@ -2021,6 +2033,7 @@ function detenerPollAlarma() {
 // ni `alarmaConfirmada`, así no se reabre hasta que arranque otra sesión.
 function cerrarAvisoAlarma() {
   if (avisoAlarmaEnviada) avisoAlarmaEnviada.hidden = true;
+  actualizarAtencionReloj();
 }
 
 function renderizarDetalleAlarma(detalle) {
@@ -2085,6 +2098,7 @@ function confirmarAlarmaEnviada(detalle) {
   renderizarDetalleAlarma(detalle);
   renderizarCancelacionAlarma();
   if (avisoAlarmaEnviada) avisoAlarmaEnviada.hidden = false;
+  actualizarAtencionReloj();
 }
 
 async function consultarAlarma(sessionId) {
@@ -2151,6 +2165,7 @@ function reiniciarAvisoAlarma() {
   if (listaCancelacionAlarma) listaCancelacionAlarma.innerHTML = '';
   if (avisoAlarmaCancelacion) avisoAlarmaCancelacion.hidden = true;
   if (avisoAlarmaEnviada) avisoAlarmaEnviada.hidden = true;
+  actualizarAtencionReloj();
 }
 
 function iniciarContador() {
@@ -2248,6 +2263,7 @@ function revertirInicioPorCuota(datosCuota) {
   etiquetaBoton.textContent = 'INICIAR';
   fijarTriggersBloqueados(false);
   if (panelAvisos) panelAvisos.hidden = true;
+  actualizarAtencionReloj();
   if (planIniciarDetener) {
     // No se toca el uso local: la cuota real la informa el backend. Se marca el
     // bloqueo local, que se limpia al reconsultar el plan.

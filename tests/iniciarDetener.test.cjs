@@ -959,6 +959,14 @@ test('el HTML tiene los tres triggers con su título, paneles y stepper; sin sel
   assert.ok(posPanel > posReloj, 'el panel debe ir después del reloj');
   assert.ok(posFila > posPanel, 'el panel debe ir antes de la fila de actividad');
   assert.ok(
+    html.includes('class="relojAvisos"'),
+    'los avisos deben vivir dentro del reloj para superponerse'
+  );
+  assert.ok(
+    html.indexOf('id="avisoAlarmaEnviada"') > posReloj,
+    'el aviso de alarma también va dentro del reloj'
+  );
+  assert.ok(
     html.indexOf('id="botonCompartirAviso"') < html.indexOf('id="listaAvisos"'),
     'Compartir… debe ir arriba de los botones de contacto'
   );
@@ -1184,6 +1192,8 @@ test('HTML y CSS declaran el pre-aviso y el aviso de alarma enviada', () => {
   assert.ok(css.includes('.avisoAlarmaCancelacionBoton'), 'falta el estilo de botones de cancelación');
   assert.ok(css.includes('.avisoAlarmaCompartir'), 'falta el estilo del compartir de cancelación');
   assert.ok(css.includes('#botonCerrarAlarma'), 'falta el estilo del × de la caja roja');
+  assert.ok(css.includes('.relojAvisos'), 'falta la capa de avisos sobre el reloj');
+  assert.ok(css.includes('.relojAtenuado'), 'falta el estilo de reloj atenuado');
 });
 
 console.log('# iniciarDetener.js — UI');
@@ -2991,16 +3001,32 @@ await testAsync('el panel cambia de título según inicio/fin y el botón × lo 
   t.nodos.botonIniciar.disparar('click');
   await esperar(() => t.nodos.listaAvisos.hijos.length === 2);
   assert.equal(t.nodos.tituloAvisos.textContent, 'Mandar WhatsApp de inicio');
+  assert.equal(
+    t.nodos.relojActividad.classList.contains('relojAtenuado'),
+    true,
+    'el reloj se atenúa mientras el panel está visible'
+  );
 
   t.nodos.botonCerrarAvisos.disparar('click');
   assert.equal(t.nodos.panelAvisos.hidden, true, 'el × oculta el panel al instante');
+  assert.equal(
+    t.nodos.relojActividad.classList.contains('relojAtenuado'),
+    false,
+    'el reloj vuelve a su opacidad normal'
+  );
 
   detenerConModal(t);
   assert.equal(t.nodos.panelAvisos.hidden, false);
   assert.equal(t.nodos.tituloAvisos.textContent, 'Mandar WhatsApp de fin');
+  assert.equal(
+    t.nodos.relojActividad.classList.contains('relojAtenuado'),
+    true,
+    'también se atenúa con el panel de fin'
+  );
 
   t.nodos.botonCerrarAvisos.disparar('click');
   assert.equal(t.nodos.panelAvisos.hidden, true);
+  assert.equal(t.nodos.relojActividad.classList.contains('relojAtenuado'), false);
 });
 
 await testAsync('el panel se autooculta al abrir el WhatsApp de todos los contactos', async () => {
@@ -3017,6 +3043,11 @@ await testAsync('el panel se autooculta al abrir el WhatsApp de todos los contac
   t.nodos.listaAvisos.hijos[1].disparar('click');
   assert.equal(t.nodos.panelAvisos.hidden, true, 'al abrir todos se oculta solo');
   assert.equal(t.ventanas.length, 2, 'se abrieron los dos WhatsApp');
+  assert.equal(
+    t.nodos.relojActividad.classList.contains('relojAtenuado'),
+    false,
+    'al autoocultarse el panel el reloj recupera su opacidad'
+  );
 });
 
 // ------------------------------- ubicación del dispositivo
@@ -3743,10 +3774,21 @@ await testAsync('el × de la caja de alarma la oculta sin tocar sesión ni polli
   await confirmarAlarmaCon(t);
   assert.equal(t.nodos.avisoAlarmaEnviada.hidden, false);
   assert.equal(t.ctxTest.alarmaConfirmada, true);
+  assert.equal(
+    t.nodos.relojActividad.classList.contains('relojAtenuado'),
+    true,
+    'el aviso de tranquilidad atenúa el reloj'
+  );
 
   const requestsAntes = t.fetchLog.length;
   t.nodos.botonCerrarAlarma.disparar('click');
   assert.equal(t.nodos.avisoAlarmaEnviada.hidden, true, 'el × oculta la caja');
+  if (!t.nodos.panelAvisos.hidden) t.nodos.botonCerrarAvisos.disparar('click');
+  assert.equal(
+    t.nodos.relojActividad.classList.contains('relojAtenuado'),
+    false,
+    'al cerrar los avisos el reloj vuelve a la normalidad'
+  );
   assert.equal(t.ctxTest.alarmaConfirmada, true, 'no toca la confirmación');
   assert.equal(t.nodos.etiquetaBoton.textContent, 'FINALIZADO', 'no toca la sesión');
 

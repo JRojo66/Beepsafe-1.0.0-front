@@ -893,6 +893,75 @@ a {
   gap: 6px;
 }
 
+/* Los avisos de WhatsApp (inicio/fin y tranquilidad) se muestran encima
+   del cronometro y este se atenua mientras los avisos estan visibles. */
+body.inicio-pagina .relojAvisos {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  justify-content: safe center;
+  gap: 12px;
+  padding: 8px;
+  overflow-y: auto;
+  pointer-events: none;
+}
+
+body.inicio-pagina .relojAvisos:has(> :not([hidden])) {
+  pointer-events: auto;
+}
+
+body.inicio-pagina .relojAvisos > .panelAvisos,
+body.inicio-pagina .relojAvisos > .avisoAlarmaEnviada {
+  flex: none;
+  width: 100%;
+  max-width: none;
+  max-height: 100%;
+  margin: 0;
+  overflow-y: auto;
+  pointer-events: auto;
+}
+
+body.inicio-pagina .relojAvisos > .avisoAlarmaEnviada {
+  background-color: var(--color-fondo);
+  background-image: linear-gradient(
+    rgba(244, 67, 54, 0.18),
+    rgba(244, 67, 54, 0.18)
+  );
+}
+
+body.inicio-pagina .relojAvisos > [hidden] {
+  display: none;
+}
+
+body.inicio-pagina .anilloReloj,
+body.inicio-pagina .botonIniciar,
+body.inicio-pagina .relojBloqueado {
+  transition: opacity 0.2s ease;
+}
+
+body.inicio-pagina .reloj.relojAtenuado .anilloReloj,
+body.inicio-pagina .reloj.relojAtenuado .botonIniciar,
+body.inicio-pagina .reloj.relojAtenuado .relojBloqueado {
+  opacity: 0.25;
+}
+
+body.inicio-pagina .reloj.relojAtenuado .botonIniciar {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.inicio-pagina .anilloReloj,
+  body.inicio-pagina .botonIniciar,
+  body.inicio-pagina .relojBloqueado {
+    transition: none;
+  }
+}
+
 /* Desplegables personalizados de Iniciar/Detener (reemplazan a los <select
    class="menu"> nativos): cada caja visible tiene dos filas Ã¢â‚¬â€ la cabecera
    estÃƒÂ¡tica (tÃƒÂ­tulo + flecha) y, debajo, la fila con el valor elegido Ã¢â‚¬â€ y el

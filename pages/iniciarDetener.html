@@ -21,7 +21,7 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="../styles/styles.css?v=20261227u">
+        <link rel="stylesheet" href="../styles/styles.css?v=20261227w">
     </head>
     <body class="inicio-pagina">
         <div class="logout">
@@ -46,33 +46,34 @@
                 <p class="relojBloqueadoTitulo">Sin mensajes de alarma</p>
                 <a class="relojBloqueadoEnlace" href="../pages/premium.html">Ver planes</a>
             </div>
+            <div class="relojAvisos">
+                <div class="avisoAlarmaEnviada" id="avisoAlarmaEnviada" hidden>
+                    <div class="avisoAlarmaCabecera">
+                        <button id="botonCerrarAlarma" type="button" aria-label="Cerrar aviso de alarma">×</button>
+                    </div>
+                    <p class="avisoAlarmaMensaje" id="avisoAlarmaMensaje" role="status" aria-live="polite">Mensaje de alarma enviado. Avise su situación a sus contactos.</p>
+                    <div class="avisoAlarmaDetalle" id="avisoAlarmaDetalle"></div>
+                    <div class="avisoAlarmaCancelacion" id="avisoAlarmaCancelacion" hidden>
+                        <p class="avisoAlarmaCancelacionTitulo" id="avisoAlarmaCancelacionTitulo">Enviar mensaje de cancelación de alarma a tus contactos</p>
+                        <button class="avisoAlarmaCompartir" id="botonCompartirCancelacion" type="button">Compartir…</button>
+                        <div class="avisoAlarmaCancelacionLista" id="listaCancelacionAlarma"></div>
+                    </div>
+                </div>
+
+                <div class="panelAvisos" id="panelAvisos" hidden>
+                    <div class="panelAvisosCabecera">
+                        <p class="panelAvisosTitulo" id="tituloAvisos">Mandar WhatsApp de inicio</p>
+                        <button class="panelAvisosCerrar" id="botonCerrarAvisos" type="button" aria-label="Cerrar avisos">×</button>
+                    </div>
+                    <button class="panelAvisosCompartir" id="botonCompartirAviso" type="button">Compartir…</button>
+                    <div class="panelAvisosLista" id="listaAvisos"></div>
+                </div>
+            </div>
         </div>
         <p class="cuotaBadge" id="cuotaBadge" hidden>
             <span class="cuotaPunto" id="cuotaPunto"></span>
             <span id="cuotaBadgeTexto"></span>
         </p>
-
-        <div class="avisoAlarmaEnviada" id="avisoAlarmaEnviada" hidden>
-            <div class="avisoAlarmaCabecera">
-                <button id="botonCerrarAlarma" type="button" aria-label="Cerrar aviso de alarma">×</button>
-            </div>
-            <p class="avisoAlarmaMensaje" id="avisoAlarmaMensaje" role="status" aria-live="polite">Mensaje de alarma enviado. Avise su situación a sus contactos.</p>
-            <div class="avisoAlarmaDetalle" id="avisoAlarmaDetalle"></div>
-            <div class="avisoAlarmaCancelacion" id="avisoAlarmaCancelacion" hidden>
-                <p class="avisoAlarmaCancelacionTitulo" id="avisoAlarmaCancelacionTitulo">Enviar mensaje de cancelación de alarma a tus contactos</p>
-                <button class="avisoAlarmaCompartir" id="botonCompartirCancelacion" type="button">Compartir…</button>
-                <div class="avisoAlarmaCancelacionLista" id="listaCancelacionAlarma"></div>
-            </div>
-        </div>
-
-        <div class="panelAvisos" id="panelAvisos" hidden>
-            <div class="panelAvisosCabecera">
-                <p class="panelAvisosTitulo" id="tituloAvisos">Mandar WhatsApp de inicio</p>
-                <button class="panelAvisosCerrar" id="botonCerrarAvisos" type="button" aria-label="Cerrar avisos">×</button>
-            </div>
-            <button class="panelAvisosCompartir" id="botonCompartirAviso" type="button">Compartir…</button>
-            <div class="panelAvisosLista" id="listaAvisos"></div>
-        </div>
 
         <div class="inicio-centro">
         <div class="contenedor-padre">
@@ -198,7 +199,7 @@
 
     <script src="../JS/config.js"></script>
     <script src="../JS/cerrarSesion.js"></script>
-    <script src="../JS/iniciarDetener.js?v=20261227l"></script>
+    <script src="../JS/iniciarDetener.js?v=20261227m"></script>
 
 
         
