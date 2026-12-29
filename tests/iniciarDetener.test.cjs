@@ -2747,29 +2747,29 @@ const CONTACTOS_AVISOS = [
   {
     nombre: 'Ana',
     telefono: '+54 9 11 1234-5678',
-    mensajes: true,
-    mensajesPorTipo: { inicio: true, fin: false, alarma: false, prueba: false },
+    mensajesCompartidos: true,
+    mensajePrueba: false,
     visibilidad: true,
   },
   {
     nombre: 'Beto',
     telefono: '+54 11 0000-0000',
-    mensajes: true,
-    mensajesPorTipo: { inicio: false, fin: true, alarma: false, prueba: false },
+    mensajesCompartidos: false,
+    mensajePrueba: false,
     visibilidad: true,
   },
   {
     nombre: 'Carla',
     telefono: '+54 11 2222-3333',
-    mensajes: true,
-    mensajesPorTipo: { inicio: true, fin: true, alarma: false, prueba: false },
+    mensajesCompartidos: true,
+    mensajePrueba: false,
     visibilidad: true,
   },
   {
     nombre: 'Contacto2',
     telefono: '34567890',
-    mensajes: false,
-    mensajesPorTipo: { inicio: false, fin: false, alarma: false, prueba: false },
+    mensajes: true,
+    mensajesPorTipo: { inicio: false, fin: true, alarma: false, prueba: false },
     visibilidad: true,
   },
 ];
@@ -2942,12 +2942,16 @@ await testAsync('DETENER muestra el panel con el texto de fin y sigue cerrando l
   assert.equal(t.ctxTest.tipoAvisoActual, 'fin');
   assert.deepEqual(
     t.nodos.listaAvisos.hijos.map((boton) => boton.textContent),
-    ['Abrir WhatsApp — Beto', 'Abrir WhatsApp — Carla'],
-    'solo los contactos configurados para fin en Mis Mensajes'
+    ['Abrir WhatsApp — Ana', 'Abrir WhatsApp — Carla'],
+    'solo los contactos configurados en Mis Mensajes'
   );
   assert.ok(
     !t.nodos.listaAvisos.hijos.some((boton) => boton.textContent.includes('Contacto2')),
     'el contacto guardado sin configurar no recibe el aviso de fin'
+  );
+  assert.ok(
+    !t.nodos.listaAvisos.hijos.some((boton) => boton.textContent.includes('Beto')),
+    'el contacto sin mensajes compartidos no recibe el aviso de fin'
   );
 
   t.nodos.listaAvisos.hijos[0].disparar('click');
@@ -2955,7 +2959,7 @@ await testAsync('DETENER muestra el panel con el texto de fin y sigue cerrando l
   assert.equal(features, 'noopener');
   const href = t.ventanas[t.ventanas.length - 1][0];
   const texto = textoDesdeWa(href);
-  assert.equal(texto, 'Aviso de BeepSafe para Beto: Marcelo finalizó su sesión de Windsurf. Listo.');
+  assert.equal(texto, 'Aviso de BeepSafe para Ana: Marcelo finalizó su sesión de Windsurf. Listo.');
   assert.ok(!texto.includes('Enviado desde BeepSafe'));
   assert.ok(!texto.includes('Tiene previsto'));
 
@@ -3000,7 +3004,7 @@ await testAsync('Compartir… usa navigator.share con {text} cuando está dispon
   assert.deepEqual(Object.keys(compartidos[0]), ['text'], 'solo texto, sin title/url');
   assert.equal(
     compartidos[0].text,
-    'Aviso de BeepSafe para Beto: Marcelo finalizó su sesión de Windsurf. Listo.'
+    'Aviso de BeepSafe para Ana: Marcelo finalizó su sesión de Windsurf. Listo.'
   );
   assert.equal(t.portapapeles.length, 0, 'no copia cuando hay share');
 });
@@ -3575,22 +3579,22 @@ const CONTACTOS_CANCELACION = [
   {
     nombre: 'Ana',
     telefono: '+54 9 11 1234-5678',
-    mensajes: true,
-    mensajesPorTipo: { inicio: false, fin: false, alarma: true, prueba: false },
+    mensajesCompartidos: true,
+    mensajePrueba: false,
     visibilidad: true,
   },
   {
     nombre: 'Beto',
     telefono: '+54 11 0000-0000',
-    mensajes: true,
-    mensajesPorTipo: { inicio: false, fin: false, alarma: true, prueba: false },
+    mensajesCompartidos: true,
+    mensajePrueba: false,
     visibilidad: true,
   },
   {
     nombre: 'SinTel',
     telefono: '',
-    mensajes: true,
-    mensajesPorTipo: { inicio: false, fin: false, alarma: true, prueba: false },
+    mensajesCompartidos: true,
+    mensajePrueba: false,
     visibilidad: true,
   },
 ];
@@ -3680,8 +3684,8 @@ await testAsync('sin contactos de alarma la sección de cancelación queda ocult
       {
         nombre: 'Ana',
         telefono: '111',
-        mensajes: true,
-        mensajesPorTipo: { inicio: true, fin: false, alarma: false, prueba: false },
+        mensajesCompartidos: false,
+        mensajePrueba: false,
         visibilidad: true,
       },
     ],

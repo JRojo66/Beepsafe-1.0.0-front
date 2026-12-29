@@ -1566,17 +1566,16 @@ function componerTextoAviso(tipo, contactoNombre, mensaje) {
 
 function normalizarContactoAviso(contacto) {
   const origen = contacto && typeof contacto === 'object' ? contacto : {};
-  const fuente =
-    origen.mensajesPorTipo && typeof origen.mensajesPorTipo === 'object'
-      ? origen.mensajesPorTipo
-      : null;
-  const asignado = (tipo) => (fuente ? fuente[tipo] === true : origen.mensajes === true);
+  // Mismo criterio que Mis Mensajes: la lista compartida (inicio/fin/alarma)
+  // se configura con `mensajesCompartidos`. Los documentos viejos sin ese campo
+  // no cuentan como configurados aunque traigan `mensajesPorTipo` legado.
+  const compartido = origen.mensajesCompartidos === true;
   return {
     nombre: typeof origen.nombre === 'string' ? origen.nombre : String(origen.nombre ?? ''),
     telefono: typeof origen.telefono === 'string' ? origen.telefono : String(origen.telefono ?? ''),
-    inicio: asignado('inicio'),
-    fin: asignado('fin'),
-    alarma: asignado('alarma'),
+    inicio: compartido,
+    fin: compartido,
+    alarma: compartido,
   };
 }
 
