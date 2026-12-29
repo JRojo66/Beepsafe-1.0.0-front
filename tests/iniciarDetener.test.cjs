@@ -729,7 +729,7 @@ test('imagenParaActividad: variante por sexo con fallback a la que exista', () =
   );
   assert.equal(
     t.ctxTest.imagenParaActividad('Ciclismo', 'femenino'),
-    'deportes/ciclismo_f.webp'
+    'deportes/ciclismo_f.png'
   );
   assert.equal(
     t.ctxTest.imagenParaActividad('SUP', 'masculino'),
@@ -747,8 +747,12 @@ test('imagenParaActividad: variante por sexo con fallback a la que exista', () =
   );
   assert.equal(
     t.ctxTest.imagenParaActividad('Snorkel', 'femenino'),
-    'deportes/snorkeling_m.jpeg',
-    'sin _f usa la _m aunque el sexo sea femenino'
+    'deportes/snorkeling_f.jpeg',
+    'Snorkel usa su variante _f actualizada'
+  );
+  assert.equal(
+    t.ctxTest.imagenParaActividad('Snorkel', 'masculino'),
+    'deportes/snorkeling_m.jpeg'
   );
   assert.equal(
     t.ctxTest.imagenParaActividad('Ciclismo'),
@@ -782,6 +786,10 @@ test('imagenParaActividad: wingfoil usa su propio icono wingfoil_m', () => {
     'deportes/windfoil_m.jpeg',
     'windfoil es otro deporte y conserva su imagen'
   );
+  assert.equal(
+    t.ctxTest.imagenParaActividad('Windfoil', 'femenino'),
+    'deportes/windfoil_f.jpeg'
+  );
 });
 
 test('imagenParaActividad: kayak, remo y canotaje tienen sus iconos', () => {
@@ -795,6 +803,45 @@ test('imagenParaActividad: kayak, remo y canotaje tienen sus iconos', () => {
     'deportes/kayak_f.jpeg',
     'usa su variante _f'
   );
+});
+
+test('imagenParaActividad: variantes femeninas nuevas de windfoil, snorkel, triatlón y MTB', () => {
+  const t = crearContexto();
+  assert.equal(
+    t.ctxTest.imagenParaActividad('Windfoil', 'femenino'),
+    'deportes/windfoil_f.jpeg'
+  );
+  assert.equal(
+    t.ctxTest.imagenParaActividad('Snorkel', 'femenino'),
+    'deportes/snorkeling_f.jpeg'
+  );
+  assert.equal(
+    t.ctxTest.imagenParaActividad('Triatlón', 'femenino'),
+    'deportes/triatlon_f.jpeg'
+  );
+  assert.equal(
+    t.ctxTest.imagenParaActividad('MTB', 'femenino'),
+    'deportes/mountain_bike_f.jpeg'
+  );
+  assert.equal(
+    t.ctxTest.imagenParaActividad('Ciclismo', 'femenino'),
+    'deportes/ciclismo_f.png'
+  );
+});
+
+test('imagenParaActividad: si falta la variante del sexo usa la otra', () => {
+  const t = crearContexto();
+  const mapa = t.ctxTest.ICONOS_POR_DEPORTE;
+  const original = mapa.triatlon;
+  mapa.triatlon = { m: original.m };
+  try {
+    assert.equal(
+      t.ctxTest.imagenParaActividad('Triatlon', 'femenino'),
+      'deportes/triatlon_m.jpeg'
+    );
+  } finally {
+    mapa.triatlon = original;
+  }
 });
 
 test('imagenParaActividad: deporte sin ícono usa el genérico', () => {
@@ -1249,7 +1296,7 @@ await testAsync('el ícono de Inicio respeta el sexo guardado para el usuario', 
 
   assert.equal(t.nodos.filaValorActividad.textContent, 'Ciclismo');
   assert.ok(
-    t.nodos.iconoActividad.src.endsWith('deportes/ciclismo_f.webp'),
+    t.nodos.iconoActividad.src.endsWith('deportes/ciclismo_f.png'),
     'usa la variante femenina del deporte'
   );
 });
@@ -1258,6 +1305,8 @@ await testAsync('si el deporte no tiene la variante del sexo usa la que exista',
   const t = crearContexto({
     fetch: fetchNormal({ actividades: [{ name: 'Snorkel' }] }),
   });
+  delete t.ctxTest.ICONOS_POR_DEPORTE.snorkel.f;
+  delete t.ctxTest.ICONOS_POR_DEPORTE.snorkeling.f;
   t.store.set('beepsafe_icono_sexo:marcelo@test.com', 'femenino');
   t.store.set(
     'beepsafe_ultima_sesion',
@@ -1299,7 +1348,7 @@ await testAsync('el sexo viaja en el JWT cuando no hay preferencia local', async
   );
   await t.domListo();
 
-  assert.ok(t.nodos.iconoActividad.src.endsWith('deportes/ciclismo_f.webp'));
+  assert.ok(t.nodos.iconoActividad.src.endsWith('deportes/ciclismo_f.png'));
 });
 
 await testAsync('restaura tiempo mayor a 24 h derivando días/horas/minutos', async () => {
