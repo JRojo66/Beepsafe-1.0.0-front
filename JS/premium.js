@@ -34,6 +34,13 @@ let confirmarEliminarGrupoBoton = null;
 let cerrarModalEliminarGrupoBoton = null;
 let cancelarEliminarGrupoBoton = null;
 let modalEliminarGrupoInicializado = false;
+let modalEliminarCuenta = null;
+let botonEliminarMiCuenta = null;
+let estadoEliminarCuenta = null;
+let confirmarEliminarCuentaBoton = null;
+let cerrarModalEliminarCuentaBoton = null;
+let cancelarEliminarCuentaBoton = null;
+let modalEliminarCuentaInicializado = false;
 
 const CAMPOS_CUENTA = {
   name: "cuentaNombre",
@@ -403,6 +410,7 @@ function inicializarPremium() {
   const formPassword = document.getElementById("formPassword");
   inicializarModalEliminarUsuario();
   inicializarModalEliminarGrupo();
+  inicializarModalEliminarCuenta();
   inicializarSeccionesAdminPremium();
   if (pasar) pasar.addEventListener("click", abrirPagoPremium);
   if (transferi) transferi.addEventListener("click", registrarPagoPremium);
@@ -1238,6 +1246,107 @@ async function confirmarEliminarGrupo() {
   } catch (err) {
     cerrarModalEliminarGrupo();
     mostrarEstadoGruposAdmin("No se pudo eliminar el grupo.");
+    return null;
+  } finally {
+    if (boton) boton.disabled = false;
+  }
+}
+
+function inicializarModalEliminarCuenta() {
+  if (modalEliminarCuentaInicializado) return;
+  modalEliminarCuenta = document.getElementById("modalEliminarCuenta");
+  botonEliminarMiCuenta = document.getElementById("botonEliminarMiCuenta");
+  estadoEliminarCuenta = document.getElementById("estadoEliminarCuenta");
+  if (!modalEliminarCuenta || !botonEliminarMiCuenta) return;
+  modalEliminarCuentaInicializado = true;
+  confirmarEliminarCuentaBoton = document.getElementById("botonConfirmarEliminarCuenta");
+  cerrarModalEliminarCuentaBoton = document.getElementById("botonCerrarModalEliminarCuenta");
+  cancelarEliminarCuentaBoton = document.getElementById("botonCancelarEliminarCuenta");
+  botonEliminarMiCuenta.addEventListener("click", abrirModalEliminarCuenta);
+  if (confirmarEliminarCuentaBoton) {
+    confirmarEliminarCuentaBoton.addEventListener("click", confirmarEliminarCuenta);
+  }
+  if (cerrarModalEliminarCuentaBoton) {
+    cerrarModalEliminarCuentaBoton.addEventListener("click", cerrarModalEliminarCuenta);
+  }
+  if (cancelarEliminarCuentaBoton) {
+    cancelarEliminarCuentaBoton.addEventListener("click", cerrarModalEliminarCuenta);
+  }
+  modalEliminarCuenta.addEventListener("click", (evento) => {
+    if (evento && evento.target === modalEliminarCuenta) cerrarModalEliminarCuenta();
+  });
+  document.addEventListener("keydown", (evento) => {
+    if (
+      evento &&
+      evento.key === "Escape" &&
+      !modalEliminarCuenta.classList.contains("hidden")
+    ) {
+      cerrarModalEliminarCuenta();
+    }
+  });
+}
+
+function abrirModalEliminarCuenta() {
+  if (!modalEliminarCuenta) return;
+  if (estadoEliminarCuenta) estadoEliminarCuenta.textContent = "";
+  if (confirmarEliminarCuentaBoton) confirmarEliminarCuentaBoton.disabled = false;
+  modalEliminarCuenta.classList.remove("hidden");
+  if (
+    confirmarEliminarCuentaBoton &&
+    typeof confirmarEliminarCuentaBoton.focus === "function"
+  ) {
+    confirmarEliminarCuentaBoton.focus();
+  }
+}
+
+function cerrarModalEliminarCuenta() {
+  if (confirmarEliminarCuentaBoton) confirmarEliminarCuentaBoton.disabled = false;
+  if (modalEliminarCuenta) modalEliminarCuenta.classList.add("hidden");
+}
+
+async function confirmarEliminarCuenta() {
+  const boton = confirmarEliminarCuentaBoton;
+  if (boton) boton.disabled = true;
+  try {
+    const respuesta = await fetch(`${ROOT_URL}/api/users/me`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${tokenPremium()}`,
+      },
+    });
+    let datos = null;
+    try {
+      datos = await respuesta.json();
+    } catch (err) {
+      datos = null;
+    }
+    if (!respuesta.ok) {
+      const error =
+        (datos && (datos.error || datos.message)) ||
+        "No se pudo eliminar la cuenta.";
+      cerrarModalEliminarCuenta();
+      if (estadoEliminarCuenta) estadoEliminarCuenta.textContent = error;
+      return null;
+    }
+    cerrarModalEliminarCuenta();
+    try {
+      if (typeof localStorage.clear === "function") localStorage.clear();
+      else {
+        localStorage.removeItem("token");
+        localStorage.removeItem("email");
+      }
+    } catch (err) {
+      // Si localStorage no está disponible, igual cerramos la sesión redirigiendo.
+    }
+    if (typeof window !== "undefined" && window.location) {
+      window.location.href = "iniciarSesion.html";
+    }
+    return datos;
+  } catch (err) {
+    cerrarModalEliminarCuenta();
+    if (estadoEliminarCuenta) {
+      estadoEliminarCuenta.textContent = "No se pudo eliminar la cuenta.";
+    }
     return null;
   } finally {
     if (boton) boton.disabled = false;

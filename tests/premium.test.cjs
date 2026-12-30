@@ -13,6 +13,7 @@ const EXPORTS = `;globalThis.__test = {
   cambiarPasswordPremium, cargarUsuariosAdminPremium,
   buscarUsuariosAdminPremium, cambiarPlanUsuarioAdmin,
   inicializarModalEliminarUsuario, inicializarModalEliminarGrupo,
+  inicializarModalEliminarCuenta, abrirModalEliminarCuenta, confirmarEliminarCuenta,
   inicializarSeccionesAdminPremium, alternarUsuariosAdmin, alternarGruposAdmin,
   cargarGruposAdminPremium, buscarGruposAdminPremium, confirmarEliminarGrupo,
   alternarIconoSexoCuenta, normalizarIconoSexoCuenta,
@@ -159,6 +160,13 @@ function crearContexto(opciones = {}) {
     botonCerrarModalEliminarGrupo: crearNodo({ tagName: 'BUTTON' }),
     botonCancelarEliminarGrupo: crearNodo({ tagName: 'BUTTON' }),
     botonConfirmarEliminarGrupo: crearNodo({ tagName: 'BUTTON' }),
+    botonEliminarMiCuenta: crearNodo({ tagName: 'BUTTON' }),
+    estadoEliminarCuenta: crearNodo(),
+    modalEliminarCuenta: crearNodo({ className: 'modal hidden' }),
+    mensajeModalEliminarCuenta: crearNodo(),
+    botonCerrarModalEliminarCuenta: crearNodo({ tagName: 'BUTTON' }),
+    botonCancelarEliminarCuenta: crearNodo({ tagName: 'BUTTON' }),
+    botonConfirmarEliminarCuenta: crearNodo({ tagName: 'BUTTON' }),
     formPassword: crearNodo({ tagName: 'FORM' }),
     botonCambiarPassword: crearNodo({ tagName: 'BUTTON' }),
     mensajePassword: crearNodo(),
@@ -1384,6 +1392,93 @@ await testAsync('error al eliminar grupo se muestra inline y conserva la fila', 
   );
   assert.equal(filas.length, 1);
   assert.ok(textosDe(filas[0]).includes('Equipo Azul'));
+});
+
+test('premium.html declara boton y modal para eliminar mi cuenta', () => {
+  const html = fs.readFileSync(
+    path.join(__dirname, '..', 'pages', 'premium.html'),
+    'utf8'
+  );
+  for (const fragmento of [
+    'id="botonEliminarMiCuenta"',
+    'id="estadoEliminarCuenta"',
+    'id="modalEliminarCuenta"',
+    'id="tituloModalEliminarCuenta"',
+    'id="mensajeModalEliminarCuenta"',
+    'id="botonCerrarModalEliminarCuenta"',
+    'id="botonCancelarEliminarCuenta"',
+    'id="botonConfirmarEliminarCuenta"',
+    'Eliminar mi cuenta',
+  ]) {
+    assert.ok(html.includes(fragmento), `falta ${fragmento}`);
+  }
+});
+
+await testAsync('Eliminar mi cuenta pide confirmacion, hace DELETE y cierra sesion', async () => {
+  let llamada = null;
+  const t = crearContexto({
+    fetch: async (url, init) => {
+      if (String(url) === 'http://back.test/api/users/me' && init.method === 'DELETE') {
+        llamada = { url, init };
+        return respuestaOk({ ok: true });
+      }
+      throw new Error(`URL inesperada: ${url}`);
+    },
+  });
+  t.window.location = { href: '' };
+  t.ctxTest.inicializarModalEliminarCuenta();
+
+  await t.nodos.botonEliminarMiCuenta.disparar('click');
+  assert.equal(
+    t.nodos.modalEliminarCuenta.classList.contains('hidden'),
+    false,
+    'el boton abre la confirmacion'
+  );
+  assert.ok(llamada === null, 'todavia no se hizo el DELETE');
+
+  await t.nodos.botonConfirmarEliminarCuenta.disparar('click');
+  assert.ok(llamada, 'se hizo el DELETE');
+  assert.equal(llamada.init.headers.Authorization, 'Bearer tok-plan');
+  assert.equal(t.nodos.modalEliminarCuenta.classList.contains('hidden'), true);
+  assert.equal(t.store.has('token'), false, 'limpia el token local');
+  assert.equal(t.window.location.href, 'iniciarSesion.html');
+});
+
+await testAsync('si eliminar mi cuenta falla muestra el error y no cierra sesion', async () => {
+  const errorBackend =
+    'Sos el único administrador de 1 grupo(s). Asigná otro administrador o borrá esos grupos antes de eliminar tu cuenta.';
+  const t = crearContexto({
+    fetch: async () => ({
+      ok: false,
+      status: 409,
+      json: async () => ({ error: errorBackend }),
+    }),
+  });
+  t.window.location = { href: '' };
+  t.ctxTest.inicializarModalEliminarCuenta();
+  await t.nodos.botonEliminarMiCuenta.disparar('click');
+  await t.nodos.botonConfirmarEliminarCuenta.disparar('click');
+
+  assert.equal(t.nodos.modalEliminarCuenta.classList.contains('hidden'), true);
+  assert.equal(t.nodos.estadoEliminarCuenta.textContent, errorBackend);
+  assert.equal(t.store.has('token'), true, 'no borra la sesion local');
+  assert.equal(t.window.location.href, '');
+});
+
+await testAsync('cancelar la eliminacion de cuenta cierra el modal sin llamar al backend', async () => {
+  let llamadas = 0;
+  const t = crearContexto({
+    fetch: async () => {
+      llamadas += 1;
+      return respuestaOk({ ok: true });
+    },
+  });
+  t.ctxTest.inicializarModalEliminarCuenta();
+  await t.nodos.botonEliminarMiCuenta.disparar('click');
+  await t.nodos.botonCancelarEliminarCuenta.disparar('click');
+
+  assert.equal(t.nodos.modalEliminarCuenta.classList.contains('hidden'), true);
+  assert.equal(llamadas, 0);
 });
 
 }
