@@ -7387,11 +7387,11 @@ button[type="submit"].boton-deshabilitado:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 14px;
   width: 100%;
   max-width: 414px;
   margin: 0 auto;
-  padding: 76px 24px 24px;
+  padding: 14px 24px 8px;
 }
 
 .perfil-pagina .caja1,
@@ -7412,18 +7412,18 @@ button[type="submit"].boton-deshabilitado:hover {
 
 .perfil-pagina .perfil-ilustracion {
   display: block;
-  width: 81px;
+  width: 68px;
   height: auto;
-  max-height: 84px;
+  max-height: 70px;
   object-fit: contain;
 }
 
 .perfil-pagina .saludoPerfil {
   margin: 0;
   color: #ffffff;
-  font-size: 48px;
+  font-size: 40px;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.1;
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -7435,7 +7435,7 @@ button[type="submit"].boton-deshabilitado:hover {
 .perfil-pagina .container-centra {
   display: block;
   width: 100%;
-  padding-bottom: 120px;
+  padding-bottom: 92px;
 }
 
 .perfil-pagina .container-desplegable {
@@ -7452,7 +7452,7 @@ button[type="submit"].boton-deshabilitado:hover {
   box-sizing: border-box;
   width: 100%;
   max-width: none;
-  height: 90px;
+  height: 66px;
   margin: 0;
   padding: 0;
   border-radius: 24px 24px 0 0;
@@ -7472,10 +7472,10 @@ button[type="submit"].boton-deshabilitado:hover {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 18px;
+  gap: 16px;
   height: 100%;
   margin: 0;
-  padding: 0 44px 0 40px;
+  padding: 0 36px 0 32px;
 }
 
 .perfil-pagina .container-desplegable > .perfil > .containerPerfil > img {
@@ -7508,6 +7508,17 @@ button[type="submit"].boton-deshabilitado:hover {
 
 .perfil-pagina .container-desplegable > .break {
   display: none;
+}
+
+@media (max-width: 360px) {
+  .perfil-pagina .container-desplegable > .perfil > .containerPerfil {
+    gap: 12px;
+    padding: 0 24px 0 20px;
+  }
+
+  .perfil-pagina .container-desplegable > .perfil > .containerPerfil > .opciones {
+    font-size: 20px;
+  }
 }
 
 /* Nav inferior compartida (Inicio, Mi perfil y Mi Cuenta) — Figma:

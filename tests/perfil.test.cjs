@@ -66,13 +66,13 @@ test('el menú se ve como paneles púrpura apilados con esquinas superiores de 2
   const panel = reglaCss('.perfil-pagina .container-desplegable > .perfil');
   assert.match(panel, /border-radius:\s*24px 24px 0 0;/);
   assert.match(panel, /background-color:\s*var\(--color-fondo2\);/);
-  assert.match(panel, /height:\s*90px;/);
+  assert.match(panel, /height:\s*66px;/);
   const texto = reglaCss(
     '.perfil-pagina .container-desplegable > .perfil > .containerPerfil > .opciones'
   );
   assert.match(texto, /font-size:\s*24px;/);
   const nombre = reglaCss('.perfil-pagina .saludoPerfil');
-  assert.match(nombre, /font-size:\s*48px;/);
+  assert.match(nombre, /font-size:\s*40px;/);
   assert.match(nombre, /font-weight:\s*700;/);
   const breaks = reglaCss('.perfil-pagina .container-desplegable > .break');
   assert.match(breaks, /display:\s*none;/);
