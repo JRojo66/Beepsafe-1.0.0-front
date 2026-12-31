@@ -573,14 +573,28 @@ mostrarControl.addEventListener("click", () => {
   }
 });
 
+let actividadEnviando = false;
+
 actividadForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const actividad = document.getElementById("nuevaActividad").value.trim();
+  if (actividadEnviando) return;
+  const actividad = document
+    .getElementById("nuevaActividad")
+    .value.replace(/\s+/g, " ")
+    .trim();
 
   if (!actividad) {
     errorDiv.textContent = "La actividad no puede estar vacía.";
     return;
   }
+
+  const botonAgregar =
+    typeof actividadForm.querySelector === "function"
+      ? actividadForm.querySelector('button[type="submit"]')
+      : null;
+  actividadEnviando = true;
+  if (botonAgregar) botonAgregar.disabled = true;
+  errorDiv.textContent = "";
 
   try {
     const res = await fetch(`${ROOT_URL}/api/activities`, {
@@ -606,6 +620,9 @@ actividadForm.addEventListener("submit", async (e) => {
     fetchUserActivities(prevState, prevScrollY);
   } catch (err) {
     showToast(`error al agregar la actividad ${err.message}`, "error");
+  } finally {
+    actividadEnviando = false;
+    if (botonAgregar) botonAgregar.disabled = false;
   }
 });
 
