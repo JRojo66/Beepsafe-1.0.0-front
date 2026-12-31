@@ -8,6 +8,7 @@
 - [ ] Limpieza de diagnósticos (`JS/errores.js`, `pages/diagnostico*.html`, `window.__diagInicio`) y borrar el tag `inicio-layout-estable`.
 - [ ] Resolver el tema del tamaño de la letra.
 - [ ] Tutorial.
+- [ ] Subí tu propio avatar.
 
 ## Después
 
