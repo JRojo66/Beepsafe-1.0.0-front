@@ -1,0 +1,667 @@
+const MARKETPLACE_MIN_ARS = 30000;
+const MARKETPLACE_MIN_USD = 20;
+
+const estadoMarketplace = () => document.getElementById("marketplaceEstado");
+const estadoPublicacion = () => document.getElementById("marketplaceEstadoPublicacion");
+
+let actividadesMarketplace = [];
+let actividadSeleccionada = "";
+let equipoSeleccionado = null;
+let publicacionesMarketplace = [];
+let actividadesFiltroAgregadas = new Set();
+
+function tokenMarketplace() {
+  try {
+    return localStorage.getItem("token") || "";
+  } catch (err) {
+    return "";
+  }
+}
+
+function mostrarEstadoMarketplace(texto, tipo = "") {
+  const nodo = estadoMarketplace();
+  if (!nodo) return;
+  nodo.textContent = texto || "";
+  nodo.classList.remove(
+    "marketplace-estado-ok",
+    "marketplace-estado-error",
+    "marketplace-estado-aviso"
+  );
+  if (tipo === "ok") nodo.classList.add("marketplace-estado-ok");
+  if (tipo === "error") nodo.classList.add("marketplace-estado-error");
+  if (tipo === "aviso") nodo.classList.add("marketplace-estado-aviso");
+}
+
+function mostrarEstadoPublicacion(texto, tipo = "") {
+  const nodo = estadoPublicacion();
+  if (!nodo) return;
+  nodo.textContent = texto || "";
+  nodo.classList.remove(
+    "marketplace-estado-ok",
+    "marketplace-estado-error",
+    "marketplace-estado-aviso"
+  );
+  if (tipo === "ok") nodo.classList.add("marketplace-estado-ok");
+  if (tipo === "error") nodo.classList.add("marketplace-estado-error");
+  if (tipo === "aviso") nodo.classList.add("marketplace-estado-aviso");
+}
+
+async function apiMarketplace(ruta, opciones = {}) {
+  const token = tokenMarketplace();
+  const headers = {
+    ...(opciones.headers || {}),
+    Authorization: `Bearer ${token}`,
+  };
+  const respuesta = await fetch(`${ROOT_URL}${ruta}`, {
+    ...opciones,
+    headers,
+  });
+  if (respuesta.status === 401) {
+    window.location.href = "iniciarSesion.html";
+    throw new Error("sesión expirada");
+  }
+  return respuesta;
+}
+
+function formatearPrecioMarketplace(precio, moneda) {
+  const numero = Number(precio) || 0;
+  const formateado = new Intl.NumberFormat("es-AR", {
+    maximumFractionDigits: 2,
+  }).format(numero);
+  return moneda === "USD" ? `US$${formateado}` : `$${formateado}`;
+}
+
+function etiquetaAlcance(alcance) {
+  if (alcance === "mis_grupos") return "Mis grupos";
+  if (alcance === "esta_actividad") return "Esta actividad";
+  return "Todo BeepSafe";
+}
+
+function crearVacioMarketplace(texto) {
+  const p = document.createElement("p");
+  p.className = "marketplace-vacio";
+  p.textContent = texto;
+  return p;
+}
+
+function crearFotoMarketplace(foto, alt) {
+  if (foto) {
+    const img = document.createElement("img");
+    img.className = "marketplace-foto";
+    img.src = foto;
+    img.alt = alt || "Foto del equipo";
+    img.loading = "lazy";
+    return img;
+  }
+  const placeholder = document.createElement("div");
+  placeholder.className = "marketplace-foto marketplace-foto-vacia";
+  placeholder.textContent = "Sin foto";
+  return placeholder;
+}
+
+function mostrarEquiposDeActividad() {
+  const contenedor = document.getElementById("marketplaceEquipos");
+  const detalle = document.getElementById("marketplaceEquiposDetalle");
+  const resumen = document.getElementById("marketplaceEquiposResumen");
+  const elegido = document.getElementById("marketplaceEquipoElegido");
+  if (!contenedor) return;
+
+  contenedor.innerHTML = "";
+  const actividad = actividadesMarketplace.find(
+    (item) => item.name === actividadSeleccionada
+  );
+  const equipos = Array.isArray(actividad?.equipment) ? actividad.equipment : [];
+
+  if (resumen) {
+    resumen.textContent =
+      equipos.length > 0 ? `Mis equipos (${equipos.length})` : "Mis equipos";
+  }
+  if (detalle) detalle.open = equipos.length > 0;
+
+  if (equipos.length === 0) {
+    contenedor.appendChild(
+      crearVacioMarketplace(
+        actividadSeleccionada
+          ? "Esta actividad no tiene equipos cargados."
+          : "Elegí una actividad para ver tus equipos."
+      )
+    );
+  } else {
+    for (const equipo of equipos) {
+      const label = document.createElement("label");
+      label.className = "marketplace-equipo-opcion";
+      if (equipoSeleccionado && equipoSeleccionado.name === equipo.name) {
+        label.classList.add("seleccionado");
+      }
+
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.className = "marketplace-equipo-check";
+      check.checked = Boolean(
+        equipoSeleccionado && equipoSeleccionado.name === equipo.name
+      );
+      check.addEventListener("change", () => {
+        equipoSeleccionado = check.checked ? equipo : null;
+        mostrarEquiposDeActividad();
+      });
+
+      const textos = document.createElement("span");
+      textos.className = "marketplace-equipo-textos";
+      const nombre = document.createElement("strong");
+      nombre.textContent = equipo.name || "Equipo";
+      const descripcion = document.createElement("span");
+      descripcion.className = "marketplace-equipo-descripcion";
+      descripcion.textContent = equipo.description || "Sin descripción";
+      textos.appendChild(nombre);
+      textos.appendChild(descripcion);
+
+      label.appendChild(check);
+      label.appendChild(crearFotoMarketplace(equipo.photo, equipo.name));
+      label.appendChild(textos);
+      contenedor.appendChild(label);
+    }
+  }
+
+  if (elegido) {
+    elegido.textContent = equipoSeleccionado
+      ? `Equipo seleccionado: ${equipoSeleccionado.name}.`
+      : "Elegí un equipo de la lista.";
+  }
+}
+
+function cargarActividadesMarketplace() {
+  const select = document.getElementById("marketplaceActividad");
+  if (!select) return;
+  select.innerHTML = "";
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Elegí una actividad";
+  select.appendChild(placeholder);
+
+  for (const actividad of actividadesMarketplace) {
+    const option = document.createElement("option");
+    option.value = actividad.name;
+    option.textContent = actividad.name;
+    select.appendChild(option);
+  }
+}
+
+async function cargarMisActividadesMarketplace() {
+  try {
+    const respuestaUsuario = await apiMarketplace("/api/users/me");
+    if (!respuestaUsuario.ok) return;
+    const usuario = await respuestaUsuario.json();
+    const email = usuario && usuario.email ? usuario.email : "";
+    if (!email) return;
+
+    const respuesta = await apiMarketplace(
+      `/api/activities/${encodeURIComponent(email)}`
+    );
+    if (!respuesta.ok) return;
+    const datos = await respuesta.json();
+    actividadesMarketplace = Array.isArray(datos) ? datos : [];
+    cargarActividadesMarketplace();
+    mostrarEquiposDeActividad();
+  } catch (err) {
+    console.error("[marketplace] no se pudieron cargar las actividades:", err);
+  }
+}
+
+function crearTarjetaPublicacion(pub) {
+  const card = document.createElement("article");
+  card.className = "marketplace-card";
+
+  const cabecera = document.createElement("div");
+  cabecera.className = "marketplace-card-cabecera";
+  cabecera.appendChild(crearFotoMarketplace(pub.equipoFoto, pub.equipo));
+
+  const datos = document.createElement("div");
+  datos.className = "marketplace-card-datos";
+  const titulo = document.createElement("h3");
+  titulo.className = "marketplace-card-titulo";
+  titulo.textContent = `${pub.actividad || "Actividad"} · ${pub.equipo || "Equipo"}`;
+  const precio = document.createElement("p");
+  precio.className = "marketplace-card-precio";
+  precio.textContent = formatearPrecioMarketplace(pub.precio, pub.moneda);
+  datos.appendChild(titulo);
+  datos.appendChild(precio);
+  cabecera.appendChild(datos);
+  card.appendChild(cabecera);
+
+  if (pub.descripcion) {
+    const descripcion = document.createElement("p");
+    descripcion.className = "marketplace-card-texto";
+    descripcion.textContent = pub.descripcion;
+    card.appendChild(descripcion);
+  }
+
+  if (pub.observaciones) {
+    const observaciones = document.createElement("p");
+    observaciones.className = "marketplace-card-observaciones";
+    observaciones.textContent = `Observaciones: ${pub.observaciones}`;
+    card.appendChild(observaciones);
+  }
+
+  const meta = document.createElement("p");
+  meta.className = "marketplace-card-meta";
+  meta.textContent = `Ubicación: ${pub.ubicacion || "Sin ubicación"} · Publicado en ${etiquetaAlcance(pub.alcance)}`;
+  card.appendChild(meta);
+
+  const vendedor = document.createElement("p");
+  vendedor.className = "marketplace-card-vendedor";
+  const nombreVendedor = pub.vendedorNombre || "BeepSafe";
+  const telefonoVendedor = pub.vendedorTelefono || "";
+  vendedor.textContent = `Vendedor: ${nombreVendedor}`;
+  if (telefonoVendedor) {
+    const enlace = document.createElement("a");
+    enlace.href = `tel:${telefonoVendedor.replace(/[^\d+]/g, "")}`;
+    enlace.textContent = ` · ${telefonoVendedor}`;
+    vendedor.appendChild(enlace);
+  }
+  card.appendChild(vendedor);
+
+  if (pub.esMia) {
+    const propia = document.createElement("p");
+    propia.className = "marketplace-propia";
+    propia.textContent = "Tu publicación";
+    card.appendChild(propia);
+  } else {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "marketplace-boton marketplace-boton-interes";
+    boton.textContent = pub.interesado ? "Ya te interesa" : "Me interesa";
+    boton.disabled = Boolean(pub.interesado);
+    boton.addEventListener("click", () => marcarInteresPublicacion(pub, boton));
+    card.appendChild(boton);
+  }
+
+  return card;
+}
+
+function renderizarPublicaciones(publicaciones) {
+  const lista = document.getElementById("listaMarketplace");
+  if (!lista) return;
+  lista.innerHTML = "";
+  if (!publicaciones.length) {
+    lista.appendChild(
+      crearVacioMarketplace("No hay equipos publicados con esos filtros.")
+    );
+    return;
+  }
+  for (const pub of publicaciones) {
+    lista.appendChild(crearTarjetaPublicacion(pub));
+  }
+}
+
+function cargarOpcionesActividadFiltro(publicaciones) {
+  const select = document.getElementById("filtroActividad");
+  if (!select) return;
+  for (const pub of publicaciones) {
+    const actividad = pub.actividad || "";
+    if (!actividad || actividadesFiltroAgregadas.has(actividad)) continue;
+    actividadesFiltroAgregadas.add(actividad);
+    const option = document.createElement("option");
+    option.value = actividad;
+    option.textContent = actividad;
+    select.appendChild(option);
+  }
+}
+
+async function cargarPublicacionesMarketplace() {
+  const params = new URLSearchParams();
+  const actividad = document.getElementById("filtroActividad")?.value || "";
+  const descripcion = document.getElementById("filtroDescripcion")?.value || "";
+  const precioDesde = document.getElementById("filtroPrecioDesde")?.value || "";
+  const precioHasta = document.getElementById("filtroPrecioHasta")?.value || "";
+  if (actividad) params.set("actividad", actividad);
+  if (descripcion.trim()) params.set("descripcion", descripcion.trim());
+  if (precioDesde) params.set("precioDesde", precioDesde);
+  if (precioHasta) params.set("precioHasta", precioHasta);
+
+  const query = params.toString();
+  try {
+    const respuesta = await apiMarketplace(
+      `/api/marketplace${query ? `?${query}` : ""}`
+    );
+    if (!respuesta.ok) {
+      mostrarEstadoMarketplace("No se pudieron cargar las publicaciones.", "error");
+      return;
+    }
+    const datos = await respuesta.json();
+    publicacionesMarketplace = Array.isArray(datos.publicaciones)
+      ? datos.publicaciones
+      : [];
+    if (!actividad) cargarOpcionesActividadFiltro(publicacionesMarketplace);
+    renderizarPublicaciones(publicacionesMarketplace);
+  } catch (err) {
+    console.error("[marketplace] error cargando publicaciones:", err);
+    mostrarEstadoMarketplace("No se pudieron cargar las publicaciones.", "error");
+  }
+}
+
+async function marcarInteresPublicacion(pub, boton) {
+  if (!pub || !pub.id) return;
+  if (boton) boton.disabled = true;
+  try {
+    const respuesta = await apiMarketplace(
+      `/api/marketplace/${encodeURIComponent(pub.id)}/interes`,
+      { method: "POST" }
+    );
+    let datos = null;
+    try {
+      datos = await respuesta.json();
+    } catch (err) {
+      datos = null;
+    }
+    if (!respuesta.ok) {
+      mostrarEstadoMarketplace(
+        (datos && datos.error) || "No se pudo registrar tu interés.",
+        "error"
+      );
+      if (boton) boton.disabled = false;
+      return;
+    }
+    pub.interesado = true;
+    if (boton) {
+      boton.textContent = "Ya te interesa";
+      boton.disabled = true;
+    }
+    mostrarEstadoMarketplace("Listo, el vendedor ya puede ver tu interés.", "ok");
+  } catch (err) {
+    console.error("[marketplace] error marcando interés:", err);
+    mostrarEstadoMarketplace("No se pudo registrar tu interés.", "error");
+    if (boton) boton.disabled = false;
+  }
+}
+
+function renderizarInteresados(interesados) {
+  const lista = document.getElementById("listaInteresados");
+  if (!lista) return;
+  lista.innerHTML = "";
+  if (!interesados.length) {
+    lista.appendChild(
+      crearVacioMarketplace("Todavía no tenés interesados en tus equipos.")
+    );
+    return;
+  }
+  for (const item of interesados) {
+    const card = document.createElement("article");
+    card.className = "marketplace-card marketplace-card-interesado";
+
+    const cabecera = document.createElement("div");
+    cabecera.className = "marketplace-card-cabecera";
+    cabecera.appendChild(crearFotoMarketplace(item.equipoFoto, item.equipo));
+    const datos = document.createElement("div");
+    datos.className = "marketplace-card-datos";
+    const nombre = document.createElement("h3");
+    nombre.className = "marketplace-card-titulo";
+    nombre.textContent = item.nombre || "Interesado";
+    const telefono = document.createElement("p");
+    telefono.className = "marketplace-card-precio";
+    telefono.textContent = item.telefono || "Sin teléfono";
+    datos.appendChild(nombre);
+    datos.appendChild(telefono);
+    cabecera.appendChild(datos);
+    card.appendChild(cabecera);
+
+    const descripcion = document.createElement("p");
+    descripcion.className = "marketplace-card-texto";
+    descripcion.textContent = item.descripcion || item.equipo || "Sin descripción";
+    card.appendChild(descripcion);
+
+    const meta = document.createElement("p");
+    meta.className = "marketplace-card-meta";
+    meta.textContent = `${item.actividad || "Actividad"} · ${formatearPrecioMarketplace(item.precio, item.moneda)}`;
+    card.appendChild(meta);
+    lista.appendChild(card);
+  }
+}
+
+async function cargarInteresadosMarketplace() {
+  try {
+    const respuesta = await apiMarketplace("/api/marketplace/mios");
+    if (!respuesta.ok) {
+      mostrarEstadoMarketplace("No se pudieron cargar los interesados.", "error");
+      return;
+    }
+    const datos = await respuesta.json();
+    renderizarInteresados(
+      Array.isArray(datos.interesados) ? datos.interesados : []
+    );
+  } catch (err) {
+    console.error("[marketplace] error cargando interesados:", err);
+    mostrarEstadoMarketplace("No se pudieron cargar los interesados.", "error");
+  }
+}
+
+function actualizarMapaMarketplace() {
+  const input = document.getElementById("marketplaceUbicacion");
+  const mapa = document.getElementById("marketplaceMapa");
+  const enlace = document.getElementById("marketplaceAbrirMapa");
+  const valor = input ? input.value.trim() : "";
+  const lugar = valor || "Argentina";
+  if (mapa) {
+    mapa.src = `https://www.google.com/maps?q=${encodeURIComponent(lugar)}&output=embed`;
+  }
+  if (enlace) {
+    enlace.href = valor
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(valor)}`
+      : "https://www.google.com/maps";
+  }
+}
+
+function actualizarAyudaPrecioMarketplace() {
+  const moneda = document.getElementById("marketplaceMoneda")?.value || "ARS";
+  const precio = document.getElementById("marketplacePrecio");
+  const ayuda = document.getElementById("marketplacePrecioAyuda");
+  const esUsd = moneda === "USD";
+  if (precio) {
+    precio.min = esUsd ? String(MARKETPLACE_MIN_USD) : String(MARKETPLACE_MIN_ARS);
+    precio.placeholder = esUsd ? String(MARKETPLACE_MIN_USD) : String(MARKETPLACE_MIN_ARS);
+  }
+  if (ayuda) {
+    ayuda.textContent = esUsd
+      ? "Mínimo US$20 (dólares)."
+      : "Mínimo $30.000 (pesos).";
+  }
+}
+
+function usarUbicacionActualMarketplace() {
+  const input = document.getElementById("marketplaceUbicacion");
+  if (!navigator.geolocation) {
+    mostrarEstadoPublicacion("Tu navegador no permite obtener la ubicación.", "aviso");
+    return;
+  }
+  mostrarEstadoPublicacion("Obteniendo tu ubicación...", "aviso");
+  navigator.geolocation.getCurrentPosition(
+    (posicion) => {
+      const lat = posicion.coords.latitude.toFixed(6);
+      const lng = posicion.coords.longitude.toFixed(6);
+      if (input) input.value = `${lat}, ${lng}`;
+      actualizarMapaMarketplace();
+      mostrarEstadoPublicacion("Ubicación actualizada.", "ok");
+    },
+    () => {
+      mostrarEstadoPublicacion(
+        "No se pudo obtener la ubicación. Escribila manualmente.",
+        "aviso"
+      );
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+  );
+}
+
+async function publicarEquipoMarketplace(evento) {
+  if (evento && typeof evento.preventDefault === "function") evento.preventDefault();
+  const actividad = document.getElementById("marketplaceActividad")?.value || "";
+  const moneda = document.getElementById("marketplaceMoneda")?.value || "ARS";
+  const precio = Number(document.getElementById("marketplacePrecio")?.value);
+  const observaciones =
+    document.getElementById("marketplaceObservaciones")?.value.trim() || "";
+  const ubicacion = document.getElementById("marketplaceUbicacion")?.value.trim() || "";
+  const alcance = document.getElementById("marketplaceAlcance")?.value || "todo_beepsafe";
+  const boton = document.getElementById("marketplacePublicar");
+
+  if (!actividad) {
+    mostrarEstadoPublicacion("Elegí una actividad.", "error");
+    return;
+  }
+  if (!equipoSeleccionado) {
+    mostrarEstadoPublicacion("Seleccioná un equipo de la lista.", "error");
+    return;
+  }
+  const minimo = moneda === "USD" ? MARKETPLACE_MIN_USD : MARKETPLACE_MIN_ARS;
+  if (!Number.isFinite(precio) || precio < minimo) {
+    mostrarEstadoPublicacion(
+      moneda === "USD"
+        ? "El precio mínimo en dólares es US$20."
+        : "El precio mínimo en pesos es $30.000.",
+      "error"
+    );
+    return;
+  }
+  if (observaciones.length > 300) {
+    mostrarEstadoPublicacion("Los comentarios no pueden superar los 300 caracteres.", "error");
+    return;
+  }
+
+  if (boton) boton.disabled = true;
+  try {
+    const respuesta = await apiMarketplace("/api/marketplace", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        actividad,
+        equipo: equipoSeleccionado.name,
+        moneda,
+        precio,
+        observaciones,
+        ubicacion,
+        alcance,
+      }),
+    });
+    let datos = null;
+    try {
+      datos = await respuesta.json();
+    } catch (err) {
+      datos = null;
+    }
+    if (!respuesta.ok) {
+      mostrarEstadoPublicacion(
+        (datos && (datos.error || datos.message)) || "No se pudo publicar el equipo.",
+        "error"
+      );
+      return;
+    }
+
+    mostrarEstadoPublicacion("Equipo publicado con éxito.", "ok");
+    equipoSeleccionado = null;
+    const observacionesInput = document.getElementById("marketplaceObservaciones");
+    const precioInput = document.getElementById("marketplacePrecio");
+    const ubicacionInput = document.getElementById("marketplaceUbicacion");
+    if (observacionesInput) observacionesInput.value = "";
+    if (precioInput) precioInput.value = "";
+    if (ubicacionInput) ubicacionInput.value = "";
+    actualizarContadorObservaciones();
+    actualizarMapaMarketplace();
+    mostrarEquiposDeActividad();
+    await cargarPublicacionesMarketplace();
+  } catch (err) {
+    console.error("[marketplace] error publicando:", err);
+    mostrarEstadoPublicacion("No se pudo publicar el equipo.", "error");
+  } finally {
+    if (boton) boton.disabled = false;
+  }
+}
+
+function actualizarContadorObservaciones() {
+  const textarea = document.getElementById("marketplaceObservaciones");
+  const contador = document.getElementById("marketplaceContadorObservaciones");
+  if (!textarea || !contador) return;
+  contador.textContent = `${textarea.value.length}/300`;
+}
+
+function seleccionarTabMarketplace(tab) {
+  const esCompro = tab !== "vendo";
+  const tabCompro = document.getElementById("tabCompro");
+  const tabVendo = document.getElementById("tabVendo");
+  const panelCompro = document.getElementById("panelCompro");
+  const panelVendo = document.getElementById("panelVendo");
+  if (tabCompro && tabVendo) {
+    tabCompro.classList.toggle("activo", esCompro);
+    tabVendo.classList.toggle("activo", !esCompro);
+    tabCompro.setAttribute("aria-selected", String(esCompro));
+    tabVendo.setAttribute("aria-selected", String(!esCompro));
+  }
+  if (panelCompro) panelCompro.hidden = !esCompro;
+  if (panelVendo) panelVendo.hidden = esCompro;
+  if (esCompro) cargarPublicacionesMarketplace();
+  else cargarInteresadosMarketplace();
+}
+
+function conectarMarketplace() {
+  const tabCompro = document.getElementById("tabCompro");
+  const tabVendo = document.getElementById("tabVendo");
+  if (tabCompro) tabCompro.addEventListener("click", () => seleccionarTabMarketplace("compro"));
+  if (tabVendo) tabVendo.addEventListener("click", () => seleccionarTabMarketplace("vendo"));
+
+  const filtros = document.getElementById("filtrosMarketplace");
+  if (filtros) {
+    filtros.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      cargarPublicacionesMarketplace();
+    });
+  }
+  const limpiar = document.getElementById("botonLimpiarFiltros");
+  if (limpiar) {
+    limpiar.addEventListener("click", () => {
+      const filtroActividad = document.getElementById("filtroActividad");
+      const filtroDescripcion = document.getElementById("filtroDescripcion");
+      const filtroDesde = document.getElementById("filtroPrecioDesde");
+      const filtroHasta = document.getElementById("filtroPrecioHasta");
+      if (filtroActividad) filtroActividad.value = "";
+      if (filtroDescripcion) filtroDescripcion.value = "";
+      if (filtroDesde) filtroDesde.value = "";
+      if (filtroHasta) filtroHasta.value = "";
+      cargarPublicacionesMarketplace();
+    });
+  }
+
+  const actividadSelect = document.getElementById("marketplaceActividad");
+  if (actividadSelect) {
+    actividadSelect.addEventListener("change", () => {
+      actividadSeleccionada = actividadSelect.value;
+      equipoSeleccionado = null;
+      mostrarEquiposDeActividad();
+    });
+  }
+
+  const moneda = document.getElementById("marketplaceMoneda");
+  if (moneda) moneda.addEventListener("change", actualizarAyudaPrecioMarketplace);
+
+  const observaciones = document.getElementById("marketplaceObservaciones");
+  if (observaciones) observaciones.addEventListener("input", actualizarContadorObservaciones);
+
+  const ubicacion = document.getElementById("marketplaceUbicacion");
+  if (ubicacion) {
+    ubicacion.addEventListener("input", actualizarMapaMarketplace);
+    ubicacion.addEventListener("change", actualizarMapaMarketplace);
+  }
+  const usarUbicacion = document.getElementById("marketplaceUsarUbicacion");
+  if (usarUbicacion) usarUbicacion.addEventListener("click", usarUbicacionActualMarketplace);
+
+  const formPublicar = document.getElementById("formPublicar");
+  if (formPublicar) formPublicar.addEventListener("submit", publicarEquipoMarketplace);
+
+  actualizarAyudaPrecioMarketplace();
+  actualizarContadorObservaciones();
+  actualizarMapaMarketplace();
+  seleccionarTabMarketplace("compro");
+  cargarMisActividadesMarketplace();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", conectarMarketplace);
+} else {
+  conectarMarketplace();
+}

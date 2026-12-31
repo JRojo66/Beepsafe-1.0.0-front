@@ -1,0 +1,119 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const html = fs.readFileSync(
+  path.join(__dirname, '..', 'pages', 'marketplace.html'),
+  'utf8'
+);
+const css = fs.readFileSync(
+  path.join(__dirname, '..', 'styles', 'styles.css'),
+  'utf8'
+);
+const js = fs.readFileSync(
+  path.join(__dirname, '..', 'JS', 'marketplace.js'),
+  'utf8'
+);
+
+const pruebas = [];
+function test(nombre, fn) {
+  pruebas.push([nombre, fn]);
+}
+
+test('marketplace.html declara las dos opciones Compro y Vendo', () => {
+  for (const fragmento of [
+    'id="tabCompro"',
+    'id="tabVendo"',
+    'id="panelCompro"',
+    'id="panelVendo"',
+    '>Compro<',
+    '>Vendo<',
+  ]) {
+    assert.ok(html.includes(fragmento), `falta ${fragmento}`);
+  }
+});
+
+test('Compro tiene filtros de actividad, descripcion y rango de precios', () => {
+  for (const id of [
+    'id="filtroActividad"',
+    'id="filtroDescripcion"',
+    'id="filtroPrecioDesde"',
+    'id="filtroPrecioHasta"',
+    'id="listaMarketplace"',
+  ]) {
+    assert.ok(html.includes(id), `falta ${id}`);
+  }
+});
+
+test('Vendo tiene interesados, publicacion, moneda, precio minimo, 300 chars, mapa y alcance', () => {
+  for (const fragmento of [
+    'id="listaInteresados"',
+    'id="formPublicar"',
+    'id="marketplaceActividad"',
+    'id="marketplaceEquipos"',
+    'id="marketplaceMoneda"',
+    'value="ARS" selected',
+    'value="USD"',
+    'id="marketplacePrecio"',
+    'min="30000"',
+    'id="marketplaceObservaciones"',
+    'maxlength="300"',
+    'id="marketplaceUbicacion"',
+    'id="marketplaceMapa"',
+    'https://www.google.com/maps',
+    'id="marketplaceAlcance"',
+    'value="mis_grupos"',
+    'value="esta_actividad"',
+    'value="todo_beepsafe"',
+    'id="marketplacePublicar"',
+  ]) {
+    assert.ok(html.includes(fragmento), `falta ${fragmento}`);
+  }
+  assert.ok(html.includes("frame-src https://www.google.com https://maps.google.com"));
+  assert.ok(html.includes("img-src 'self' https://res.cloudinary.com"));
+});
+
+test('marketplace.js publica, lista, filtra y registra interesados', () => {
+  for (const fragmento of [
+    '/api/marketplace',
+    '/api/marketplace/mios',
+    '/interes',
+    'MARKETPLACE_MIN_ARS = 30000',
+    'MARKETPLACE_MIN_USD = 20',
+    'actualizarMapaMarketplace',
+    'geolocation',
+    'publicarEquipoMarketplace',
+    'cargarPublicacionesMarketplace',
+    'cargarInteresadosMarketplace',
+  ]) {
+    assert.ok(js.includes(fragmento), `falta ${fragmento}`);
+  }
+});
+
+test('marketplace tiene estilos Figma y el perfil suma el menu antes de Mi Cuenta', () => {
+  assert.ok(css.includes('.configuracion.marketplace-pagina'));
+  assert.ok(css.includes('.marketplace-tab.activo'));
+  assert.ok(css.includes('.marketplace-map'));
+  const perfil = fs.readFileSync(
+    path.join(__dirname, '..', 'pages', 'perfil.html'),
+    'utf8'
+  );
+  const marketplace = perfil.indexOf('../pages/marketplace.html');
+  const miCuenta = perfil.indexOf('../pages/premium.html');
+  assert.ok(marketplace > -1 && miCuenta > marketplace, 'Marketplace va antes de Mi Cuenta');
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'imagenes', 'marketplace.svg')));
+});
+
+let pasados = 0;
+for (const [nombre, fn] of pruebas) {
+  try {
+    fn();
+    pasados += 1;
+    console.log(`  ok ${pasados} - ${nombre}`);
+  } catch (err) {
+    console.error(`  FAIL ${pasados + 1} - ${nombre}`);
+    console.error(`    ${err.message}`);
+    process.exitCode = 1;
+  }
+}
+console.log(`\n${pasados}/${pruebas.length} tests OK`);

@@ -53,9 +53,10 @@ test('el menú conserva los accesos y suma el de Mis equipos', () => {
     '../pages/misEquiposActividades.html',
     '../pages/historial.html',
     '../pages/actividadGrupos.html',
+    '../pages/marketplace.html',
     '../pages/premium.html',
   ]);
-  for (const texto of ['Mis contactos', 'Mis grupos', 'Mis mensajes', 'Mis equipos', 'Mi Historial', 'Actividad Grupos', 'Mi Cuenta']) {
+  for (const texto of ['Mis contactos', 'Mis grupos', 'Mis mensajes', 'Mis equipos', 'Mi Historial', 'Actividad Grupos', 'Marketplace', 'Mi Cuenta']) {
     assert.ok(html.includes(`<div class="opciones">${texto}</div>`), `falta ${texto}`);
   }
   assert.ok(html.includes('class="containerPerfil"'));
@@ -66,7 +67,7 @@ test('el menú se ve como paneles púrpura apilados con esquinas superiores de 2
   const panel = reglaCss('.perfil-pagina .container-desplegable > .perfil');
   assert.match(panel, /border-radius:\s*24px 24px 0 0;/);
   assert.match(panel, /background-color:\s*var\(--color-fondo2\);/);
-  assert.match(panel, /height:\s*66px;/);
+  assert.match(panel, /height:\s*58px;/);
   const texto = reglaCss(
     '.perfil-pagina .container-desplegable > .perfil > .containerPerfil > .opciones'
   );

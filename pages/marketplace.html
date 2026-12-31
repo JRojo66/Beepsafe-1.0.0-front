@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+      default-src 'self';
+      script-src 'self';
+      style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com;
+      font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com;
+      img-src 'self' https://res.cloudinary.com data:;
+      frame-src https://www.google.com https://maps.google.com;
+      connect-src 'self' http://localhost:8080 https://beepsafe-1-0-0-back.onrender.com https://beepsafe-10-0-back-production.up.railway.app;
+      object-src 'none';
+    "
+    />
+
+    <title>Marketplace · BeepSafe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles/styles.css?v=20261228c">
+</head>
+<body class="marketplace-body">
+    <div class="configuracion marketplace-pagina">
+        <header class="marketplace-cabecera">
+            <a href="../pages/perfil.html" class="marketplace-volver" aria-label="Volver a Mi perfil">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M19 12H5"></path>
+                    <path d="M11 18l-6-6 6-6"></path>
+                </svg>
+            </a>
+            <span class="marketplace-cabecera-icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="M3 9l1.5-5h15L21 9"></path>
+                    <path d="M4 9v11h16V9"></path>
+                    <path d="M9 20v-6h6v6"></path>
+                    <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"></path>
+                </svg>
+            </span>
+            <h1 class="marketplace-titulo">Marketplace</h1>
+        </header>
+        <p class="marketplace-bajada">Comprá y vendé equipos usados de la comunidad BeepSafe.</p>
+
+        <div class="marketplace-tabs" role="tablist" aria-label="Marketplace">
+            <button id="tabCompro" class="marketplace-tab activo" type="button" role="tab" aria-selected="true" aria-controls="panelCompro">Compro</button>
+            <button id="tabVendo" class="marketplace-tab" type="button" role="tab" aria-selected="false" aria-controls="panelVendo">Vendo</button>
+        </div>
+
+        <p id="marketplaceEstado" class="marketplace-estado" role="status" aria-live="polite"></p>
+
+        <section id="panelCompro" class="marketplace-panel" role="tabpanel" aria-labelledby="tabCompro">
+            <form id="filtrosMarketplace" class="marketplace-filtros">
+                <label class="marketplace-campo">
+                    Actividad
+                    <select id="filtroActividad">
+                        <option value="">Todas</option>
+                    </select>
+                </label>
+                <label class="marketplace-campo">
+                    Descripción
+                    <input id="filtroDescripcion" type="search" placeholder="Buscar por equipo, descripción u observación">
+                </label>
+                <div class="marketplace-filtros-precio">
+                    <label class="marketplace-campo">
+                        Precio desde (ARS)
+                        <input id="filtroPrecioDesde" type="number" min="0" inputmode="numeric" placeholder="0">
+                    </label>
+                    <label class="marketplace-campo">
+                        Precio hasta (ARS)
+                        <input id="filtroPrecioHasta" type="number" min="0" inputmode="numeric" placeholder="Sin límite">
+                    </label>
+                </div>
+                <div class="marketplace-filtros-acciones">
+                    <button id="botonFiltrarMarketplace" class="marketplace-boton" type="submit">Filtrar</button>
+                    <button id="botonLimpiarFiltros" class="marketplace-boton marketplace-boton-secundario" type="button">Limpiar</button>
+                </div>
+            </form>
+            <div id="listaMarketplace" class="marketplace-lista" aria-live="polite"></div>
+        </section>
+
+        <section id="panelVendo" class="marketplace-panel" role="tabpanel" aria-labelledby="tabVendo" hidden>
+            <section class="marketplace-bloque" aria-labelledby="tituloInteresados">
+                <h2 id="tituloInteresados" class="marketplace-subtitulo">Interesados en mis equipos</h2>
+                <div id="listaInteresados" class="marketplace-lista" aria-live="polite"></div>
+            </section>
+
+            <section class="marketplace-bloque" aria-labelledby="tituloPublicar">
+                <h2 id="tituloPublicar" class="marketplace-subtitulo">Publicar equipo</h2>
+                <form id="formPublicar" class="marketplace-form" novalidate>
+                    <label class="marketplace-campo">
+                        Actividad
+                        <select id="marketplaceActividad" required>
+                            <option value="">Elegí una actividad</option>
+                        </select>
+                    </label>
+
+                    <details id="marketplaceEquiposDetalle" class="marketplace-equipos-detalle">
+                        <summary id="marketplaceEquiposResumen">Mis equipos</summary>
+                        <div id="marketplaceEquipos" class="marketplace-equipos"></div>
+                    </details>
+                    <p id="marketplaceEquipoElegido" class="marketplace-ayuda">Elegí un equipo de la lista.</p>
+
+                    <div class="marketplace-fila">
+                        <label class="marketplace-campo marketplace-campo-moneda">
+                            Moneda
+                            <select id="marketplaceMoneda">
+                                <option value="ARS" selected>Pesos (ARS)</option>
+                                <option value="USD">Dólares (USD)</option>
+                            </select>
+                        </label>
+                        <label class="marketplace-campo marketplace-campo-precio">
+                            Precio
+                            <input id="marketplacePrecio" type="number" min="30000" step="1" inputmode="decimal" placeholder="30000" required>
+                        </label>
+                    </div>
+                    <p id="marketplacePrecioAyuda" class="marketplace-ayuda">Mínimo $30.000 (ARS) o US$20 (USD).</p>
+
+                    <label class="marketplace-campo">
+                        Comentarios
+                        <textarea id="marketplaceObservaciones" maxlength="300" rows="3" placeholder="Estado, detalles, qué incluye..."></textarea>
+                        <span id="marketplaceContadorObservaciones" class="marketplace-contador">0/300</span>
+                    </label>
+
+                    <label class="marketplace-campo">
+                        Ubicación (editable en Google Maps)
+                        <input id="marketplaceUbicacion" type="text" maxlength="200" placeholder="Dirección, localidad o coordenadas">
+                    </label>
+                    <div class="marketplace-mapa-acciones">
+                        <button id="marketplaceUsarUbicacion" class="marketplace-boton marketplace-boton-secundario" type="button">Usar mi ubicación</button>
+                        <a id="marketplaceAbrirMapa" class="marketplace-enlace-mapa" href="https://www.google.com/maps" target="_blank" rel="noopener">Abrir en Google Maps</a>
+                    </div>
+                    <iframe id="marketplaceMapa" class="marketplace-mapa" title="Mapa de la ubicación" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Argentina&amp;output=embed"></iframe>
+
+                    <label class="marketplace-campo">
+                        Publicar en
+                        <select id="marketplaceAlcance">
+                            <option value="mis_grupos">Mis grupos</option>
+                            <option value="esta_actividad">Esta actividad</option>
+                            <option value="todo_beepsafe" selected>Todo BeepSafe</option>
+                        </select>
+                    </label>
+
+                    <button id="marketplacePublicar" class="marketplace-boton" type="submit">Publicar</button>
+                    <p id="marketplaceEstadoPublicacion" class="marketplace-estado" role="status" aria-live="polite"></p>
+                </form>
+            </section>
+        </section>
+    </div>
+
+    <script src="../JS/config.js"></script>
+    <script src="../JS/marketplace.js?v=20261227a"></script>
+    <script src="../JS/sesionExpirada.js"></script>
+</body>
+</html>
