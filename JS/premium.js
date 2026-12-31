@@ -193,6 +193,7 @@ function renderizarPlanPremium(datos) {
       ["grupos", "Grupos", "1", "Ilimitados"],
       ["contactos", "Contactos", "3", "10"],
       ["mensajesMes", "Mensajes del mes", "30", "200"],
+      ["mensajesPruebaMes", "Mensajes de prueba", "1", "5"],
       ["fotos", "Fotos", "Sin fotos", "30"],
       ["historial", "Historial", "30 días", "Completo"],
     ];
