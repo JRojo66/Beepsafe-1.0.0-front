@@ -748,7 +748,7 @@ await testAsync('renderiza plan, límites y uso actuales', async () => {
 
   assert.equal(t.nodos.planActualPremium.textContent, 'Free');
   const filas = t.nodos.tablaLimitesPremium.hijos;
-  assert.equal(filas.length, 6);
+  assert.equal(filas.length, 7);
   assert.ok(textosDe(filas[0]).includes('Grupos'));
   assert.ok(textosDe(filas[0]).includes('1'));
   assert.ok(textosDe(filas[1]).includes('Contactos'));
@@ -763,6 +763,9 @@ await testAsync('renderiza plan, límites y uso actuales', async () => {
   assert.ok(textosDe(filas[4]).includes('Fotos'));
   assert.ok(textosDe(filas[5]).includes('Historial'));
   assert.ok(textosDe(filas[5]).includes('30 días'));
+  assert.ok(textosDe(filas[6]).includes('Marketplace'));
+  assert.ok(textosDe(filas[6]).includes('No'));
+  assert.ok(textosDe(filas[6]).includes('Sí'));
   assert.equal(
     t.fetchLog[0].url,
     'http://back.test/api/plan?token=tok-plan'
@@ -799,6 +802,8 @@ await testAsync('en Premium muestra Ilimitado y Completo', async () => {
   assert.ok(textosDe(filas[3]).includes('Mensajes de prueba'));
   assert.ok(textosDe(filas[3]).includes('5'));
   assert.ok(textosDe(filas[5]).includes('Completo'));
+  assert.ok(textosDe(filas[6]).includes('Marketplace'));
+  assert.ok(textosDe(filas[6]).includes('Sí'));
 });
 
 await testAsync('la sección admin aparece solo con esAdmin y lista pagos', async () => {

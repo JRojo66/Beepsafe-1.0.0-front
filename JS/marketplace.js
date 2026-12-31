@@ -4,6 +4,53 @@ const MARKETPLACE_MIN_USD = 20;
 const estadoMarketplace = () => document.getElementById("marketplaceEstado");
 const estadoPublicacion = () => document.getElementById("marketplaceEstadoPublicacion");
 
+function mostrarBloqueoMarketplace() {
+  const bloqueo = document.getElementById("marketplaceBloqueo");
+  const tabs = document.getElementById("marketplaceTabs");
+  const compro = document.getElementById("panelCompro");
+  const vendo = document.getElementById("panelVendo");
+  if (bloqueo) bloqueo.hidden = false;
+  if (tabs) tabs.hidden = true;
+  if (compro) compro.hidden = true;
+  if (vendo) vendo.hidden = true;
+  const estado = estadoMarketplace();
+  if (estado) estado.textContent = "";
+}
+
+async function verificarAccesoMarketplace() {
+  const token = tokenMarketplace();
+  if (!token) {
+    window.location.href = "iniciarSesion.html";
+    return false;
+  }
+  try {
+    const respuesta = await fetch(
+      `${ROOT_URL}/api/plan?token=${encodeURIComponent(token)}`,
+      {
+        method: "GET",
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
+    if (respuesta.status === 401) {
+      window.location.href = "iniciarSesion.html";
+      return false;
+    }
+    if (!respuesta.ok) return true;
+    const datos = await respuesta.json();
+    const esPremium =
+      datos &&
+      (datos.plan === "premium" ||
+        (datos.limites && datos.limites.marketplace === true));
+    if (!esPremium) {
+      mostrarBloqueoMarketplace();
+      return false;
+    }
+    return true;
+  } catch (err) {
+    return true;
+  }
+}
+
 let actividadesMarketplace = [];
 let actividadSeleccionada = "";
 let equipoSeleccionado = null;
@@ -59,6 +106,10 @@ async function apiMarketplace(ruta, opciones = {}) {
   if (respuesta.status === 401) {
     window.location.href = "iniciarSesion.html";
     throw new Error("sesión expirada");
+  }
+  if (respuesta.status === 403) {
+    mostrarBloqueoMarketplace();
+    throw new Error("solo premium");
   }
   return respuesta;
 }
@@ -656,8 +707,12 @@ function conectarMarketplace() {
   actualizarAyudaPrecioMarketplace();
   actualizarContadorObservaciones();
   actualizarMapaMarketplace();
-  seleccionarTabMarketplace("compro");
-  cargarMisActividadesMarketplace();
+  (async () => {
+    const habilitado = await verificarAccesoMarketplace();
+    if (!habilitado) return;
+    seleccionarTabMarketplace("compro");
+    cargarMisActividadesMarketplace();
+  })();
 }
 
 if (document.readyState === "loading") {

@@ -196,6 +196,7 @@ function renderizarPlanPremium(datos) {
       ["mensajesPruebaMes", "Mensajes de prueba", "1", "5"],
       ["fotos", "Fotos", "Sin fotos", "30"],
       ["historial", "Historial", "30 días", "Completo"],
+      ["marketplace", "Marketplace", "No", "Sí"],
     ];
     for (const [, etiqueta, limite, uso] of filas) {
       tabla.appendChild(

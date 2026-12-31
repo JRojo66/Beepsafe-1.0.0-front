@@ -94,6 +94,11 @@ test('marketplace tiene estilos Figma y el perfil suma el menu antes de Mi Cuent
   assert.ok(css.includes('.configuracion.marketplace-pagina'));
   assert.ok(css.includes('.marketplace-tab.activo'));
   assert.ok(css.includes('.marketplace-map'));
+  assert.ok(html.includes('id="marketplaceBloqueo"'));
+  assert.ok(html.includes('Marketplace está disponible solo para usuarios Premium'));
+  assert.ok(js.includes('verificarAccesoMarketplace'));
+  assert.ok(js.includes('SOLO_PREMIUM') || js.includes('mostrarBloqueoMarketplace'));
+  assert.ok(css.includes('.perfil-bloqueado'));
   const perfil = fs.readFileSync(
     path.join(__dirname, '..', 'pages', 'perfil.html'),
     'utf8'

@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../styles/styles.css?v=20261228c">
+    <link rel="stylesheet" href="../styles/styles.css?v=20261228d">
 </head>
 <body class="marketplace-body">
     <div class="configuracion marketplace-pagina">
@@ -45,7 +45,13 @@
         </header>
         <p class="marketplace-bajada">Comprá y vendé equipos usados de la comunidad BeepSafe.</p>
 
-        <div class="marketplace-tabs" role="tablist" aria-label="Marketplace">
+        <section id="marketplaceBloqueo" class="marketplace-bloqueo" hidden>
+            <h2 class="marketplace-subtitulo">Marketplace es Premium</h2>
+            <p class="marketplace-ayuda">Marketplace está disponible solo para usuarios Premium.</p>
+            <a href="../pages/premium.html" class="marketplace-boton">Pasar a Premium</a>
+        </section>
+
+        <div id="marketplaceTabs" class="marketplace-tabs" role="tablist" aria-label="Marketplace">
             <button id="tabCompro" class="marketplace-tab activo" type="button" role="tab" aria-selected="true" aria-controls="panelCompro">Compro</button>
             <button id="tabVendo" class="marketplace-tab" type="button" role="tab" aria-selected="false" aria-controls="panelVendo">Vendo</button>
         </div>
@@ -152,7 +158,7 @@
     </div>
 
     <script src="../JS/config.js"></script>
-    <script src="../JS/marketplace.js?v=20261227a"></script>
+    <script src="../JS/marketplace.js?v=20261227b"></script>
     <script src="../JS/sesionExpirada.js"></script>
 </body>
 </html>
