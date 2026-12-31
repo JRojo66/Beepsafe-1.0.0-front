@@ -816,6 +816,17 @@ test('imagenParaActividad: variantes femeninas nuevas (MTB, ciclismo, hiking)', 
     t.ctxTest.imagenParaActividad('Hiking', 'masculino'),
     'deportes/hiking_m.png'
   );
+  for (const nombre of ['Trekking', 'Treking', 'Senderismo']) {
+    assert.equal(
+      t.ctxTest.imagenParaActividad(nombre),
+      'deportes/hiking_m.png',
+      `${nombre} usa el icono de hiking`
+    );
+    assert.equal(
+      t.ctxTest.imagenParaActividad(nombre, 'femenino'),
+      'deportes/hiking_f.png'
+    );
+  }
 });
 
 test('imagenParaActividad: si falta la variante del sexo usa la otra', () => {
