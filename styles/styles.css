@@ -5721,6 +5721,20 @@ body[data-tipo="cancelacion"] .msj-configuracion .msj-titulo {
   text-align: left;
 }
 
+.premium-card-eliminar {
+  display: flex;
+  flex-direction: column;
+}
+
+.premium-card-eliminar > .premium-boton-eliminar {
+  align-self: flex-start;
+  margin: 18px 0 0;
+}
+
+.premium-card-eliminar > #estadoEliminarCuenta:empty {
+  display: none;
+}
+
 .premium-titulo {
   margin: 0 0 12px;
   color: var(--color-principal);
