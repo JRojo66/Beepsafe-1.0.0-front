@@ -58,6 +58,7 @@ const MAX_CONTACTOS_COMPARTIDOS = 3;
 const MAX_CONTACTOS_PRUEBA = 1;
 
 let planMensajes = null;
+let cuotaPruebaMensajes = null;
 
 const TEXTO_LIMITE_COMPARTIDOS = 'Máximo 3 contactos para los mensajes.';
 const TEXTO_LIMITE_PRUEBA = 'Máximo 1 contacto para el mensaje de prueba.';
@@ -504,12 +505,35 @@ async function enviarMensajeDePrueba() {
       headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ tipo: 'prueba' }),
     });
-    if (esSesionExpirada(respuesta)) {
-      console.error(`[mensajes] POST message-events sesión expirada: ${url} status=${respuesta.status}`);
-      marcarSesionExpirada(estado);
-      return { ok: false, sesionExpirada: true };
-    }
     if (!respuesta.ok) {
+      let datosError = null;
+      try {
+        datosError = await respuesta.json();
+      } catch (err) {
+        datosError = null;
+      }
+      if (
+        respuesta.status === 403 &&
+        datosError &&
+        datosError.codigo === 'CUOTA_PRUEBA'
+      ) {
+        const cuota = normalizarCuotaPrueba(datosError.mensajesPrueba);
+        if (cuota) {
+          cuotaPruebaMensajes = cuota;
+          actualizarCuotaPruebaVisual(cuota);
+        }
+        const textoError =
+          typeof datosError.error === 'string' && datosError.error.trim()
+            ? datosError.error.trim()
+            : 'Agotaste tus mensajes de prueba de este mes.';
+        marcarEstado(estado, textoError, 'aviso');
+        return { ok: false, cuotaAgotada: true };
+      }
+      if (esSesionExpirada(respuesta)) {
+        console.error(`[mensajes] POST message-events sesión expirada: ${url} status=${respuesta.status}`);
+        marcarSesionExpirada(estado);
+        return { ok: false, sesionExpirada: true };
+      }
       console.error(`[mensajes] POST message-events falló: ${url} status=${respuesta.status}`);
       marcarEstado(estado, 'No se pudo enviar el mensaje de prueba. Intentá de nuevo.', 'aviso');
       return { ok: false };
@@ -523,6 +547,13 @@ async function enviarMensajeDePrueba() {
       );
       marcarEstado(estado, 'No se pudo enviar el mensaje de prueba. Intentá de nuevo.', 'aviso');
       return { ok: false };
+    }
+    if (datos && datos.mensajesPrueba) {
+      const cuota = normalizarCuotaPrueba(datos.mensajesPrueba);
+      if (cuota) {
+        cuotaPruebaMensajes = cuota;
+        actualizarCuotaPruebaVisual(cuota);
+      }
     }
     const total = datos && Number.isFinite(datos.total) ? datos.total : 0;
     if (total === 0) {
@@ -764,6 +795,47 @@ function campoAsignacion(tipo) {
   return tipo === 'prueba' ? 'mensajePrueba' : 'mensajesCompartidos';
 }
 
+function normalizarCuotaPrueba(fuente) {
+  if (!fuente || typeof fuente !== 'object') return null;
+  const limite = Number(fuente.limite);
+  if (!Number.isFinite(limite) || limite < 0) return null;
+  const usados = Number(fuente.usados);
+  const usadosSeguros = Number.isFinite(usados) && usados >= 0 ? usados : 0;
+  return {
+    limite,
+    usados: usadosSeguros,
+    restantes: Math.max(0, limite - usadosSeguros),
+  };
+}
+
+function cuotaPruebaDesdePlan(plan) {
+  if (!plan || typeof plan !== 'object') return null;
+  const directa = normalizarCuotaPrueba(plan.mensajesPrueba);
+  if (directa) return directa;
+  const limite = Number(plan.limites && plan.limites.mensajesPruebaMes);
+  if (!Number.isFinite(limite) || limite < 0) return null;
+  const usados = Number(plan.uso && plan.uso.mensajesPruebaMes);
+  const usadosSeguros = Number.isFinite(usados) && usados >= 0 ? usados : 0;
+  return {
+    limite,
+    usados: usadosSeguros,
+    restantes: Math.max(0, limite - usadosSeguros),
+  };
+}
+
+function actualizarCuotaPruebaVisual(cuota) {
+  const nodo = document.getElementById('cuotaMensajePrueba');
+  if (!nodo) return;
+  if (!cuota) {
+    nodo.textContent = '';
+    nodo.classList.remove('msj-cuota-prueba-agotada');
+    return;
+  }
+  nodo.textContent = `Mensajes de prueba disponibles este mes: ${cuota.restantes} de ${cuota.limite}.`;
+  if (cuota.restantes <= 0) nodo.classList.add('msj-cuota-prueba-agotada');
+  else nodo.classList.remove('msj-cuota-prueba-agotada');
+}
+
 async function cargarPlanMensajes() {
   const token = leerToken();
   if (!token) return null;
@@ -787,6 +859,8 @@ async function cargarPlanMensajes() {
                 : {},
           }
         : null;
+    cuotaPruebaMensajes = cuotaPruebaDesdePlan(planMensajes);
+    if (cuotaPruebaMensajes) actualizarCuotaPruebaVisual(cuotaPruebaMensajes);
     return planMensajes;
   } catch (err) {
     return planMensajes;

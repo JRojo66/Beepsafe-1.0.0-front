@@ -186,6 +186,7 @@ function crearNodosBase() {
     mensajeFijoDespues: crearNodo({ tagName: 'P' }),
     botonGrabar: crearNodo({ tagName: 'BUTTON' }),
     botonEnviarPrueba: crearNodo({ tagName: 'BUTTON', textContent: 'Enviar prueba' }),
+    cuotaMensajePrueba: crearNodo({ tagName: 'P' }),
     estadoMensaje: crearNodo(),
     contadorMensaje: crearNodo({ textContent: '0/1000' }),
     seccionContactos: crearNodo(),
@@ -1738,6 +1739,120 @@ async function testsAsync() {
     );
     assert.ok(t.nodos.estadoMensaje.classList.contains('mensajes-estado-aviso'));
     assert.equal(t.nodos.botonEnviarPrueba.disabled, false, 'rehabilitado al terminar');
+  });
+
+  test('mensajeDePrueba.html declara la cuota de mensajes de prueba', () => {
+    const html = fs.readFileSync(
+      path.join(__dirname, '..', 'pages', 'mensajeDePrueba.html'),
+      'utf8'
+    );
+    assert.ok(html.includes('id="cuotaMensajePrueba"'));
+    assert.ok(html.includes('Mensaje de prueba'));
+  });
+
+  await testAsync('la pantalla de prueba muestra los mensajes de prueba disponibles del plan', async () => {
+    const token = crearToken({ email: 'ana@test.com' });
+    const t = crearContexto({
+      dataset: { tipo: 'prueba' },
+      store: new Map([['token', token]]),
+      plan: {
+        plan: 'premium',
+        limites: { contactos: 10, mensajesMes: 200, mensajesPruebaMes: 5 },
+        uso: { contactos: 0, mensajesMes: 0, mensajesPruebaMes: 2 },
+      },
+      fetch: async (url, init) => {
+        const metodo = (init && init.method) || 'GET';
+        if (url.endsWith('/api/message-templates') && metodo === 'GET') {
+          return respuestaOk({ mensajes: {} });
+        }
+        if (url.includes('/api/contacts') && metodo === 'GET') {
+          return respuestaOk({ contactos: [] });
+        }
+        throw new Error(`URL inesperada: ${url} ${metodo}`);
+      },
+    });
+
+    await t.ctxTest.inicializarEditorMensaje('prueba');
+    assert.equal(
+      t.nodos.cuotaMensajePrueba.textContent,
+      'Mensajes de prueba disponibles este mes: 3 de 5.'
+    );
+    assert.equal(
+      t.nodos.cuotaMensajePrueba.classList.contains('msj-cuota-prueba-agotada'),
+      false
+    );
+  });
+
+  await testAsync('Enviar prueba con cuota agotada muestra el error y actualiza la cuota a 0', async () => {
+    const token = crearToken({ email: 'ana@test.com' });
+    const t = crearContexto({
+      dataset: { tipo: 'prueba' },
+      store: new Map([['token', token]]),
+      plan: {
+        plan: 'free',
+        limites: { contactos: 3, mensajesPruebaMes: 1 },
+        uso: { mensajesPruebaMes: 1 },
+        mensajesPrueba: { limite: 1, usados: 1, restantes: 0 },
+      },
+      fetch: async (url, init) => {
+        const metodo = (init && init.method) || 'GET';
+        if (url.endsWith('/api/message-events') && metodo === 'POST') {
+          return {
+            ok: false,
+            status: 403,
+            json: async () => ({
+              error: 'Agotaste tus mensajes de prueba de este mes.',
+              codigo: 'CUOTA_PRUEBA',
+              mensajesPrueba: { limite: 1, usados: 1, restantes: 0 },
+            }),
+          };
+        }
+        throw new Error(`URL inesperada: ${url} ${metodo}`);
+      },
+    });
+
+    const resultado = await t.ctxTest.enviarMensajeDePrueba();
+    assert.deepEqual(plano(resultado), { ok: false, cuotaAgotada: true });
+    assert.equal(
+      t.nodos.estadoMensaje.textContent,
+      'Agotaste tus mensajes de prueba de este mes.'
+    );
+    assert.ok(t.nodos.estadoMensaje.classList.contains('mensajes-estado-aviso'));
+    assert.equal(
+      t.nodos.cuotaMensajePrueba.textContent,
+      'Mensajes de prueba disponibles este mes: 0 de 1.'
+    );
+    assert.ok(
+      t.nodos.cuotaMensajePrueba.classList.contains('msj-cuota-prueba-agotada')
+    );
+    assert.equal(t.nodos.botonEnviarPrueba.disabled, false);
+  });
+
+  await testAsync('después de enviar una prueba la cuota mostrada se actualiza con la del backend', async () => {
+    const token = crearToken({ email: 'ana@test.com' });
+    const t = crearContexto({
+      dataset: { tipo: 'prueba' },
+      store: new Map([['token', token]]),
+      fetch: async (url, init) => {
+        const metodo = (init && init.method) || 'GET';
+        if (url.endsWith('/api/message-events') && metodo === 'POST') {
+          return respuestaOk({
+            total: 1,
+            enviados: [{ telefono: '1', ok: true }],
+            mensajesPrueba: { limite: 5, usados: 3, restantes: 2 },
+          });
+        }
+        throw new Error(`URL inesperada: ${url} ${metodo}`);
+      },
+    });
+
+    const resultado = await t.ctxTest.enviarMensajeDePrueba();
+    assert.deepEqual(plano(resultado), { ok: true, total: 1 });
+    assert.equal(
+      t.nodos.cuotaMensajePrueba.textContent,
+      'Mensajes de prueba disponibles este mes: 2 de 5.'
+    );
+    assert.equal(t.nodos.estadoMensaje.textContent, 'Mensaje de prueba enviado a 1 contactos.');
   });
 
   await testAsync('Enviar prueba con todos los envíos fallidos muestra el error', async () => {

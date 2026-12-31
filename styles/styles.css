@@ -4707,6 +4707,23 @@ body[data-tipo="cancelacion"] .msj-configuracion .msj-titulo {
   line-height: 1.35;
 }
 
+.msj-cuota-prueba {
+  margin: 8px 0 0;
+  color: var(--msj-texto-suave);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.msj-cuota-prueba:empty {
+  display: none;
+}
+
+.msj-cuota-prueba.msj-cuota-prueba-agotada {
+  color: #ffd479;
+}
+
 .msj-enlace-contactos {
   display: inline;
   margin: 0;
