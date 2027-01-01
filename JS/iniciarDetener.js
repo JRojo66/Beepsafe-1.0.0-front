@@ -822,11 +822,40 @@ function manejarPasoTiempo(campo, delta) {
   actualizarVisualizacion();
 }
 
+function iconoAleatorioCompartido(sexo) {
+  try {
+    if (
+      typeof window !== "undefined" &&
+      window.iconoDeporteCompartido &&
+      typeof window.iconoDeporteCompartido.elegir === "function"
+    ) {
+      return window.iconoDeporteCompartido.elegir(sexo);
+    }
+  } catch (err) {
+    // si el helper compartido no está disponible, cae al genérico
+  }
+  return normalizarSexoIcono(sexo) === "f" ? ICONO_GENERICO_F : ICONO_GENERICO;
+}
+
+function guardarIconoActualCompartido(archivo) {
+  try {
+    localStorage.setItem("beepsafe_icono_actual", archivo);
+    if (emailSesion) {
+      localStorage.setItem(`beepsafe_icono_actual:${emailSesion}`, archivo);
+    }
+  } catch (err) {
+    // localStorage no disponible
+  }
+}
+
 function actualizarIconoActividad() {
   if (!iconoActividad) return;
-  const archivo = imagenParaActividad(valorActividad, sexoIconoPreferido);
+  const archivo = valorActividad
+    ? imagenParaActividad(valorActividad, sexoIconoPreferido)
+    : iconoAleatorioCompartido(sexoIconoPreferido);
   iconoActividad.src = `${RUTA_IMAGENES}${archivo}`;
   iconoActividad.alt = `Imagen de ${valorActividad || 'actividad'}`;
+  guardarIconoActualCompartido(archivo);
 }
 
 // Refresca tiempo visible y anillo según el estado del contador

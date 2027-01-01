@@ -11,6 +11,68 @@
 
 
 
+function normalizarSexoIconoPerfil(valor) {
+  const sexo = String(valor || '').trim().toLowerCase();
+  if (sexo === 'f' || sexo === 'femenino' || sexo === 'mujer') return 'f';
+  if (sexo === 'm' || sexo === 'masculino' || sexo === 'hombre') return 'm';
+  return '';
+}
+
+function leerSexoIconoPerfil(email) {
+  const bases = ['beepsafe_icono_sexo'];
+  if (email) bases.unshift(`beepsafe_icono_sexo:${email}`);
+  for (const clave of bases) {
+    try {
+      const valor = normalizarSexoIconoPerfil(localStorage.getItem(clave));
+      if (valor) return valor;
+    } catch (err) {
+      // localStorage no disponible
+    }
+  }
+  return '';
+}
+
+function leerIconoActualGuardado(email) {
+  const claves = ['beepsafe_icono_actual'];
+  if (email) claves.unshift(`beepsafe_icono_actual:${email}`);
+  for (const clave of claves) {
+    try {
+      const valor = localStorage.getItem(clave);
+      if (typeof valor === 'string' && /^deportes\/[a-z0-9_]+\.png$/i.test(valor)) {
+        return valor;
+      }
+    } catch (err) {
+      // localStorage no disponible
+    }
+  }
+  return '';
+}
+
+function actualizarIconoPerfil(data) {
+  const imagen = document.querySelector('.perfil-ilustracion');
+  if (!imagen) return;
+  const usuario = (data && data.userJWT) || {};
+  const email = usuario.email ? String(usuario.email) : '';
+  const sexo =
+    leerSexoIconoPerfil(email) ||
+    normalizarSexoIconoPerfil(usuario.iconoSexo || usuario.sexoIcono);
+  let ruta = leerIconoActualGuardado(email);
+  if (
+    ruta &&
+    sexo &&
+    window.iconoDeporteCompartido &&
+    typeof window.iconoDeporteCompartido.variante === 'function'
+  ) {
+    ruta = window.iconoDeporteCompartido.variante(ruta, sexo);
+  }
+  if (!ruta && window.iconoDeporteCompartido && typeof window.iconoDeporteCompartido.elegir === 'function') {
+    ruta = window.iconoDeporteCompartido.elegir(sexo);
+  }
+  if (!ruta) ruta = sexo === 'f' ? 'deportes/generico_f.png' : 'deportes/generico_m.png';
+  imagen.src = `../imagenes/${ruta}`;
+  imagen.alt = 'Icono de tu actividad';
+}
+
 // Verifica que esté logueado
 window.addEventListener('DOMContentLoaded', async () => {
     try {
@@ -33,6 +95,7 @@ window.addEventListener('DOMContentLoaded', async () => {
           : '';
         nombreElemento.textContent = nombre;
       }
+      actualizarIconoPerfil(data);
       try {
         const token = localStorage.getItem("token") || "";
         const respuestaPlan = await fetch(

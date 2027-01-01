@@ -36,10 +36,12 @@ function reglaCss(selector) {
 test('perfil.html usa la página scopeada y la cabecera Figma con ilustración', () => {
   assert.ok(html.includes('<body class="perfil-pagina">'));
   assert.ok(html.includes('class="perfil-ilustracion"'));
-  assert.ok(html.includes('src="../imagenes/IlustracionWindsurf.png"'));
+  assert.ok(html.includes('src="../imagenes/deportes/generico_m.png"'));
   assert.ok(html.includes('id="nombre" class="saludoPerfil"'));
   assert.ok(!html.includes('windsurf_fondo_azul.jpg'), 'no usa el JPG que ya no existe');
-  assert.ok(fs.existsSync(path.join(__dirname, '..', 'imagenes', 'IlustracionWindsurf.png')));
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'imagenes', 'deportes', 'generico_m.png')));
+  assert.ok(html.includes('JS/iconoAleatorio.js'), 'carga el helper compartido de icono');
+  assert.ok(html.indexOf('JS/iconoAleatorio.js') < html.indexOf('JS/perfil.js'));
 });
 
 test('el menú conserva los accesos y suma el de Mis equipos', () => {
@@ -132,6 +134,18 @@ test('perfil.js pinta el nombre con textContent y sin innerHTML', () => {
   assert.ok(js.includes('textContent'));
   assert.ok(!js.includes('innerHTML'));
   assert.ok(js.includes('toUpperCase()'));
+});
+
+test('perfil.js elige el icono guardado por Inicio y cae al aleatorio compartido', () => {
+  assert.ok(js.includes('actualizarIconoPerfil(data)'));
+  assert.ok(js.includes('beepsafe_icono_actual'));
+  assert.ok(js.includes('iconoDeporteCompartido.elegir'));
+  const inicio = fs.readFileSync(
+    path.join(__dirname, '..', 'pages', 'iniciarDetener.html'),
+    'utf8'
+  );
+  assert.ok(inicio.includes('JS/iconoAleatorio.js'));
+  assert.ok(inicio.indexOf('JS/iconoAleatorio.js') < inicio.indexOf('JS/iniciarDetener.js'));
 });
 
 console.log(`\n${pasados}/${total} tests OK`);
