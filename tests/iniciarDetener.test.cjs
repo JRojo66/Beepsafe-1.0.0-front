@@ -767,21 +767,21 @@ test('imagenParaActividad: variante por sexo con fallback a la que exista', () =
   assert.equal(t.ctxTest.normalizarSexoIcono(''), '');
 });
 
-test('imagenParaActividad: kite usa su icono nuevo; wingfoil y windfoil caen al generico', () => {
+test('imagenParaActividad: kite, wingfoil y windfoil usan sus iconos nuevos', () => {
   const t = crearContexto();
   assert.equal(t.ctxTest.imagenParaActividad('Kite'), 'deportes/kite_m.png');
   assert.equal(t.ctxTest.imagenParaActividad('Kite', 'femenino'), 'deportes/kite_f.png');
   assert.equal(t.ctxTest.imagenParaActividad('Kitesurf'), 'deportes/kite_m.png');
-  assert.equal(t.ctxTest.imagenParaActividad('Wingfoil'), t.ctxTest.ICONO_GENERICO);
+  assert.equal(t.ctxTest.imagenParaActividad('Wingfoil'), 'deportes/wingfoil_m.png');
   assert.equal(
     t.ctxTest.imagenParaActividad('Wing Foil', 'femenino'),
-    t.ctxTest.ICONO_GENERICO_F
+    'deportes/wingfoil_f.png'
   );
-  assert.equal(t.ctxTest.imagenParaActividad('wing', 'masculino'), t.ctxTest.ICONO_GENERICO);
-  assert.equal(t.ctxTest.imagenParaActividad('Windfoil'), t.ctxTest.ICONO_GENERICO);
+  assert.equal(t.ctxTest.imagenParaActividad('wing', 'masculino'), 'deportes/wingfoil_m.png');
+  assert.equal(t.ctxTest.imagenParaActividad('Windfoil'), 'deportes/windfoil_m.png');
   assert.equal(
     t.ctxTest.imagenParaActividad('Windfoil', 'femenino'),
-    t.ctxTest.ICONO_GENERICO_F
+    'deportes/windfoil_f.png'
   );
 });
 

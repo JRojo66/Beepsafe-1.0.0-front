@@ -98,6 +98,11 @@ const VALORES_AVISO_RESPALDO = {
 // haya; si el deporte no tiene ningún ícono se usa el genérico.
 const ICONOS_POR_DEPORTE = {
   windsurf: { m: 'deportes/windsurf_m.png', f: 'deportes/windsurf_f.png' },
+  windfoil: { m: 'deportes/windfoil_m.png', f: 'deportes/windfoil_f.png' },
+  wingfoil: { m: 'deportes/wingfoil_m.png', f: 'deportes/wingfoil_f.png' },
+  wing: { m: 'deportes/wingfoil_m.png', f: 'deportes/wingfoil_f.png' },
+  foil: { m: 'deportes/windfoil_m.png', f: 'deportes/windfoil_f.png' },
+  hydrofoil: { m: 'deportes/windfoil_m.png', f: 'deportes/windfoil_f.png' },
   kite: { m: 'deportes/kite_m.png', f: 'deportes/kite_f.png' },
   kitesurf: { m: 'deportes/kite_m.png', f: 'deportes/kite_f.png' },
   kiteboard: { m: 'deportes/kite_m.png', f: 'deportes/kite_f.png' },
