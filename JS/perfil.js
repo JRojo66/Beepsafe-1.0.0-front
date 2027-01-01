@@ -74,26 +74,34 @@ function actualizarIconoPerfil(data) {
 }
 
 function actualizarBadgeNoLeidosPerfil(cantidad) {
-  const badge = document.getElementById("perfilMarketplaceNoLeidos");
-  if (!badge) return;
   const total = Math.max(0, Number(cantidad) || 0);
-  if (total > 0) {
-    badge.textContent = String(total);
-    badge.hidden = false;
-    badge.setAttribute(
-      "aria-label",
-      `${total} ${total === 1 ? "mensaje sin leer" : "mensajes sin leer"} en Marketplace`
-    );
-  } else {
-    badge.textContent = "";
-    badge.hidden = true;
-    badge.removeAttribute("aria-label");
+  const badges = [
+    document.getElementById("perfilMarketplaceNoLeidos"),
+    document.getElementById("perfilNavNoLeidos"),
+  ].filter(Boolean);
+  for (const badge of badges) {
+    if (total > 0) {
+      badge.textContent = String(total);
+      badge.hidden = false;
+      badge.setAttribute(
+        "aria-label",
+        `${total} ${total === 1 ? "mensaje sin leer" : "mensajes sin leer"} en Marketplace`
+      );
+    } else {
+      badge.textContent = "";
+      badge.hidden = true;
+      badge.removeAttribute("aria-label");
+    }
   }
 }
 
 async function actualizarNoLeidosMarketplacePerfil() {
-  const badge = document.getElementById("perfilMarketplaceNoLeidos");
-  if (!badge) return;
+  if (
+    !document.getElementById("perfilMarketplaceNoLeidos") &&
+    !document.getElementById("perfilNavNoLeidos")
+  ) {
+    return;
+  }
   try {
     const token = localStorage.getItem("token") || "";
     const respuesta = await fetch(`${ROOT_URL}/api/marketplace/no-leidos`, {

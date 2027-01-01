@@ -145,6 +145,29 @@ test('perfil muestra el circulo rojo de mensajes sin leer de Marketplace', () =>
   assert.match(css, /\.badge-no-leidos\s*\{[^}]*background-color:\s*#e53935;/s);
 });
 
+test('el nav inferior muestra el circulo de no leidos en Mi perfil', () => {
+  const inicio = fs.readFileSync(
+    path.join(__dirname, '..', 'pages', 'iniciarDetener.html'),
+    'utf8'
+  );
+  const cuenta = fs.readFileSync(
+    path.join(__dirname, '..', 'pages', 'premium.html'),
+    'utf8'
+  );
+  for (const archivo of [inicio, html, cuenta]) {
+    assert.ok(archivo.includes('id="perfilNavNoLeidos"'));
+    assert.ok(archivo.includes('data-perfil-nav-no-leidos'));
+    assert.ok(archivo.includes('nav-badge-no-leidos'));
+  }
+  assert.ok(js.includes('perfilNavNoLeidos'));
+  for (const archivo of [inicio, cuenta]) {
+    assert.ok(archivo.includes('JS/noLeidosPerfilNav.js'));
+  }
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'JS', 'noLeidosPerfilNav.js')));
+  assert.ok(css.includes('.nav-icono-contenedor'));
+  assert.ok(css.includes('.nav-badge-no-leidos'));
+});
+
 test('perfil.js elige el icono guardado por Inicio y cae al aleatorio compartido', () => {
   assert.ok(js.includes('actualizarIconoPerfil(data)'));
   assert.ok(js.includes('beepsafe_icono_actual'));

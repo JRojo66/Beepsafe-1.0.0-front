@@ -21,7 +21,7 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="../styles/styles.css?v=20261228f">
+        <link rel="stylesheet" href="../styles/styles.css?v=20261228g">
     </head>
     <body class="inicio-pagina">
         <div class="logout">
@@ -145,10 +145,13 @@
                 </div>
                 <a href="../pages/perfil.html" class="enlaceDiv">
                     <div class="miPerfil">
-                        <svg class="nav-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <circle cx="12" cy="8" r="4"></circle>
-                            <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"></path>
-                        </svg>
+                        <span class="nav-icono-contenedor">
+                            <svg class="nav-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <circle cx="12" cy="8" r="4"></circle>
+                                <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"></path>
+                            </svg>
+                            <span id="perfilNavNoLeidos" class="badge-no-leidos nav-badge-no-leidos" data-perfil-nav-no-leidos hidden></span>
+                        </span>
                         <span class="botonPerfil">Mi perfil</span>
                     </div>
                 </a>
@@ -198,6 +201,7 @@
         </div>
 
     <script src="../JS/config.js"></script>
+    <script src="../JS/noLeidosPerfilNav.js?v=20261228a"></script>
     <script src="../JS/cerrarSesion.js"></script>
     <script src="../JS/iconoAleatorio.js?v=20261227a"></script>
     <script src="../JS/iniciarDetener.js?v=20261227t"></script>

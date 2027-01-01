@@ -19,7 +19,7 @@
 
     <title>Perfil</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../styles/styles.css?v=20261228f">
+    <link rel="stylesheet" href="../styles/styles.css?v=20261228g">
 </head>
 <body class="perfil-pagina">
     <div class="contenedor">
@@ -111,10 +111,13 @@
                         </div>
                     </a>
                     <div class="miPerfilb">
-                        <svg class="nav-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <circle cx="12" cy="8" r="4"></circle>
-                            <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"></path>
-                        </svg>
+                        <span class="nav-icono-contenedor">
+                            <svg class="nav-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <circle cx="12" cy="8" r="4"></circle>
+                                <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"></path>
+                            </svg>
+                            <span id="perfilNavNoLeidos" class="badge-no-leidos nav-badge-no-leidos" data-perfil-nav-no-leidos hidden></span>
+                        </span>
                         <a class="botonPerfilb" href="./perfil.html" aria-current="page">Mi perfil</a>
                     </div>
                 </div>
@@ -123,7 +126,7 @@
     </div>
     <script src="../JS/config.js"></script>
     <script src="../JS/iconoAleatorio.js?v=20261227a"></script>
-    <script src="../JS/perfil.js?v=20261227b"></script>
+    <script src="../JS/perfil.js?v=20261227c"></script>
     <script src="../JS/sesionExpirada.js"></script>
 </body>
 </html>
