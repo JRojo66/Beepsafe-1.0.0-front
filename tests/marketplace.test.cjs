@@ -84,6 +84,8 @@ test('Compro tiene dialogo con vendedor y Vendo eliminar publicacion con confirm
     assert.ok(html.includes(fragmento), `falta ${fragmento}`);
   }
   assert.ok(!html.includes('Vendedor: '), 'no se muestra el vendedor fijo en el HTML');
+  assert.ok(!js.includes('Me interesa'), 'no queda el boton Me interesa');
+  assert.ok(!js.includes('Ya te interesa'), 'no queda el boton Ya te interesa');
   for (const fragmento of [
     'Enviar un mensaje al vendedor',
     'Responder al vendedor',

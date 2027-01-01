@@ -308,14 +308,6 @@ function crearTarjetaPublicacion(pub) {
     propia.textContent = "Tu publicación";
     card.appendChild(propia);
   } else {
-    const boton = document.createElement("button");
-    boton.type = "button";
-    boton.className = "marketplace-boton marketplace-boton-interes";
-    boton.textContent = pub.interesado ? "Ya te interesa" : "Me interesa";
-    boton.disabled = Boolean(pub.interesado);
-    boton.addEventListener("click", () => marcarInteresPublicacion(pub, boton));
-    card.appendChild(boton);
-
     const mensajes =
       pub.miConversacion && Array.isArray(pub.miConversacion.mensajes)
         ? pub.miConversacion.mensajes
