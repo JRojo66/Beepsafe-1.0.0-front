@@ -9047,6 +9047,10 @@ body.auth-google {
 }
 
 .marketplace-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   flex: 1 1 50%;
   min-height: 42px;
   padding: 8px 14px;
@@ -9068,6 +9072,27 @@ body.auth-google {
 .marketplace-tab:focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 2px;
+}
+
+.badge-no-leidos {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background-color: #e53935;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.badge-no-leidos[hidden] {
+  display: none;
 }
 
 .marketplace-estado {

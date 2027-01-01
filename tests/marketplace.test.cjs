@@ -119,6 +119,24 @@ test('marketplace.js publica, lista, filtra y registra interesados', () => {
   }
 });
 
+test('marketplace muestra el circulo rojo de mensajes sin leer en Vendo', () => {
+  assert.ok(html.includes('id="tabVendoNoLeidos"'));
+  assert.ok(html.includes('class="badge-no-leidos"'));
+  assert.ok(html.includes('id="tabVendo"'));
+  assert.ok(css.includes('.badge-no-leidos'));
+  assert.match(css, /\.badge-no-leidos\s*\{[^}]*background-color:\s*#e53935;/s);
+  assert.match(css, /\.badge-no-leidos\[hidden\]\s*\{[^}]*display:\s*none;/s);
+  for (const fragmento of [
+    '/api/marketplace/no-leidos',
+    '/api/marketplace/leidos',
+    'marcarNoLeidosMarketplaceLeidos',
+    'actualizarBadgeNoLeidosMarketplace',
+    'tabVendoNoLeidos',
+  ]) {
+    assert.ok(js.includes(fragmento), `falta ${fragmento} en marketplace.js`);
+  }
+});
+
 test('marketplace tiene estilos Figma y el perfil suma el menu antes de Mi Cuenta', () => {
   assert.ok(css.includes('.configuracion.marketplace-pagina'));
   assert.ok(css.includes('.marketplace-tab.activo'));

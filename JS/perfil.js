@@ -73,6 +73,41 @@ function actualizarIconoPerfil(data) {
   imagen.alt = 'Icono de tu actividad';
 }
 
+function actualizarBadgeNoLeidosPerfil(cantidad) {
+  const badge = document.getElementById("perfilMarketplaceNoLeidos");
+  if (!badge) return;
+  const total = Math.max(0, Number(cantidad) || 0);
+  if (total > 0) {
+    badge.textContent = String(total);
+    badge.hidden = false;
+    badge.setAttribute(
+      "aria-label",
+      `${total} ${total === 1 ? "mensaje sin leer" : "mensajes sin leer"} en Marketplace`
+    );
+  } else {
+    badge.textContent = "";
+    badge.hidden = true;
+    badge.removeAttribute("aria-label");
+  }
+}
+
+async function actualizarNoLeidosMarketplacePerfil() {
+  const badge = document.getElementById("perfilMarketplaceNoLeidos");
+  if (!badge) return;
+  try {
+    const token = localStorage.getItem("token") || "";
+    const respuesta = await fetch(`${ROOT_URL}/api/marketplace/no-leidos`, {
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!respuesta.ok) return;
+    const datos = await respuesta.json();
+    actualizarBadgeNoLeidosPerfil(datos && datos.noLeidos);
+  } catch (err) {
+    // sin circulo si no se puede consultar
+  }
+}
+
 // Verifica que esté logueado
 window.addEventListener('DOMContentLoaded', async () => {
     try {
@@ -125,6 +160,9 @@ window.addEventListener('DOMContentLoaded', async () => {
               evento.preventDefault();
               window.location.href = "../pages/premium.html";
             });
+          }
+          if (esPremium) {
+            actualizarNoLeidosMarketplacePerfil();
           }
         }
       } catch (errPlan) {

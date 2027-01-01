@@ -57,6 +57,8 @@ let equipoSeleccionado = null;
 let publicacionesMarketplace = [];
 let actividadesFiltroAgregadas = new Set();
 let misPublicacionesMarketplace = [];
+let noLeidosMarketplace = 0;
+let noLeidosLeidosEnPagina = false;
 let publicacionPendienteEliminar = null;
 let pasoEliminarPublicacion = 1;
 let modalEliminarPublicacionInicializado = false;
@@ -95,6 +97,54 @@ function mostrarEstadoPublicacion(texto, tipo = "") {
   if (tipo === "ok") nodo.classList.add("marketplace-estado-ok");
   if (tipo === "error") nodo.classList.add("marketplace-estado-error");
   if (tipo === "aviso") nodo.classList.add("marketplace-estado-aviso");
+}
+
+function actualizarBadgeNoLeidosMarketplace() {
+  const badge = document.getElementById("tabVendoNoLeidos");
+  if (!badge) return;
+  const cantidad = Math.max(0, Number(noLeidosMarketplace) || 0);
+  if (cantidad > 0) {
+    badge.textContent = String(cantidad);
+    badge.hidden = false;
+    badge.setAttribute(
+      "aria-label",
+      `${cantidad} ${cantidad === 1 ? "mensaje sin leer" : "mensajes sin leer"} en tus publicaciones`
+    );
+  } else {
+    badge.textContent = "";
+    badge.hidden = true;
+    badge.removeAttribute("aria-label");
+  }
+}
+
+async function cargarNoLeidosMarketplace() {
+  if (noLeidosLeidosEnPagina) return;
+  try {
+    const respuesta = await apiMarketplace("/api/marketplace/no-leidos");
+    if (!respuesta.ok) return;
+    const datos = await respuesta.json();
+    if (noLeidosLeidosEnPagina) return;
+    noLeidosMarketplace = Math.max(0, Number(datos && datos.noLeidos) || 0);
+    actualizarBadgeNoLeidosMarketplace();
+  } catch (err) {
+    if (err && err.message === "solo premium") return;
+    console.error("[marketplace] error cargando mensajes sin leer:", err);
+  }
+}
+
+async function marcarNoLeidosMarketplaceLeidos() {
+  try {
+    const respuesta = await apiMarketplace("/api/marketplace/leidos", {
+      method: "POST",
+    });
+    if (!respuesta.ok) return;
+    noLeidosLeidosEnPagina = true;
+    noLeidosMarketplace = 0;
+    actualizarBadgeNoLeidosMarketplace();
+  } catch (err) {
+    if (err && err.message === "solo premium") return;
+    console.error("[marketplace] error marcando mensajes como leídos:", err);
+  }
 }
 
 async function apiMarketplace(ruta, opciones = {}) {
@@ -693,6 +743,7 @@ function crearTarjetaMiPublicacion(pub) {
               respuestaDatos.conversacion.mensajes) ||
             conv.mensajes ||
             [];
+          conv.noLeidosVendedor = 0;
           renderizarMisPublicaciones(misPublicacionesMarketplace);
           mostrarEstadoMarketplace("Respuesta enviada al comprador.", "ok");
         } catch (err) {
@@ -739,17 +790,19 @@ async function cargarInteresadosMarketplace() {
     const respuesta = await apiMarketplace("/api/marketplace/mios");
     if (!respuesta.ok) {
       mostrarEstadoMarketplace("No se pudieron cargar tus publicaciones.", "error");
-      return;
+      return false;
     }
     const datos = await respuesta.json();
     misPublicacionesMarketplace = Array.isArray(datos.publicaciones)
       ? datos.publicaciones
       : [];
     renderizarMisPublicaciones(misPublicacionesMarketplace);
+    return true;
   } catch (err) {
-    if (err && err.message === "solo premium") return;
+    if (err && err.message === "solo premium") return false;
     console.error("[marketplace] error cargando publicaciones propias:", err);
     mostrarEstadoMarketplace("No se pudieron cargar los interesados.", "error");
+    return false;
   }
 }
 
@@ -915,7 +968,12 @@ function seleccionarTabMarketplace(tab) {
   if (panelCompro) panelCompro.hidden = !esCompro;
   if (panelVendo) panelVendo.hidden = esCompro;
   if (esCompro) cargarPublicacionesMarketplace();
-  else cargarInteresadosMarketplace();
+  else {
+    cargarInteresadosMarketplace().then((cargado) => {
+      if (cargado) return marcarNoLeidosMarketplaceLeidos();
+      return null;
+    });
+  }
 }
 
 function conectarMarketplace() {
@@ -981,6 +1039,7 @@ function conectarMarketplace() {
     if (!habilitado) return;
     seleccionarTabMarketplace("compro");
     cargarMisActividadesMarketplace();
+    cargarNoLeidosMarketplace();
   })();
 }
 

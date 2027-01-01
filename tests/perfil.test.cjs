@@ -136,6 +136,15 @@ test('perfil.js pinta el nombre con textContent y sin innerHTML', () => {
   assert.ok(js.includes('toUpperCase()'));
 });
 
+test('perfil muestra el circulo rojo de mensajes sin leer de Marketplace', () => {
+  assert.ok(html.includes('id="perfilMarketplaceNoLeidos"'));
+  assert.ok(html.includes('class="badge-no-leidos"'));
+  assert.ok(js.includes('actualizarNoLeidosMarketplacePerfil'));
+  assert.ok(js.includes('/api/marketplace/no-leidos'));
+  assert.ok(css.includes('.badge-no-leidos'));
+  assert.match(css, /\.badge-no-leidos\s*\{[^}]*background-color:\s*#e53935;/s);
+});
+
 test('perfil.js elige el icono guardado por Inicio y cae al aleatorio compartido', () => {
   assert.ok(js.includes('actualizarIconoPerfil(data)'));
   assert.ok(js.includes('beepsafe_icono_actual'));
