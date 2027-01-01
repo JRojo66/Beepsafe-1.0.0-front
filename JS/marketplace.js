@@ -480,41 +480,6 @@ async function cargarPublicacionesMarketplace() {
   }
 }
 
-async function marcarInteresPublicacion(pub, boton) {
-  if (!pub || !pub.id) return;
-  if (boton) boton.disabled = true;
-  try {
-    const respuesta = await apiMarketplace(
-      `/api/marketplace/${encodeURIComponent(pub.id)}/interes`,
-      { method: "POST" }
-    );
-    let datos = null;
-    try {
-      datos = await respuesta.json();
-    } catch (err) {
-      datos = null;
-    }
-    if (!respuesta.ok) {
-      mostrarEstadoMarketplace(
-        (datos && datos.error) || "No se pudo registrar tu interés.",
-        "error"
-      );
-      if (boton) boton.disabled = false;
-      return;
-    }
-    pub.interesado = true;
-    if (boton) {
-      boton.textContent = "Ya te interesa";
-      boton.disabled = true;
-    }
-    mostrarEstadoMarketplace("Listo, el vendedor ya puede ver tu interés.", "ok");
-  } catch (err) {
-    console.error("[marketplace] error marcando interés:", err);
-    mostrarEstadoMarketplace("No se pudo registrar tu interés.", "error");
-    if (boton) boton.disabled = false;
-  }
-}
-
 function renderizarInteresados(interesados) {
   const lista = document.getElementById("listaInteresados");
   if (!lista) return;
