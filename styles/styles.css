@@ -9804,6 +9804,44 @@ body.auth-google {
   color: #ffffff;
 }
 
+.landing-legal {
+  box-sizing: border-box;
+  max-width: 360px;
+  margin: 18px auto 0;
+  padding: 0 16px 24px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.landing-legal a {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  color: var(--color-principal);
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.landing-legal a:hover,
+.landing-legal a:focus-visible {
+  color: #ffffff;
+  outline: none;
+}
+
+.landing-descripcion {
+  box-sizing: border-box;
+  max-width: 340px;
+  margin: 0 auto 18px;
+  padding: 0 16px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: center;
+}
+
 /* ================================================================
    Vista móvil en PC: las pantallas de la app mantienen el ancho y
    las proporciones del celular (414px centrados) salvo las páginas
