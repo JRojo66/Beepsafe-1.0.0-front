@@ -105,7 +105,7 @@ test('marketplace.js publica, lista, filtra y registra interesados', () => {
   for (const fragmento of [
     '/api/marketplace',
     '/api/marketplace/mios',
-    '/interes',
+    '/mensajes',
     'MARKETPLACE_MIN_ARS = 30000',
     'MARKETPLACE_MIN_USD = 20',
     'actualizarMapaMarketplace',
