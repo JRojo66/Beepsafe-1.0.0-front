@@ -23,7 +23,10 @@ function test(nombre, fn) {
 test('CSS define el caparazón móvil de 414px para PC', () => {
   assert.match(css, /@media \(min-width: 901px\)\s*\{/);
   assert.match(css, /body:not\(\.vista-pc-completa\)\s*\{[^}]*max-width:\s*414px;/s);
+  assert.match(css, /body:not\(\.vista-pc-completa\)\s*\{[^}]*height:\s*min\(100dvh,\s*844px\);/s);
+  assert.match(css, /body:not\(\.vista-pc-completa\)\s*\{[^}]*overflow-y:\s*auto;/s);
   assert.match(css, /body:not\(\.vista-pc-completa\) \.contenedor-padre2,\s*body:not\(\.vista-pc-completa\) \.contenedor-padre3\s*\{[^}]*width:\s*calc\(414px - 48px\);/s);
+  assert.match(css, /body:not\(\.vista-pc-completa\) \.contenedor-padre2,\s*body:not\(\.vista-pc-completa\) \.contenedor-padre3\s*\{[^}]*bottom:\s*max\(24px,\s*calc\(100dvh - 844px \+ 24px\)\);/s);
   assert.match(css, /body:not\(\.vista-pc-completa\) \.logo\s*\{[^}]*width:\s*32%;/s);
 });
 

@@ -9817,15 +9817,24 @@ body.auth-google {
 
   body:not(.vista-pc-completa) {
     box-sizing: border-box;
+    width: 414px;
     max-width: 414px;
-    margin-left: auto;
-    margin-right: auto;
+    height: min(100dvh, 844px);
+    min-height: 0;
+    margin: 0 auto;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   body:not(.vista-pc-completa) .contenedor-padre2,
   body:not(.vista-pc-completa) .contenedor-padre3 {
     width: calc(414px - 48px);
     max-width: calc(414px - 48px);
+    bottom: max(24px, calc(100dvh - 844px + 24px));
+  }
+
+  body:not(.vista-pc-completa) #toast-container {
+    bottom: max(20px, calc(100dvh - 844px + 20px));
   }
 
   body:not(.vista-pc-completa) .logo {
