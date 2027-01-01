@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../styles/styles.css?v=20261228d">
+    <link rel="stylesheet" href="../styles/styles.css?v=20261228e">
 </head>
 <body class="marketplace-body">
     <div class="configuracion marketplace-pagina">
@@ -89,6 +89,11 @@
         </section>
 
         <section id="panelVendo" class="marketplace-panel" role="tabpanel" aria-labelledby="tabVendo" hidden>
+            <section class="marketplace-bloque" aria-labelledby="tituloMisPublicaciones">
+                <h2 id="tituloMisPublicaciones" class="marketplace-subtitulo">Mis publicaciones</h2>
+                <div id="listaMisPublicaciones" class="marketplace-lista" aria-live="polite"></div>
+            </section>
+
             <section class="marketplace-bloque" aria-labelledby="tituloInteresados">
                 <h2 id="tituloInteresados" class="marketplace-subtitulo">Interesados en mis equipos</h2>
                 <div id="listaInteresados" class="marketplace-lista" aria-live="polite"></div>
@@ -157,8 +162,22 @@
         </section>
     </div>
 
+    <div id="modalEliminarPublicacion" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tituloModalEliminarPublicacion">
+        <div class="modal-content modal-confirmacion">
+            <button id="botonCerrarModalEliminarPublicacion" class="modal-cerrar" type="button" aria-label="Cerrar">&times;</button>
+            <h2 id="tituloModalEliminarPublicacion" class="modal-titulo">Eliminar publicación</h2>
+            <p id="mensajeModalEliminarPublicacion" class="modal-texto"></p>
+            <div class="modal-buttons">
+                <button id="botonCancelarEliminarPublicacion" class="modal-btn cancelar" type="button">Cancelar</button>
+                <button id="botonConfirmarEliminarPublicacion" class="modal-btn confirmar" type="button">Continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
     <script src="../JS/config.js"></script>
-    <script src="../JS/marketplace.js?v=20261227b"></script>
+    <script src="../JS/marketplace.js?v=20261227c"></script>
     <script src="../JS/sesionExpirada.js"></script>
 </body>
 </html>

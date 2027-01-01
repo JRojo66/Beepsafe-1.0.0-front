@@ -56,6 +56,10 @@ let actividadSeleccionada = "";
 let equipoSeleccionado = null;
 let publicacionesMarketplace = [];
 let actividadesFiltroAgregadas = new Set();
+let misPublicacionesMarketplace = [];
+let publicacionPendienteEliminar = null;
+let pasoEliminarPublicacion = 1;
+let modalEliminarPublicacionInicializado = false;
 
 function tokenMarketplace() {
   try {
@@ -298,19 +302,6 @@ function crearTarjetaPublicacion(pub) {
   meta.textContent = `Ubicación: ${pub.ubicacion || "Sin ubicación"} · Publicado en ${etiquetaAlcance(pub.alcance)}`;
   card.appendChild(meta);
 
-  const vendedor = document.createElement("p");
-  vendedor.className = "marketplace-card-vendedor";
-  const nombreVendedor = pub.vendedorNombre || "BeepSafe";
-  const telefonoVendedor = pub.vendedorTelefono || "";
-  vendedor.textContent = `Vendedor: ${nombreVendedor}`;
-  if (telefonoVendedor) {
-    const enlace = document.createElement("a");
-    enlace.href = `tel:${telefonoVendedor.replace(/[^\d+]/g, "")}`;
-    enlace.textContent = ` · ${telefonoVendedor}`;
-    vendedor.appendChild(enlace);
-  }
-  card.appendChild(vendedor);
-
   if (pub.esMia) {
     const propia = document.createElement("p");
     propia.className = "marketplace-propia";
@@ -324,9 +315,115 @@ function crearTarjetaPublicacion(pub) {
     boton.disabled = Boolean(pub.interesado);
     boton.addEventListener("click", () => marcarInteresPublicacion(pub, boton));
     card.appendChild(boton);
+
+    const mensajes =
+      pub.miConversacion && Array.isArray(pub.miConversacion.mensajes)
+        ? pub.miConversacion.mensajes
+        : [];
+    if (mensajes.length > 0) {
+      card.appendChild(crearHiloMensajes(mensajes, false));
+    }
+    card.appendChild(crearFormularioMensajeComprador(pub, mensajes.length > 0));
   }
 
   return card;
+}
+
+function crearHiloMensajes(mensajes, esVendedor) {
+  const hilo = document.createElement("div");
+  hilo.className = "marketplace-hilo";
+  for (const item of mensajes) {
+    const mensaje = document.createElement("div");
+    const deVendedor = item.autor === "vendedor";
+    mensaje.className = `marketplace-mensaje ${
+      deVendedor ? "marketplace-mensaje-vendedor" : "marketplace-mensaje-comprador"
+    }`;
+    const autor = document.createElement("span");
+    autor.className = "marketplace-mensaje-autor";
+    const esPropio = esVendedor ? deVendedor : !deVendedor;
+    autor.textContent = esPropio
+      ? "Vos"
+      : deVendedor
+        ? "Vendedor"
+        : "Comprador";
+    const texto = document.createElement("span");
+    texto.className = "marketplace-mensaje-texto";
+    texto.textContent = item.texto || "";
+    mensaje.appendChild(autor);
+    mensaje.appendChild(texto);
+    hilo.appendChild(mensaje);
+  }
+  return hilo;
+}
+
+function crearFormularioMensajeComprador(pub, hayMensajes) {
+  const form = document.createElement("form");
+  form.className = "marketplace-form-mensaje";
+  const textarea = document.createElement("textarea");
+  textarea.className = "marketplace-mensaje-input";
+  textarea.rows = 2;
+  textarea.maxLength = 500;
+  textarea.placeholder = "Escribí un mensaje al vendedor...";
+  textarea.setAttribute("aria-label", "Mensaje para el vendedor");
+  const boton = document.createElement("button");
+  boton.type = "submit";
+  boton.className = "marketplace-boton marketplace-boton-mensaje";
+  boton.textContent = hayMensajes
+    ? "Responder al vendedor"
+    : "Enviar un mensaje al vendedor";
+  const error = document.createElement("p");
+  error.className = "marketplace-error";
+  form.appendChild(textarea);
+  form.appendChild(boton);
+  form.appendChild(error);
+
+  form.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    const texto = textarea.value.trim();
+    error.textContent = "";
+    if (!texto) {
+      error.textContent = "Escribí un mensaje.";
+      return;
+    }
+    if (texto.length > 500) {
+      error.textContent = "El mensaje no puede superar los 500 caracteres.";
+      return;
+    }
+    boton.disabled = true;
+    try {
+      const respuesta = await apiMarketplace(
+        `/api/marketplace/${encodeURIComponent(pub.id)}/mensajes`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ texto }),
+        }
+      );
+      let datos = null;
+      try {
+        datos = await respuesta.json();
+      } catch (err) {
+        datos = null;
+      }
+      if (!respuesta.ok) {
+        error.textContent =
+          (datos && (datos.error || datos.message)) ||
+          "No se pudo enviar el mensaje.";
+        return;
+      }
+      pub.miConversacion =
+        (datos && datos.miConversacion) || { mensajes: [] };
+      renderizarPublicaciones(publicacionesMarketplace);
+      mostrarEstadoMarketplace("Mensaje enviado al vendedor.", "ok");
+    } catch (err) {
+      if (err && err.message === "solo premium") return;
+      console.error("[marketplace] error enviando mensaje:", err);
+      error.textContent = "No se pudo enviar el mensaje.";
+    } finally {
+      boton.disabled = false;
+    }
+  });
+  return form;
 }
 
 function renderizarPublicaciones(publicaciones) {
@@ -385,6 +482,7 @@ async function cargarPublicacionesMarketplace() {
     if (!actividad) cargarOpcionesActividadFiltro(publicacionesMarketplace);
     renderizarPublicaciones(publicacionesMarketplace);
   } catch (err) {
+    if (err && err.message === "solo premium") return;
     console.error("[marketplace] error cargando publicaciones:", err);
     mostrarEstadoMarketplace("No se pudieron cargar las publicaciones.", "error");
   }
@@ -468,6 +566,260 @@ function renderizarInteresados(interesados) {
   }
 }
 
+function inicializarModalEliminarPublicacion() {
+  if (modalEliminarPublicacionInicializado) return;
+  const modal = document.getElementById("modalEliminarPublicacion");
+  if (!modal) return;
+  modalEliminarPublicacionInicializado = true;
+  const cerrar = document.getElementById("botonCerrarModalEliminarPublicacion");
+  const cancelar = document.getElementById("botonCancelarEliminarPublicacion");
+  const confirmar = document.getElementById("botonConfirmarEliminarPublicacion");
+  if (cerrar) cerrar.addEventListener("click", cerrarModalEliminarPublicacion);
+  if (cancelar) cancelar.addEventListener("click", cerrarModalEliminarPublicacion);
+  if (confirmar) confirmar.addEventListener("click", confirmarEliminarPublicacion);
+  modal.addEventListener("click", (evento) => {
+    if (evento && evento.target === modal) cerrarModalEliminarPublicacion();
+  });
+  document.addEventListener("keydown", (evento) => {
+    if (
+      evento &&
+      evento.key === "Escape" &&
+      !modal.classList.contains("hidden")
+    ) {
+      cerrarModalEliminarPublicacion();
+    }
+  });
+}
+
+function abrirModalEliminarPublicacion(pub) {
+  const modal = document.getElementById("modalEliminarPublicacion");
+  if (!modal || !pub) return;
+  publicacionPendienteEliminar = pub;
+  pasoEliminarPublicacion = 1;
+  const titulo = document.getElementById("tituloModalEliminarPublicacion");
+  const mensaje = document.getElementById("mensajeModalEliminarPublicacion");
+  const confirmar = document.getElementById("botonConfirmarEliminarPublicacion");
+  if (titulo) titulo.textContent = "Eliminar publicación";
+  if (mensaje) {
+    mensaje.textContent = `¿Eliminar la publicación de ${pub.equipo || "este equipo"}? Se borrarán también los mensajes con los compradores.`;
+  }
+  if (confirmar) {
+    confirmar.disabled = false;
+    confirmar.textContent = "Continuar";
+  }
+  modal.classList.remove("hidden");
+  if (confirmar && typeof confirmar.focus === "function") confirmar.focus();
+}
+
+function cerrarModalEliminarPublicacion() {
+  publicacionPendienteEliminar = null;
+  pasoEliminarPublicacion = 1;
+  const modal = document.getElementById("modalEliminarPublicacion");
+  const confirmar = document.getElementById("botonConfirmarEliminarPublicacion");
+  if (confirmar) {
+    confirmar.disabled = false;
+    confirmar.textContent = "Continuar";
+  }
+  if (modal) modal.classList.add("hidden");
+}
+
+async function confirmarEliminarPublicacion() {
+  const pub = publicacionPendienteEliminar;
+  if (!pub || !pub.id) {
+    cerrarModalEliminarPublicacion();
+    return;
+  }
+  if (pasoEliminarPublicacion === 1) {
+    pasoEliminarPublicacion = 2;
+    const titulo = document.getElementById("tituloModalEliminarPublicacion");
+    const mensaje = document.getElementById("mensajeModalEliminarPublicacion");
+    const confirmar = document.getElementById("botonConfirmarEliminarPublicacion");
+    if (titulo) titulo.textContent = "¿Confirmás eliminar la publicación?";
+    if (mensaje) {
+      mensaje.textContent =
+        "Esta acción no se puede deshacer y también se borrarán los mensajes con los compradores.";
+    }
+    if (confirmar) confirmar.textContent = "Eliminar definitivamente";
+    return;
+  }
+
+  const confirmar = document.getElementById("botonConfirmarEliminarPublicacion");
+  const mensaje = document.getElementById("mensajeModalEliminarPublicacion");
+  if (confirmar) confirmar.disabled = true;
+  try {
+    const respuesta = await apiMarketplace(
+      `/api/marketplace/${encodeURIComponent(pub.id)}`,
+      { method: "DELETE" }
+    );
+    let datos = null;
+    try {
+      datos = await respuesta.json();
+    } catch (err) {
+      datos = null;
+    }
+    if (!respuesta.ok) {
+      if (mensaje) {
+        mensaje.textContent =
+          (datos && (datos.error || datos.message)) ||
+          "No se pudo eliminar la publicación.";
+      }
+      return;
+    }
+    cerrarModalEliminarPublicacion();
+    mostrarEstadoMarketplace("Publicación eliminada.", "ok");
+    await cargarPublicacionesMarketplace();
+    await cargarInteresadosMarketplace();
+  } catch (err) {
+    if (err && err.message === "solo premium") return;
+    console.error("[marketplace] error eliminando publicación:", err);
+    if (mensaje) mensaje.textContent = "No se pudo eliminar la publicación.";
+  } finally {
+    if (confirmar) confirmar.disabled = false;
+  }
+}
+
+function crearTarjetaMiPublicacion(pub) {
+  const card = document.createElement("article");
+  card.className = "marketplace-card marketplace-card-mia";
+
+  const cabecera = document.createElement("div");
+  cabecera.className = "marketplace-card-cabecera";
+  cabecera.appendChild(crearFotoMarketplace(pub.equipoFoto, pub.equipo));
+  const datos = document.createElement("div");
+  datos.className = "marketplace-card-datos";
+  const titulo = document.createElement("h3");
+  titulo.className = "marketplace-card-titulo";
+  titulo.textContent = `${pub.actividad || "Actividad"} · ${pub.equipo || "Equipo"}`;
+  const precio = document.createElement("p");
+  precio.className = "marketplace-card-precio";
+  precio.textContent = formatearPrecioMarketplace(pub.precio, pub.moneda);
+  datos.appendChild(titulo);
+  datos.appendChild(precio);
+  cabecera.appendChild(datos);
+  card.appendChild(cabecera);
+
+  const meta = document.createElement("p");
+  meta.className = "marketplace-card-meta";
+  meta.textContent = `Ubicación: ${pub.ubicacion || "Sin ubicación"} · ${etiquetaAlcance(pub.alcance)}`;
+  card.appendChild(meta);
+
+  const conversaciones = Array.isArray(pub.conversaciones)
+    ? pub.conversaciones
+    : [];
+  if (conversaciones.length === 0) {
+    const sinMensajes = document.createElement("p");
+    sinMensajes.className = "marketplace-sin-mensajes";
+    sinMensajes.textContent = "Todavía no recibiste mensajes.";
+    card.appendChild(sinMensajes);
+  } else {
+    for (const conv of conversaciones) {
+      const bloque = document.createElement("div");
+      bloque.className = "marketplace-conversacion";
+      const comprador = document.createElement("p");
+      comprador.className = "marketplace-conversacion-comprador";
+      comprador.textContent = `${conv.nombre || "Comprador"} · ${conv.telefono || "Sin teléfono"}`;
+      bloque.appendChild(comprador);
+      bloque.appendChild(crearHiloMensajes(conv.mensajes || [], true));
+
+      const form = document.createElement("form");
+      form.className = "marketplace-form-mensaje";
+      const textarea = document.createElement("textarea");
+      textarea.className = "marketplace-mensaje-input";
+      textarea.rows = 2;
+      textarea.maxLength = 500;
+      textarea.placeholder = "Respondé al comprador...";
+      textarea.setAttribute("aria-label", "Respuesta para el comprador");
+      const boton = document.createElement("button");
+      boton.type = "submit";
+      boton.className = "marketplace-boton marketplace-boton-mensaje";
+      boton.textContent = "Responder al comprador";
+      const error = document.createElement("p");
+      error.className = "marketplace-error";
+      form.appendChild(textarea);
+      form.appendChild(boton);
+      form.appendChild(error);
+
+      form.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        const texto = textarea.value.trim();
+        error.textContent = "";
+        if (!texto) {
+          error.textContent = "Escribí un mensaje.";
+          return;
+        }
+        if (texto.length > 500) {
+          error.textContent = "El mensaje no puede superar los 500 caracteres.";
+          return;
+        }
+        boton.disabled = true;
+        try {
+          const respuesta = await apiMarketplace(
+            `/api/marketplace/${encodeURIComponent(pub.id)}/conversaciones/${encodeURIComponent(conv.compradorId)}/responder`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ texto }),
+            }
+          );
+          let respuestaDatos = null;
+          try {
+            respuestaDatos = await respuesta.json();
+          } catch (err) {
+            respuestaDatos = null;
+          }
+          if (!respuesta.ok) {
+            error.textContent =
+              (respuestaDatos && (respuestaDatos.error || respuestaDatos.message)) ||
+              "No se pudo enviar la respuesta.";
+            return;
+          }
+          conv.mensajes =
+            (respuestaDatos &&
+              respuestaDatos.conversacion &&
+              respuestaDatos.conversacion.mensajes) ||
+            conv.mensajes ||
+            [];
+          renderizarMisPublicaciones(misPublicacionesMarketplace);
+          mostrarEstadoMarketplace("Respuesta enviada al comprador.", "ok");
+        } catch (err) {
+          if (err && err.message === "solo premium") return;
+          console.error("[marketplace] error respondiendo:", err);
+          error.textContent = "No se pudo enviar la respuesta.";
+        } finally {
+          boton.disabled = false;
+        }
+      });
+      bloque.appendChild(form);
+      card.appendChild(bloque);
+    }
+  }
+
+  const eliminar = document.createElement("button");
+  eliminar.type = "button";
+  eliminar.className =
+    "marketplace-boton marketplace-boton-eliminar-publicacion";
+  eliminar.textContent = "Eliminar publicación";
+  eliminar.addEventListener("click", () => abrirModalEliminarPublicacion(pub));
+  card.appendChild(eliminar);
+
+  return card;
+}
+
+function renderizarMisPublicaciones(publicaciones) {
+  const lista = document.getElementById("listaMisPublicaciones");
+  if (!lista) return;
+  lista.innerHTML = "";
+  if (!publicaciones.length) {
+    lista.appendChild(
+      crearVacioMarketplace("Todavía no publicaste ningún equipo.")
+    );
+    return;
+  }
+  for (const pub of publicaciones) {
+    lista.appendChild(crearTarjetaMiPublicacion(pub));
+  }
+}
+
 async function cargarInteresadosMarketplace() {
   try {
     const respuesta = await apiMarketplace("/api/marketplace/mios");
@@ -476,10 +828,15 @@ async function cargarInteresadosMarketplace() {
       return;
     }
     const datos = await respuesta.json();
+    misPublicacionesMarketplace = Array.isArray(datos.publicaciones)
+      ? datos.publicaciones
+      : [];
+    renderizarMisPublicaciones(misPublicacionesMarketplace);
     renderizarInteresados(
       Array.isArray(datos.interesados) ? datos.interesados : []
     );
   } catch (err) {
+    if (err && err.message === "solo premium") return;
     console.error("[marketplace] error cargando interesados:", err);
     mostrarEstadoMarketplace("No se pudieron cargar los interesados.", "error");
   }
@@ -651,6 +1008,7 @@ function seleccionarTabMarketplace(tab) {
 }
 
 function conectarMarketplace() {
+  inicializarModalEliminarPublicacion();
   const tabCompro = document.getElementById("tabCompro");
   const tabVendo = document.getElementById("tabVendo");
   if (tabCompro) tabCompro.addEventListener("click", () => seleccionarTabMarketplace("compro"));

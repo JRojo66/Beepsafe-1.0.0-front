@@ -9515,3 +9515,141 @@ body.auth-google {
   width: 62px;
   height: 62px;
 }
+
+.marketplace-card-mia {
+  gap: 10px;
+}
+
+.marketplace-conversacion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background-color: #0a1e33;
+}
+
+.marketplace-conversacion-comprador {
+  margin: 0;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.marketplace-sin-mensajes {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.marketplace-hilo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.marketplace-mensaje {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.marketplace-mensaje-comprador {
+  align-self: flex-start;
+  background-color: rgba(144, 255, 239, 0.12);
+  color: #ffffff;
+}
+
+.marketplace-mensaje-vendedor {
+  align-self: flex-end;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.marketplace-mensaje-autor {
+  color: var(--color-principal);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.marketplace-mensaje-texto {
+  overflow-wrap: anywhere;
+}
+
+.marketplace-form-mensaje {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.marketplace-mensaje-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  outline: none;
+  background-color: #0a1e33;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.35;
+  resize: vertical;
+}
+
+.marketplace-mensaje-input:focus {
+  border-color: var(--color-principal);
+  box-shadow: 0 0 0 2px rgba(144, 255, 239, 0.18);
+}
+
+.marketplace-mensaje-input::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+  opacity: 1;
+}
+
+.marketplace-boton-mensaje {
+  align-self: stretch;
+  min-height: 42px;
+  font-size: 14px;
+}
+
+.marketplace-error {
+  margin: 0;
+  color: #ff9b93;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.marketplace-error:empty {
+  display: none;
+}
+
+.marketplace-boton-eliminar-publicacion {
+  align-self: stretch;
+  min-height: 42px;
+  border-color: #ff3b30;
+  background-color: transparent;
+  color: #ff6b62;
+  font-size: 14px;
+}
+
+.marketplace-boton-eliminar-publicacion:hover,
+.marketplace-boton-eliminar-publicacion:focus-visible {
+  border-color: #ff3b30;
+  background-color: rgba(244, 67, 54, 0.18);
+  color: #ffffff;
+}

@@ -48,6 +48,7 @@ test('Compro tiene filtros de actividad, descripcion y rango de precios', () => 
 test('Vendo tiene interesados, publicacion, moneda, precio minimo, 300 chars, mapa y alcance', () => {
   for (const fragmento of [
     'id="listaInteresados"',
+    'id="listaMisPublicaciones"',
     'id="formPublicar"',
     'id="marketplaceActividad"',
     'id="marketplaceEquipos"',
@@ -71,6 +72,31 @@ test('Vendo tiene interesados, publicacion, moneda, precio minimo, 300 chars, ma
   }
   assert.ok(html.includes("frame-src https://www.google.com https://maps.google.com"));
   assert.ok(html.includes("img-src 'self' https://res.cloudinary.com"));
+});
+
+test('Compro tiene dialogo con vendedor y Vendo eliminar publicacion con confirmacion', () => {
+  for (const fragmento of [
+    'id="modalEliminarPublicacion"',
+    'id="botonConfirmarEliminarPublicacion"',
+    'id="botonCancelarEliminarPublicacion"',
+    'id="mensajeModalEliminarPublicacion"',
+  ]) {
+    assert.ok(html.includes(fragmento), `falta ${fragmento}`);
+  }
+  assert.ok(!html.includes('Vendedor: '), 'no se muestra el vendedor fijo en el HTML');
+  for (const fragmento of [
+    'Enviar un mensaje al vendedor',
+    'Responder al vendedor',
+    'Responder al comprador',
+    'Eliminar publicación',
+    'conversaciones',
+    'miConversacion',
+    '/mensajes',
+    '/responder',
+    'confirmarEliminarPublicacion',
+  ]) {
+    assert.ok(js.includes(fragmento), `falta ${fragmento} en marketplace.js`);
+  }
 });
 
 test('marketplace.js publica, lista, filtra y registra interesados', () => {
