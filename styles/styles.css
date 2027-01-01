@@ -9803,3 +9803,45 @@ body.auth-google {
   background-color: rgba(244, 67, 54, 0.18);
   color: #ffffff;
 }
+
+/* ================================================================
+   Vista móvil en PC: las pantallas de la app mantienen el ancho y
+   las proporciones del celular (414px centrados) salvo las páginas
+   de administración de Mis actividades/grupos, que llevan la clase
+   vista-pc-completa en el body y conservan su layout actual.
+   ================================================================ */
+@media (min-width: 901px) {
+  html {
+    background-color: var(--color-fondo);
+  }
+
+  body:not(.vista-pc-completa) {
+    box-sizing: border-box;
+    max-width: 414px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  body:not(.vista-pc-completa) .contenedor-padre2,
+  body:not(.vista-pc-completa) .contenedor-padre3 {
+    width: calc(414px - 48px);
+    max-width: calc(414px - 48px);
+  }
+
+  body:not(.vista-pc-completa) .logo {
+    margin-top: 20%;
+    margin-bottom: 5%;
+    width: 32%;
+  }
+
+  body:not(.vista-pc-completa) .Beepsafer {
+    font-size: 220%;
+    margin-top: 0;
+    padding-top: 0;
+    margin-bottom: 8%;
+  }
+
+  body:not(.vista-pc-completa) .tienecuenta {
+    padding-top: 12%;
+  }
+}
