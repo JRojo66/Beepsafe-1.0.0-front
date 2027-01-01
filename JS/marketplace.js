@@ -480,49 +480,6 @@ async function cargarPublicacionesMarketplace() {
   }
 }
 
-function renderizarInteresados(interesados) {
-  const lista = document.getElementById("listaInteresados");
-  if (!lista) return;
-  lista.innerHTML = "";
-  if (!interesados.length) {
-    lista.appendChild(
-      crearVacioMarketplace("Todavía no tenés interesados en tus equipos.")
-    );
-    return;
-  }
-  for (const item of interesados) {
-    const card = document.createElement("article");
-    card.className = "marketplace-card marketplace-card-interesado";
-
-    const cabecera = document.createElement("div");
-    cabecera.className = "marketplace-card-cabecera";
-    cabecera.appendChild(crearFotoMarketplace(item.equipoFoto, item.equipo));
-    const datos = document.createElement("div");
-    datos.className = "marketplace-card-datos";
-    const nombre = document.createElement("h3");
-    nombre.className = "marketplace-card-titulo";
-    nombre.textContent = item.nombre || "Interesado";
-    const telefono = document.createElement("p");
-    telefono.className = "marketplace-card-precio";
-    telefono.textContent = item.telefono || "Sin teléfono";
-    datos.appendChild(nombre);
-    datos.appendChild(telefono);
-    cabecera.appendChild(datos);
-    card.appendChild(cabecera);
-
-    const descripcion = document.createElement("p");
-    descripcion.className = "marketplace-card-texto";
-    descripcion.textContent = item.descripcion || item.equipo || "Sin descripción";
-    card.appendChild(descripcion);
-
-    const meta = document.createElement("p");
-    meta.className = "marketplace-card-meta";
-    meta.textContent = `${item.actividad || "Actividad"} · ${formatearPrecioMarketplace(item.precio, item.moneda)}`;
-    card.appendChild(meta);
-    lista.appendChild(card);
-  }
-}
-
 function inicializarModalEliminarPublicacion() {
   if (modalEliminarPublicacionInicializado) return;
   const modal = document.getElementById("modalEliminarPublicacion");
@@ -781,7 +738,7 @@ async function cargarInteresadosMarketplace() {
   try {
     const respuesta = await apiMarketplace("/api/marketplace/mios");
     if (!respuesta.ok) {
-      mostrarEstadoMarketplace("No se pudieron cargar los interesados.", "error");
+      mostrarEstadoMarketplace("No se pudieron cargar tus publicaciones.", "error");
       return;
     }
     const datos = await respuesta.json();
@@ -789,12 +746,9 @@ async function cargarInteresadosMarketplace() {
       ? datos.publicaciones
       : [];
     renderizarMisPublicaciones(misPublicacionesMarketplace);
-    renderizarInteresados(
-      Array.isArray(datos.interesados) ? datos.interesados : []
-    );
   } catch (err) {
     if (err && err.message === "solo premium") return;
-    console.error("[marketplace] error cargando interesados:", err);
+    console.error("[marketplace] error cargando publicaciones propias:", err);
     mostrarEstadoMarketplace("No se pudieron cargar los interesados.", "error");
   }
 }

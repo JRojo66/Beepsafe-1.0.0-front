@@ -47,7 +47,6 @@ test('Compro tiene filtros de actividad, descripcion y rango de precios', () => 
 
 test('Vendo tiene interesados, publicacion, moneda, precio minimo, 300 chars, mapa y alcance', () => {
   for (const fragmento of [
-    'id="listaInteresados"',
     'id="listaMisPublicaciones"',
     'id="formPublicar"',
     'id="marketplaceActividad"',
@@ -83,6 +82,8 @@ test('Compro tiene dialogo con vendedor y Vendo eliminar publicacion con confirm
   ]) {
     assert.ok(html.includes(fragmento), `falta ${fragmento}`);
   }
+  assert.ok(!html.includes('Interesados en mis equipos'), 'no queda la seccion de interesados');
+  assert.ok(!html.includes('id="listaInteresados"'), 'no queda la lista de interesados');
   assert.ok(!html.includes('Vendedor: '), 'no se muestra el vendedor fijo en el HTML');
   assert.ok(!js.includes('Me interesa'), 'no queda el boton Me interesa');
   assert.ok(!js.includes('Ya te interesa'), 'no queda el boton Ya te interesa');
