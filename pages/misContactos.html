@@ -18,7 +18,7 @@
     <title>Mis contactos</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../styles/styles.css?v=20261228g">
+    <link rel="stylesheet" href="../styles/styles.css?v=20261228h">
 </head>
 <body>
 
@@ -88,6 +88,20 @@
             <span class="toggle-icon"><i class="fas fa-chevron-down"></i></span>
             <span>Importar contactos desde Google</span>
         </div>
+        <div id="googleImportDisclosure" class="google-import-disclosure" role="region" aria-label="Aviso de importación de contactos de Google" hidden>
+            <p class="google-import-disclosure-titulo">Antes de continuar</p>
+            <p class="google-import-disclosure-texto">BeepSafe solicitará a Google acceso de <strong>solo lectura</strong> a tus contactos para mostrar tu <strong>nombre y teléfono</strong> y que elijas cuáles agregar a Mis contactos. No modificamos tus contactos, no pedimos correos electrónicos ni usamos estos datos para publicidad. La lista temporal se borra automáticamente en 1 hora.</p>
+            <p class="google-import-disclosure-privacidad"><a href="../pages/privacidad.html" target="_blank" rel="noopener">Política de Privacidad</a></p>
+            <label class="google-import-consent">
+                <input type="checkbox" id="googleImportAcepto">
+                <span>Acepto que BeepSafe solicite acceso de solo lectura a mis contactos de Google para esta importación.</span>
+            </label>
+            <div class="google-import-actions">
+                <button type="button" id="googleImportCancelar" class="google-import-btn google-import-btn-secundario">Cancelar</button>
+                <button type="button" id="googleImportContinuar" class="google-import-btn" disabled>Continuar con Google</button>
+            </div>
+            <p id="googleImportEstado" class="google-import-estado" role="status" aria-live="polite"></p>
+        </div>
         <div id="google-contacts-list" class="contactos-lista hidden"></div>
     </div>
 
@@ -120,7 +134,7 @@
 
 <script src="../JS/config.js"></script>
 <!-- <script src="../JS/utils.js"></script> -->
-<script type="module" src="../JS/misContactosGoogle.js"></script>
+<script type="module" src="../JS/misContactosGoogle.js?v=20261228a"></script>
 <script type="module" src="../JS/misContactosManual.js"></script>
 <script type="module" src="../JS/misContactos.js" defer></script>
 

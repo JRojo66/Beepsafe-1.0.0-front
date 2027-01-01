@@ -7850,6 +7850,111 @@ button[type="submit"].boton-deshabilitado:hover {
   overflow: visible;
 }
 
+.mis-contactos-pagina .google-import-disclosure {
+  box-sizing: border-box;
+  width: calc(100% - 36px);
+  max-width: 344px;
+  margin: 12px auto 0;
+  padding: 16px;
+  border: 1px solid rgba(144, 255, 239, 0.45);
+  border-radius: 15px;
+  background-color: #0c243c;
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.mis-contactos-pagina .google-import-disclosure[hidden] {
+  display: none;
+}
+
+.mis-contactos-pagina .google-import-disclosure-titulo {
+  margin: 0 0 8px;
+  color: var(--color-principal);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.mis-contactos-pagina .google-import-disclosure-texto {
+  margin: 0 0 10px;
+}
+
+.mis-contactos-pagina .google-import-disclosure-privacidad {
+  margin: 0 0 12px;
+}
+
+.mis-contactos-pagina .google-import-disclosure-privacidad a {
+  color: var(--color-principal);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.mis-contactos-pagina .google-import-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 14px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.mis-contactos-pagina .google-import-consent input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+  accent-color: var(--color-principal);
+}
+
+.mis-contactos-pagina .google-import-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mis-contactos-pagina .google-import-btn {
+  min-height: 40px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-principal);
+  border-radius: 999px;
+  background-color: var(--color-principal);
+  color: var(--color-fondo);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mis-contactos-pagina .google-import-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mis-contactos-pagina .google-import-btn-secundario {
+  background-color: transparent;
+  color: var(--color-principal);
+}
+
+.mis-contactos-pagina .google-import-btn:not(:disabled):hover,
+.mis-contactos-pagina .google-import-btn:not(:disabled):focus-visible {
+  filter: brightness(1.1);
+  outline: none;
+}
+
+.mis-contactos-pagina .google-import-estado {
+  margin: 10px 0 0;
+  color: var(--color-principal);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.mis-contactos-pagina .google-import-estado:empty {
+  display: none;
+}
+
 .mis-contactos-pagina .contactos-cuerpo {
   display: flex;
   flex-direction: column;

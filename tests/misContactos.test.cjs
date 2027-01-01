@@ -6,11 +6,13 @@ const RUTA_HTML = path.join(__dirname, '..', 'pages', 'misContactos.html');
 const RUTA_CSS = path.join(__dirname, '..', 'styles', 'styles.css');
 const RUTA_JS = path.join(__dirname, '..', 'JS', 'misContactos.js');
 const RUTA_UTILS = path.join(__dirname, '..', 'JS', 'utils.js');
+const RUTA_GOOGLE = path.join(__dirname, '..', 'JS', 'misContactosGoogle.js');
 
 const html = fs.readFileSync(RUTA_HTML, 'utf8');
 const css = fs.readFileSync(RUTA_CSS, 'utf8');
 const js = fs.readFileSync(RUTA_JS, 'utf8');
 const utils = fs.readFileSync(RUTA_UTILS, 'utf8');
+const googleJs = fs.readFileSync(RUTA_GOOGLE, 'utf8');
 
 let pasados = 0;
 let total = 0;
@@ -110,6 +112,45 @@ test('el render de contactos de Google (utils) usa las mismas clases', () => {
   assert.ok(utils.includes('contactos-pagina-btn'));
   assert.ok(!utils.includes('Object.assign(refreshBtn.style'));
   assert.ok(!utils.includes('btn.style.backgroundColor'));
+});
+
+test('la importación de Google muestra aviso y consentimiento antes de ir a Google', () => {
+  for (const id of [
+    'googleImportDisclosure',
+    'googleImportAcepto',
+    'googleImportContinuar',
+    'googleImportCancelar',
+    'googleImportEstado',
+  ]) {
+    assert.ok(html.includes(`id="${id}"`), `falta #${id} en misContactos.html`);
+  }
+  assert.ok(html.includes('href="../pages/privacidad.html"'));
+  assert.ok(html.includes('solo lectura'));
+  assert.ok(html.includes('nombre y teléfono'));
+  assert.ok(html.includes('1 hora'));
+  assert.ok(html.includes('id="googleImportContinuar" class="google-import-btn" disabled'));
+
+  for (const fragmento of [
+    'googleImportDisclosure',
+    'googleImportAcepto',
+    'googleImportContinuar',
+    'googleImportCancelar',
+    'mostrarAvisoGoogle',
+    'hayContactosTemporalesGoogle',
+    'iniciarImportacionGoogleContactos',
+    'prompt=consent',
+    'contacts.readonly',
+  ]) {
+    assert.ok(googleJs.includes(fragmento), `falta ${fragmento} en misContactosGoogle.js`);
+  }
+  assert.ok(!googleJs.includes('btnGoogle.click()'), 'no debe auto-clickear para redirigir');
+  assert.ok(!googleJs.includes('contactosGoogle.length === 0'), 'no debe redirigir automáticamente si no hay temporales');
+  assert.ok(googleJs.includes('Nunca redirigir automáticamente'));
+  assert.ok(utils.includes('window.iniciarImportacionGoogleContactos'));
+  assert.ok(!utils.includes('window.location.href = authUrl'), 'refrescar no debe redirigir directo a Google');
+  assert.ok(css.includes('.mis-contactos-pagina .google-import-disclosure'));
+  assert.ok(css.includes('.mis-contactos-pagina .google-import-disclosure[hidden]'));
+  assert.ok(css.includes('.mis-contactos-pagina .google-import-btn:disabled'));
 });
 
 test('la tipografía usa la fuente de Figma (SF Pro Display) con Inter de fallback', () => {

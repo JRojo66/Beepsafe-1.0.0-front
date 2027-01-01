@@ -4,7 +4,7 @@ import {
   renderizarBuscadorYBotonRefrescar,
   sanitizarTelefonoE164,
   esTelefonoValido,
-} from "./utils.js";
+} from "./utils.js?v=20261228a";
 
 let contactosGoogleCargados = [];
 let contactosGoogleCargadosCompleta = [];
@@ -270,82 +270,152 @@ window.addEventListener("DOMContentLoaded", async () => {
     "toggleGoogleContactos"
   );
   const googleContactsList = document.getElementById("google-contacts-list");
+  const avisoGoogle = document.getElementById("googleImportDisclosure");
+  const aceptoGoogle = document.getElementById("googleImportAcepto");
+  const continuarGoogle = document.getElementById("googleImportContinuar");
+  const cancelarGoogle = document.getElementById("googleImportCancelar");
+  const estadoGoogle = document.getElementById("googleImportEstado");
 
-  // Ejecuta cuando el usuario hace click en el botón de importar contactos desde Google
-  toggleGoogleContactos?.addEventListener("click", async () => {
+  function ponerIconoGoogleAbierto(abierto) {
+    const icon = toggleGoogleContactos?.querySelector("i");
+    if (icon) icon.classList.toggle("rotate", abierto);
+  }
+
+  function cerrarAvisoGoogle() {
+    if (avisoGoogle) avisoGoogle.hidden = true;
+    if (aceptoGoogle) aceptoGoogle.checked = false;
+    if (continuarGoogle) continuarGoogle.disabled = true;
+    if (estadoGoogle) estadoGoogle.textContent = "";
+  }
+
+  function mostrarAvisoGoogle(mensaje = "") {
+    if (avisoGoogle) avisoGoogle.hidden = false;
+    if (aceptoGoogle) aceptoGoogle.checked = false;
+    if (continuarGoogle) continuarGoogle.disabled = true;
+    if (estadoGoogle) estadoGoogle.textContent = mensaje;
+    if (googleContactsList) googleContactsList.style.display = "none";
+    ponerIconoGoogleAbierto(false);
+  }
+
+  async function hayContactosTemporalesGoogle() {
     try {
-      // Cambia el estado de visibilidad del contenedor de contactos de Google
-      const isVisible = googleContactsList.style.display === "block";
-      googleContactsList.style.display = isVisible ? "none" : "block";
-
-      // Rota el icono de chevron
-      const icon = toggleGoogleContactos.querySelector("i");
-      if (icon) {
-        icon.classList.toggle("rotate", !isVisible);
-      }
-
-      // Busca los contactos de Google en la base de datos
       const response = await fetch(`${ROOT_URL}/api/google/tempContacts`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       });
+      if (!response.ok) return false;
+      const datos = await response.json();
+      return (
+        datos &&
+        Array.isArray(datos.contactos) &&
+        datos.contactos.length > 0
+      );
+    } catch (err) {
+      return false;
+    }
+  }
 
-      const { contactos } = await response.json();
-      let contactosGoogle = contactos;
+  async function abrirListaContactosGoogle() {
+    if (!googleContactsList) return;
+    googleContactsList.style.display = "block";
+    ponerIconoGoogleAbierto(true);
+    await actualizarGoogleContacts();
+  }
 
-      if (!contactosGoogle || contactosGoogle.length === 0) {
-        try {
-          const clientId = `${GOOGLE_CLIENT_ID}`;
-          const redirectUri = `${FRONT_URL}/pages/googleCallback.html`;
-          const scope = "https://www.googleapis.com/auth/contacts.readonly";
-          const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=${clientId}&redirect_uri=${redirectUri}&scope=${encodeURIComponent(
-            scope
-          )}&access_type=online&prompt=consent`;
+  function redirigirAGoogle() {
+    const clientId = `${GOOGLE_CLIENT_ID}`;
+    const redirectUri = `${FRONT_URL}/pages/googleCallback.html`;
+    const scope = "https://www.googleapis.com/auth/contacts.readonly";
+    const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=${clientId}&redirect_uri=${redirectUri}&scope=${encodeURIComponent(
+      scope
+    )}&access_type=online&prompt=consent`;
 
-          localStorage.setItem("abrirGoogleContactsAlVolver", "true");
-          window.location.href = authUrl;
-          return;
-        } catch (authErr) {
-          console.error("Error al iniciar autenticación con Google:", authErr);
-          showToast(
-            "Error al conectar con Google. Verifica la configuración.",
-            "error"
-          );
-          return;
-        }
+    localStorage.setItem("abrirGoogleContactsAlVolver", "true");
+    window.location.href = authUrl;
+  }
+
+  toggleGoogleContactos?.addEventListener("click", async () => {
+    try {
+      if (avisoGoogle && !avisoGoogle.hidden) {
+        cerrarAvisoGoogle();
+        return;
       }
 
-      // Trae los contactos del usuario
-      const res = await fetch(`${ROOT_URL}/api/contacts`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
+      const abierta =
+        googleContactsList && googleContactsList.style.display === "block";
+      if (abierta) {
+        googleContactsList.style.display = "none";
+        ponerIconoGoogleAbierto(false);
+        cerrarAvisoGoogle();
+        return;
+      }
 
-      const { contactos: contactosGuardados } = await res.json();
-      const nombresGuardados = new Set(
-        contactosGuardados.map((c) => c.nombre.trim().toLowerCase())
-      );
+      const hayContactos = await hayContactosTemporalesGoogle();
+      if (!hayContactos) {
+        mostrarAvisoGoogle();
+        return;
+      }
 
-      contactosGoogleCargadosCompleta = contactosGoogle;
-      
-      paginaGoogle = 1;
-      renderGoogle();
+      cerrarAvisoGoogle();
+      await abrirListaContactosGoogle();
     } catch (err) {
       console.error("Error al procesar contactos de Google:", err);
       showToast("No se pudieron cargar los contactos desde Google.", "error");
     }
   });
-  // ✅ Si volvimos de Google y tenemos bandera activa
+
+  aceptoGoogle?.addEventListener("change", () => {
+    if (continuarGoogle) continuarGoogle.disabled = !aceptoGoogle.checked;
+  });
+
+  cancelarGoogle?.addEventListener("click", () => {
+    cerrarAvisoGoogle();
+    ponerIconoGoogleAbierto(false);
+  });
+
+  continuarGoogle?.addEventListener("click", async () => {
+    if (!aceptoGoogle || !aceptoGoogle.checked) return;
+    if (continuarGoogle) continuarGoogle.disabled = true;
+    if (estadoGoogle) estadoGoogle.textContent = "Conectando con Google...";
+    try {
+      const hayContactos = await hayContactosTemporalesGoogle();
+      if (hayContactos) {
+        cerrarAvisoGoogle();
+        await abrirListaContactosGoogle();
+        return;
+      }
+      redirigirAGoogle();
+    } catch (err) {
+      console.error("Error al iniciar la importación de Google:", err);
+      if (estadoGoogle) {
+        estadoGoogle.textContent =
+          "No se pudo conectar con Google. Intentá nuevamente.";
+      }
+      if (continuarGoogle) continuarGoogle.disabled = false;
+    }
+  });
+
+  window.iniciarImportacionGoogleContactos = () => {
+    mostrarAvisoGoogle();
+    if (avisoGoogle && typeof avisoGoogle.scrollIntoView === "function") {
+      avisoGoogle.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  };
+
+  // Si volvimos de Google, abrir la lista solo si hay contactos temporales.
+  // Nunca redirigir automáticamente a Google sin una nueva acción del usuario.
   const abrirGoogle = localStorage.getItem("abrirGoogleContactsAlVolver");
   if (abrirGoogle === "true") {
     localStorage.removeItem("abrirGoogleContactsAlVolver");
-
-    // ✅ Simular clic en el botón para abrir contactos de Google
-    const btnGoogle = document.getElementById("toggleGoogleContactos");
-    if (btnGoogle) {
-      btnGoogle.click(); // Esto ejecuta la lógica de carga y renderizado
+    const hayContactos = await hayContactosTemporalesGoogle();
+    if (hayContactos) {
+      cerrarAvisoGoogle();
+      await abrirListaContactosGoogle();
+    } else {
+      mostrarAvisoGoogle(
+        "No se recibieron contactos de Google. Podés intentar nuevamente."
+      );
     }
   }
 });

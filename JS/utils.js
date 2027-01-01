@@ -137,20 +137,14 @@ export function renderizarBuscadorYBotonRefrescar({ container, onBuscar }) {
     refreshBtn.innerHTML = `<i class="fas fa-sync-alt" aria-hidden="true"></i> Refrescar`;
     refreshBtn.title = "Volver a importar contactos desde Google";
     refreshBtn.addEventListener("click", () => {
-      try {
-        const clientId = `${GOOGLE_CLIENT_ID}`;
-        const redirectUri = `${FRONT_URL}/pages/googleCallback.html`;
-        const scope = "https://www.googleapis.com/auth/contacts.readonly";
-        const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=${clientId}&redirect_uri=${redirectUri}&scope=${encodeURIComponent(
-          scope
-        )}&access_type=online&prompt=consent`;
-
-        localStorage.setItem("abrirGoogleContactsAlVolver", "true");
-        window.location.href = authUrl;
-      } catch (err) {
-        console.error("Error al redirigir a Google OAuth:", err);
-        showToast("Error al conectar con Google. Intenta nuevamente.", "error");
+      if (typeof window.iniciarImportacionGoogleContactos === "function") {
+        window.iniciarImportacionGoogleContactos();
+        return;
       }
+      showToast(
+        "No se pudo iniciar la importación. Recargá la página e intentá nuevamente.",
+        "error"
+      );
     });
     container.appendChild(refreshBtn);
 
