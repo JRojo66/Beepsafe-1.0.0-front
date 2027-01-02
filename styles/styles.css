@@ -9705,11 +9705,11 @@ body.auth-google {
 .marketplace-mensaje {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 8px 10px;
+  gap: 3px;
+  padding: 10px 12px;
   border-radius: 12px;
-  font-size: 13px;
-  line-height: 1.35;
+  font-size: 16px;
+  line-height: 1.4;
   text-align: left;
 }
 
@@ -9727,12 +9727,14 @@ body.auth-google {
 
 .marketplace-mensaje-autor {
   color: var(--color-principal);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .marketplace-mensaje-texto {
+  font-size: 16px;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 

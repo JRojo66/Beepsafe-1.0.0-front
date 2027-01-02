@@ -135,6 +135,9 @@ test('marketplace muestra el circulo rojo de mensajes sin leer en Vendo', () => 
   ]) {
     assert.ok(js.includes(fragmento), `falta ${fragmento} en marketplace.js`);
   }
+  assert.match(css, /\.marketplace-mensaje\s*\{[^}]*font-size:\s*16px;/s);
+  assert.match(css, /\.marketplace-mensaje-autor\s*\{[^}]*font-size:\s*14px;/s);
+  assert.match(css, /\.marketplace-mensaje-texto\s*\{[^}]*font-size:\s*16px;/s);
 });
 
 test('marketplace tiene estilos Figma y el perfil suma el menu antes de Mi Cuenta', () => {
