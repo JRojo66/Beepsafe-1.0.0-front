@@ -62,6 +62,11 @@ let noLeidosLeidosEnPagina = false;
 let publicacionPendienteEliminar = null;
 let pasoEliminarPublicacion = 1;
 let modalEliminarPublicacionInicializado = false;
+let visorFotoPublicacion = null;
+let imagenVisorFotoPublicacion = null;
+let botonVolverVisorFotoPublicacion = null;
+let disparadorVisorFotoPublicacion = null;
+let scrollPrevioVisorFotoPublicacion = "";
 
 function tokenMarketplace() {
   try {
@@ -189,14 +194,94 @@ function crearVacioMarketplace(texto) {
   return p;
 }
 
-function crearFotoMarketplace(foto, alt) {
+function abrirVisorFotoPublicacion(foto, nombre, disparador) {
+  if (!foto || !visorFotoPublicacion || !imagenVisorFotoPublicacion) return;
+  const etiqueta = `Foto de ${nombre || "la publicación"}`;
+  imagenVisorFotoPublicacion.src = foto;
+  imagenVisorFotoPublicacion.alt = etiqueta;
+  visorFotoPublicacion.setAttribute("aria-label", etiqueta);
+  disparadorVisorFotoPublicacion = disparador || null;
+  if (document.body && document.body.style) {
+    scrollPrevioVisorFotoPublicacion = document.body.style.overflow || "";
+    document.body.style.overflow = "hidden";
+  }
+  visorFotoPublicacion.classList.remove("hidden");
+  if (
+    botonVolverVisorFotoPublicacion &&
+    typeof botonVolverVisorFotoPublicacion.focus === "function"
+  ) {
+    botonVolverVisorFotoPublicacion.focus();
+  }
+}
+
+function cerrarVisorFotoPublicacion() {
+  if (!visorFotoPublicacion) return;
+  visorFotoPublicacion.classList.add("hidden");
+  if (imagenVisorFotoPublicacion) {
+    imagenVisorFotoPublicacion.src = "";
+    imagenVisorFotoPublicacion.alt = "";
+  }
+  if (document.body && document.body.style) {
+    document.body.style.overflow = scrollPrevioVisorFotoPublicacion || "";
+  }
+  if (
+    disparadorVisorFotoPublicacion &&
+    typeof disparadorVisorFotoPublicacion.focus === "function"
+  ) {
+    disparadorVisorFotoPublicacion.focus();
+  }
+  disparadorVisorFotoPublicacion = null;
+}
+
+function inicializarVisorFotoPublicacion() {
+  visorFotoPublicacion = document.getElementById("visorFotoPublicacion");
+  imagenVisorFotoPublicacion = document.getElementById(
+    "imagenVisorFotoPublicacion"
+  );
+  botonVolverVisorFotoPublicacion = document.getElementById(
+    "volverVisorFotoPublicacion"
+  );
+  if (!visorFotoPublicacion || !imagenVisorFotoPublicacion) return;
+  if (botonVolverVisorFotoPublicacion) {
+    botonVolverVisorFotoPublicacion.addEventListener(
+      "click",
+      cerrarVisorFotoPublicacion
+    );
+  }
+  visorFotoPublicacion.addEventListener("click", (evento) => {
+    if (evento && evento.target === visorFotoPublicacion) {
+      cerrarVisorFotoPublicacion();
+    }
+  });
+  document.addEventListener("keydown", (evento) => {
+    if (!evento || evento.key !== "Escape") return;
+    if (!visorFotoPublicacion.classList.contains("hidden")) {
+      cerrarVisorFotoPublicacion();
+    }
+  });
+}
+
+function crearFotoMarketplace(foto, alt, permitirVisor = false) {
   if (foto) {
     const img = document.createElement("img");
     img.className = "marketplace-foto";
     img.src = foto;
     img.alt = alt || "Foto del equipo";
     img.loading = "lazy";
-    return img;
+    if (!permitirVisor) return img;
+
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "marketplace-foto-boton";
+    boton.setAttribute("aria-label", `Ver foto de ${alt || "la publicación"}`);
+    boton.appendChild(img);
+    boton.addEventListener("click", (evento) => {
+      if (evento && typeof evento.stopPropagation === "function") {
+        evento.stopPropagation();
+      }
+      abrirVisorFotoPublicacion(foto, alt, boton);
+    });
+    return boton;
   }
   const placeholder = document.createElement("div");
   placeholder.className = "marketplace-foto marketplace-foto-vacia";
@@ -318,7 +403,7 @@ function crearTarjetaPublicacion(pub) {
 
   const cabecera = document.createElement("div");
   cabecera.className = "marketplace-card-cabecera";
-  cabecera.appendChild(crearFotoMarketplace(pub.equipoFoto, pub.equipo));
+  cabecera.appendChild(crearFotoMarketplace(pub.equipoFoto, pub.equipo, true));
 
   const datos = document.createElement("div");
   datos.className = "marketplace-card-datos";
@@ -648,7 +733,7 @@ function crearTarjetaMiPublicacion(pub) {
 
   const cabecera = document.createElement("div");
   cabecera.className = "marketplace-card-cabecera";
-  cabecera.appendChild(crearFotoMarketplace(pub.equipoFoto, pub.equipo));
+  cabecera.appendChild(crearFotoMarketplace(pub.equipoFoto, pub.equipo, true));
   const datos = document.createElement("div");
   datos.className = "marketplace-card-datos";
   const titulo = document.createElement("h3");
@@ -978,6 +1063,7 @@ function seleccionarTabMarketplace(tab) {
 
 function conectarMarketplace() {
   inicializarModalEliminarPublicacion();
+  inicializarVisorFotoPublicacion();
   const tabCompro = document.getElementById("tabCompro");
   const tabVendo = document.getElementById("tabVendo");
   if (tabCompro) tabCompro.addEventListener("click", () => seleccionarTabMarketplace("compro"));

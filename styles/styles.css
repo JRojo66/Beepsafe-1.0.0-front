@@ -9494,6 +9494,56 @@ body.auth-google {
   background-color: #0a1e33;
 }
 
+.marketplace-foto-boton {
+  display: block;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background-color: transparent;
+  line-height: 0;
+  cursor: zoom-in;
+}
+
+.marketplace-foto-boton:focus-visible {
+  outline: 2px solid var(--color-principal);
+  outline-offset: 2px;
+}
+
+.marketplace-visor-volver {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.marketplace-visor-volver svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.marketplace-visor-volver:hover,
+.marketplace-visor-volver:focus-visible {
+  background-color: rgba(255, 255, 255, 0.18);
+  outline: none;
+}
+
 .marketplace-foto-vacia {
   display: flex;
   align-items: center;

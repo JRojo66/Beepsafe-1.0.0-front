@@ -140,6 +140,31 @@ test('marketplace muestra el circulo rojo de mensajes sin leer en Vendo', () => 
   assert.match(css, /\.marketplace-mensaje-texto\s*\{[^}]*font-size:\s*16px;/s);
 });
 
+test('la foto de una publicacion abre un visor a pantalla completa con volver', () => {
+  for (const fragmento of [
+    'id="visorFotoPublicacion"',
+    'id="volverVisorFotoPublicacion"',
+    'id="imagenVisorFotoPublicacion"',
+    'class="visor-foto hidden"',
+    'class="marketplace-visor-volver"',
+  ]) {
+    assert.ok(html.includes(fragmento), `falta ${fragmento} en marketplace.html`);
+  }
+  for (const fragmento of [
+    'abrirVisorFotoPublicacion',
+    'cerrarVisorFotoPublicacion',
+    'inicializarVisorFotoPublicacion',
+    'volverVisorFotoPublicacion',
+    'marketplace-foto-boton',
+  ]) {
+    assert.ok(js.includes(fragmento), `falta ${fragmento} en marketplace.js`);
+  }
+  assert.ok(js.includes('crearFotoMarketplace(pub.equipoFoto, pub.equipo, true)'));
+  assert.ok(css.includes('.marketplace-foto-boton'));
+  assert.ok(css.includes('.marketplace-visor-volver'));
+  assert.ok(css.includes('.visor-foto-imagen'));
+});
+
 test('marketplace tiene estilos Figma y el perfil suma el menu antes de Mi Cuenta', () => {
   assert.ok(css.includes('.configuracion.marketplace-pagina'));
   assert.ok(css.includes('.marketplace-tab.activo'));
